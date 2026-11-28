@@ -38,6 +38,10 @@ We protect three connected spaces: imagination (what could exist), engineering (
 
 The pipeline grows through actual experiments: AI integration, agent orchestration, continuous integration and automated checks, CAD automation, 3D visualization, simulation integration and validation. We prefer interoperable tools, clear interfaces, versioned assets and reproducible evidence. Shared capabilities can support other research domains without coupling unrelated experiments or exposing sensitive data.
 
+## Four-layer engineering method
+
+Preserve **Imagination → CAD / geometry → Simulation → Interaction & validation** as our enduring method. Validation is cross-cutting; discovery feeds the next iteration. One authoritative design can produce multiple scientific representations, with explicit assumptions and traceable evidence. The [four-layer engineering architecture](INVENTION-LAB-ENGINEERING-ARCHITECTURE.md) defines the Living Series curriculum and CAD-to-physics handoffs; the [technology landscape](INVENTION-LAB-TOOL-LANDSCAPE.md) preserves the scientific instruments and Apple Silicon adoption choices. Integrate tools only when an actual question warrants them.
+
 ## A living curriculum
 
 A refrigerator teaches us thermodynamics. A bicycle teaches us mechanical efficiency. A tree-inspired building teaches us structural engineering. A water-recycling shower teaches us fluid dynamics. Each invention provides a reason to learn, and each lesson strengthens the laboratory.
