@@ -48,6 +48,17 @@ A refrigerator teaches us thermodynamics. A bicycle teaches us mechanical effici
 
 > The remarkable thing isn't that AI can generate an octopus or design a window. It's that we're beginning to develop a repeatable system through which human curiosity can become something tangible, explorable and testable.
 
+## A lifelong practice
+
+There's something profoundly beautiful about that kind of life.
+
+> To remain a student without feeling confined to a classroom.  
+> To become an inventor without needing to manufacture anything.  
+> To practice science without losing your artistic imagination.  
+> To grow older without growing less curious.
+
+Build the laboratory by playing in it. Infrastructure serves exploration; it is not a prerequisite for curiosity.
+
 ## An invitation to open discovery
 
 Our aspiration is to make useful parts of the laboratory available for others to learn from, reproduce, critique and improve: documented workflows, reusable code, model-generation methods, design references, example experiments and honest accounts of failures.
