@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "LW-SHADE-002",
+  "passed": true,
+  "chromium": "159.0.8154.6",
+  "cases": [
+    {
+      "profile": "desktop",
+      "passed": true,
+      "components": 39,
+      "all_13_slats_synchronized": true,
+      "coupler_handle_synchronized": true,
+      "explode_reassemble_exact": true,
+      "camera_presets": true,
+      "part_selection": true,
+      "sun_shadow_control": true,
+      "autoplay": true,
+      "orbit": true,
+      "reset": true,
+      "browser_errors": 0
+    },
+    {
+      "profile": "mobile-emulation",
+      "passed": true,
+      "components": 39,
+      "all_13_slats_synchronized": true,
+      "coupler_handle_synchronized": true,
+      "explode_reassemble_exact": true,
+      "camera_presets": true,
+      "part_selection": true,
+      "sun_shadow_control": true,
+      "autoplay": true,
+      "orbit": true,
+      "reset": true,
+      "browser_errors": 0
+    }
+  ],
+  "preview_package": {
+    "file_count": 16,
+    "total_bytes": 13194346,
+    "max_file": "assets/shade_full.glb",
+    "max_file_bytes": 2756236,
+    "cloudflare_25mib_limit_ok": true,
+    "clean_dir_served": true,
+    "subpath_mount_verified": "/lw-shade-002/"
+  },
+  "negative_controls": [
+    {
+      "name": "missing GLB",
+      "passed": true,
+      "http_status": 404
+    },
+    {
+      "name": "stale geometry receipt",
+      "passed": true
+    },
+    {
+      "name": "out-of-range angles (-1, 61, 90)",
+      "passed": true,
+      "angles": [
+        {
+          "angle": -1,
+          "rejected": true,
+          "stayedAt": 25
+        },
+        {
+          "angle": 61,
+          "rejected": true,
+          "stayedAt": 25
+        },
+        {
+          "angle": 90,
+          "rejected": true,
+          "stayedAt": 25
+        }
+      ]
+    }
+  ],
+  "mobile_is_emulation": true
+}

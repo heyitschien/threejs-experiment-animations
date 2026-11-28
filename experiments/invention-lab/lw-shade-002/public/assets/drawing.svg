@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780">
+  <defs>
+    <style>
+      .bg { fill: #0c141b; }
+      .panel { fill: #101c26; stroke: #294150; stroke-width: 1.2; }
+      .frame { fill: #263640; stroke: #8fb4c2; stroke-width: 1.5; }
+      .glass { fill: #183b4a; fill-opacity: 0.45; stroke: #6cc4d4; stroke-width: 1; }
+      .vent { fill: #1c2c35; stroke: #6a8d9b; stroke-width: 1; }
+      .slat { fill: #c67a3f; fill-opacity: 0.78; stroke: #f2b47c; stroke-width: 1; }
+      .support { fill: #4a6370; stroke: #b4cfd9; stroke-width: 1.2; }
+      .coupler { fill: #2ca69c; stroke: #8ceae1; stroke-width: 1.3; }
+      .handle { fill: #df6c45; stroke: #ffb394; stroke-width: 1.2; }
+      .stop { fill: #e6b445; stroke: #ffe18f; stroke-width: 1.2; }
+      .washer { fill: #dce7ec; stroke: #ffffff; stroke-width: 0.8; }
+      .dim { stroke: #76d8c8; stroke-width: 1; }
+      .guide { stroke: #3a5666; stroke-width: 0.8; stroke-dasharray: 4 3; }
+      .title { fill: #eef6f8; font: 700 18px ui-sans-serif, system-ui, sans-serif; }
+      .sub { fill: #9ab3bd; font: 500 11.5px ui-sans-serif, system-ui, sans-serif; }
+      .lbl { fill: #76d8c8; font: 600 11px ui-monospace, SFMono-Regular, monospace; }
+      .note { fill: #9eb6bf; font: 400 10.5px ui-monospace, SFMono-Regular, monospace; }
+    </style>
+  </defs>
+  <rect class="bg" width="1280" height="780" />
+  <rect class="panel" x="18" y="16" width="1244" height="748" rx="8" />
+  <text class="title" x="38" y="48">LW-SHADE-002 · Full-Size Living Window Synchronized Shade — Dimensioned Orthographic Sheet</text>
+  <text class="sub" x="38" y="68">Authoritative CadQuery model (units: mm, CAD X=width, Y=+indoors/-outdoors, Z=up) · Reference 1200×1500×100 mm · 13 slats @ 80 mm pitch · 1-DOF parallelogram (0°–60°)</text>
+
+  <!-- VIEW 1: FRONT EXTERIOR ELEVATION (Scale 0.36 px/mm -> 432 x 540 px at x=80..512, y=130..670) -->
+  <text class="lbl" x="80" y="106">A. EXTERIOR FRONT ELEVATION (X–Z, 25° nominal)</text>
+  <g transform="translate(80, 670) scale(0.36, -0.36)">
+    <!-- Outer frame -->
+    <rect class="frame" x="0" y="0" width="1200" height="1500" />
+    <!-- Lower & upper vent bands -->
+    <rect class="vent" x="60" y="60" width="1080" height="120" />
+    <rect class="vent" x="60" y="1320" width="1080" height="120" />
+    <rect class="frame" x="180" y="110" width="840" height="8" />
+    <rect class="frame" x="180" y="1370" width="840" height="8" />
+    <!-- Glazing opening -->
+    <rect class="glass" x="60" y="220" width="1080" height="1060" />
+    <!-- Support rails -->
+    <rect class="support" x="56" y="205" width="4" height="1090" />
+    <rect class="support" x="1140" y="205" width="4" height="1090" />
+    <!-- 13 Slats (projected vertical thickness at 25 deg ~ 29 mm) -->
+    <rect class="slat" x="62.0" y="255.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="335.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="415.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="495.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="575.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="655.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="735.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="815.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="895.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="975.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="1055.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="1135.5" width="1076.0" height="29" /><rect class="slat" x="62.0" y="1215.5" width="1076.0" height="29" />
+    <!-- Coupler bar & handle -->
+    <rect class="coupler" x="1148.5" y="256.5" width="3" height="970.0" />
+    <rect class="handle" x="1159.5" y="514.0" width="10" height="72" />
+    <!-- Hard stops -->
+    <rect class="stop" x="1144" y="1235.2" width="9" height="10" />
+    <rect class="stop" x="1144" y="237.5" width="9" height="10" />
+  </g>
+  <!-- Elevation dimension callouts -->
+  <line class="dim" x1="80" y1="696" x2="512" y2="696" />
+  <text class="lbl" x="235" y="714">FRAME WIDTH 1200 mm (RO ≈ 1213)</text>
+  <line class="dim" x1="102" y1="682" x2="490" y2="682" />
+  <text class="note" x="215" y="678">GLAZING 1080 / SLATS 1076 mm</text>
+  <line class="dim" x1="52" y1="130" x2="52" y2="670" />
+  <text class="lbl" x="44" y="425" transform="rotate(-90 44 425)">FRAME HEIGHT 1500 mm (GLAZING 1060)</text>
+
+  <!-- VIEW 2: RIGHT SIDE PROFILE / PARALLELOGRAM (Y–Z, scale 0.36 px/mm) -->
+  <text class="lbl" x="580" y="106">B. RIGHT-SIDE SECTION &amp; LINKAGE (Y–Z)</text>
+  <g transform="translate(690, 670) scale(0.36, -0.36)">
+    <!-- Frame depth Y=-50..+50 -->
+    <rect class="frame" x="-50" y="0" width="85" height="1500" />
+    <rect class="slat" x="35" y="0" width="15" height="1500" opacity="0.45" />
+    <rect class="glass" x="-12" y="220" width="24" height="1060" />
+    <rect class="frame" x="-75" y="110" width="25" height="8" />
+    <rect class="frame" x="-75" y="1370" width="25" height="8" />
+    <!-- Support rail & brackets -->
+    <rect class="support" x="-108" y="205" width="20" height="1090" />
+    <rect class="support" x="-88" y="205" width="38" height="21" />
+    <rect class="support" x="-88" y="1274" width="38" height="21" />
+    <rect class="support" x="-88" y="702.0" width="38" height="16" />
+    <!-- Slats at 25 deg -->
+    <line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="282.7" x2="-70.8" y2="257.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="362.7" x2="-70.8" y2="337.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="442.7" x2="-70.8" y2="417.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="522.7" x2="-70.8" y2="497.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="602.7" x2="-70.8" y2="577.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="682.7" x2="-70.8" y2="657.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="762.7" x2="-70.8" y2="737.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="842.7" x2="-70.8" y2="817.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="922.7" x2="-70.8" y2="897.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="1002.7" x2="-70.8" y2="977.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="1082.7" x2="-70.8" y2="1057.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="1162.7" x2="-70.8" y2="1137.3" /><line stroke="#f2b47c" stroke-width="5" x1="-125.2" y1="1242.7" x2="-70.8" y2="1217.3" />
+    <!-- Cranks at 25 deg -->
+    <line stroke="#8ceae1" stroke-width="4" x1="-98" y1="270.0" x2="-79.9" y2="261.6" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="350.0" x2="-79.9" y2="341.6" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="430.0" x2="-79.9" y2="421.6" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="510.0" x2="-79.9" y2="501.6" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="590.0" x2="-79.9" y2="581.5" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="670.0" x2="-79.9" y2="661.5" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="750.0" x2="-79.9" y2="741.5" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="830.0" x2="-79.9" y2="821.5" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="910.0" x2="-79.9" y2="901.5" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="990.0" x2="-79.9" y2="981.5" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="1070.0" x2="-79.9" y2="1061.5" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="1150.0" x2="-79.9" y2="1141.5" /><line stroke="#8ceae1" stroke-width="4" x1="-98" y1="1230.0" x2="-79.9" y2="1221.5" />
+    <!-- Coupler bar at 25 deg -->
+    <line stroke="#2ca69c" stroke-width="10" x1="-79.9" y1="261.6" x2="-79.9" y2="1221.5" />
+    <!-- Stops -->
+    <rect class="stop" x="-98" y="1235.2" width="26" height="10" />
+    <rect class="stop" x="-98" y="237.5" width="20" height="10" />
+  </g>
+  <text class="note" x="580" y="696">-Y OUTDOOR ←  PIVOT Y = -98 mm (18 mm clear of frame face Y = -50)  → +Y INDOOR</text>
+  <text class="note" x="580" y="714">20 mm cranks · 80 mm pitch · 960 mm coupler span · 0°/60° stops (0.20 mm nominal clearance)</text>
+
+  <!-- VIEW 3: RIGHT AXIAL STACK DETAIL (X–Y enlarged 7x) -->
+  <text class="lbl" x="840" y="106">C. RIGHT AXIAL JOINT STACK (X–Y PLAN, ENLARGED)</text>
+  <rect class="panel" x="840" y="122" width="398" height="310" rx="6" />
+  <g transform="translate(868, 285)">
+    <!-- X scale: 1 mm = 8.5 px from X=1134..1174 -->
+    <rect class="slat" x="0" y="-95" width="34" height="190" />
+    <text class="note" x="2" y="-102">Slat</text>
+    <!-- Right support 1140..1144 -> x=51..85 -->
+    <rect class="support" x="51" y="-42" width="34" height="84" />
+    <text class="note" x="48" y="-50">Sup</text>
+    <!-- Shaft Ø3.0 across support into crank -->
+    <rect class="washer" x="22" y="-12" width="97" height="24" />
+    <!-- Crank 1145..1148 -> x=93.5..119 -->
+    <rect class="slat" x="93.5" y="-16" width="25.5" height="96" />
+    <text class="note" x="90" y="-24">Crank</text>
+    <!-- Coupler 1148.5..1151.5 -> x=123.25..148.75 -->
+    <rect class="coupler" x="123.25" y="42" width="25.5" height="44" />
+    <text class="note" x="118" y="102">Coupler</text>
+    <!-- Crank pin + retainer + M3 washer -->
+    <rect class="washer" x="115" y="52" width="55" height="24" />
+    <rect class="washer" x="153" y="38" width="4.25" height="52" />
+    <rect class="stop" x="157.25" y="44" width="12.75" height="40" />
+    <!-- Manual handle (shown offset vertically in section) -->
+    <rect class="handle" x="148.75" y="-68" width="153" height="24" opacity="0.9" />
+    <text class="note" x="195" y="-76">Manual Handle (at Z=550)</text>
+  </g>
+  <text class="note" x="854" y="418">Slat→Sup 2.0 | Sup 4.0 | Gap 1.0 | Crank 3.0 | Gap 0.5 | Coupler 3.0</text>
+
+  <!-- VIEW 4: RECONCILIATION & CLEARANCE TABLE -->
+  <text class="lbl" x="840" y="462">D. RECONCILED DIMENSIONS &amp; CLEARANCES</text>
+  <rect class="panel" x="840" y="474" width="398" height="266" rx="6" />
+  <g class="note">
+    <text x="856" y="498">Reference unit frame:   1200 × 1500 × 100 mm (est. RO 1213×1513)</text>
+    <text x="856" y="518">Glazing envelope:       1080 × 1060 × 24 mm (6/12/6 IGU)</text>
+    <text x="856" y="538">Reconciled slats (13):  1076 × 60 × 4 mm @ 80 mm pitch (Z=270..1230)</text>
+    <text x="856" y="558">Left/right endplay:     2.0 mm/side (fixed-floating bearings)</text>
+    <text x="856" y="578">Shaft / bore:           Ø3.0 mm / Ø3.4 mm (0.20 mm radial clr.)</text>
+    <text x="856" y="598">Procedural M3 washer:   ID 3.2 × OD 7.0 × 0.5 mm (0.10 mm rad.)</text>
+    <text x="856" y="618">Moving plate axial gap: 0.50 mm (crank-coupler &amp; coupler-washer)</text>
+    <text x="856" y="638">Hard stops (0° / 60°):  0.20 mm nominal clearance; blocks -2°/62°</text>
+    <text x="856" y="658">Clear vertical gap:     76.0 mm @ 0° · 51.0 mm @ 25° · 26.0 mm @ 60°</text>
+    <text x="856" y="678">Alt. verified configs:  900×1200 (9 slats) · 1400×1660 (15 slats)</text>
+    <text x="856" y="698">Right stack outer X:    1169.5 mm (30.5 mm inside 1200 mm frame)</text>
+    <text x="856" y="722" fill="#e6b445">CONCEPT KINEMATIC MODEL ONLY — NO LOAD/WIND/ENERGY CLAIMS</text>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "LW-SHADE-002",
+  "passed": true,
+  "baseline_commit": "19d34b236501c0b1c54730a0ab90df3524f63bbb",
+  "provenance": {
+    "cad": "CadQuery 2.8.0 / OCP 7.9.3.1",
+    "glb_and_renders": "Blender 4.4.0",
+    "viewer": "Three.js 0.187.0 / Vite 7.3.8",
+    "playwright": "1.65.1",
+    "washer": "original procedural geometry; catalog models excluded for unconfirmed redistribution rights"
+  },
+  "coordinate_mapping": {
+    "cad_to_glb": "[X,Z,-Y]/1000",
+    "glb_units": "m"
+  },
+  "files": {
+    "blender.json": "2bd78604993356fe0172ce2226f3e3dcbaed8634fc5e2f2b1039152e15686b77",
+    "cad.json": "ad9a0e16a98ec407871caeb82926efa14817756b18c16e12ec589c3b932956ad",
+    "closeup.png": "dde7a56aa830411675a8db410b0685ce35ad0664d4ad18fac7cb5dc4e9484883",
+    "drawing.svg": "5705c5586c0cee912cab45b1b26d94513c09e4b6217e5c49bff442bccf15f779",
+    "exploded.png": "a9abf7ea4e9ce43c231340f7e0d3d73d6414fdb9fc5b95734f8f5ccdbdae355e",
+    "geometry.json": "eef2d2ff59dc8e65f21220b8d6353d0ecb8893f03bac89f173c450c49208f1a9",
+    "hero.png": "70d6b125553b75095f8682cf41d8343fdf21cdad64a3fd394f0c42fd3966b05c",
+    "nominal_025.step": "9720753022756cf919349330c2924d081c3b9fdb4f3d6232c5469b0943540a62",
+    "pose_000.step": "70e7165bb6cd0c7e7ff4a926c531d577f8fafa694a4bdaac1d3fac9793cd63cc",
+    "pose_060.step": "70a62ec490ff199641d1a7fa6e23f8785040354388ba675622f0e06d1cd09c42",
+    "shade_full.glb": "a4dd1a03d3fbedbf88f84b3cdfe30c9e19e0c6ad6888f586436f5e2314980415",
+    "spec.json": "2300678d6273f5a4597c54b6b914d0942685b0ea60a670bf0f225234b195326f"
+  }
+}

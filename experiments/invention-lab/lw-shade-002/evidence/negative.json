@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "LW-SHADE-002",
+  "passed": true,
+  "cases": [
+    {
+      "name": "incorrect loop closure in cad.json",
+      "passed": true,
+      "error": "CAD sample failed"
+    },
+    {
+      "name": "out-of-tolerance GLB bounds (>0.5 mm)",
+      "passed": true,
+      "error": "shade.coupler GLB bounds: 82.99999684095383 differs from 81 (tol 0.5)"
+    },
+    {
+      "name": "corrupted posed STEP transform vs GLB pose",
+      "passed": true,
+      "error": "nominal_025/shade.coupler translation_mm[13]: -8.452365234813989 differs from -6.452365234814 (tol 0.05)"
+    },
+    {
+      "name": "invalid component ID in spec.json",
+      "passed": true,
+      "error": "unexpected GLB component IDs"
+    },
+    {
+      "name": "tampered GLB hash in blender.json",
+      "passed": true,
+      "error": "Blender asset hash mismatch"
+    }
+  ]
+}
