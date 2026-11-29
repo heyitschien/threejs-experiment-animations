@@ -31,8 +31,7 @@ async function doctor() {
 }
 
 async function generate(out) {
-  await doctor();
-  await mkdir(out, { recursive: true });
+  await mkdir(out);
   run(process.env.CADQUERY_PYTHON, ['-B', join(here, 'cad.py'), out]);
   run(process.env.BLENDER_BIN, [
     '--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '23',
@@ -57,11 +56,13 @@ async function packagePreview(out, geometry, doctorVersions) {
   const hashes = Object.fromEntries(await Promise.all(manifestFiles.map(async (file) =>
     [file, await digest(join(assets, file))])));
   const manifest = {
-    schema: 1,
+    schema: 2,
     id: spec.id,
+    revision: spec.revision,
     passed: true,
     baseline_commit: spec.baseline_commit,
     provenance: {
+      source_commit: geometry.cad_provenance.head_at_generation,
       cad: `CadQuery ${doctorVersions?.cadquery ?? '2.8.0'} / OCP ${doctorVersions?.ocp ?? '7.9.3.1'}`,
       glb_and_renders: `Blender ${doctorVersions?.blender ?? '4.4.0'}`,
       viewer: `Three.js ${doctorVersions?.three ?? '0.187.0'} / Vite ${doctorVersions?.vite ?? '7.3.8'}`,
@@ -103,6 +104,7 @@ async function pipeline(out) {
       brep_evaluations: geometry.brep_evaluations,
       global_max_intersection_mm3: geometry.global_max_intersection_mm3,
       pose_transform_checks: geometry.pose_transform_checks,
+      clearances_mm: geometry.clearances_mm,
     },
     negatives,
     manifest,

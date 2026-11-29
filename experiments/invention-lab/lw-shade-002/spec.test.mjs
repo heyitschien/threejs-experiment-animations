@@ -47,7 +47,7 @@ test('wrong coupler link length and mismatched slat angle fail the loop oracle',
   assert.ok(Math.abs(Math.hypot(c7WrongAngle[0] - c6[0], c7WrongAngle[1] - c6[1]) - spec.motion.pitch_mm) > spec.oracles.loop_closure_mm);
 });
 
-test('reconciled side stack, 39 unique part IDs, manufacturer benchmarks, and honest gap claims', () => {
+test('reconciled side stack, 51 unique part IDs, manufacturer benchmarks, and honest gap claims', () => {
   const stack = spec.joint.axial_stack_x_mm;
   assert.equal(stack.slat_body[1] - stack.slat_body[0], 1076);
   assert.equal(stack.left_slat_gap[1] - stack.left_slat_gap[0], 2.0);
@@ -56,8 +56,13 @@ test('reconciled side stack, 39 unique part IDs, manufacturer benchmarks, and ho
   assert.equal(stack.coupler_to_washer_gap[1] - stack.coupler_to_washer_gap[0], 0.5);
   assert.ok(stack.manual_handle[1] < stack.right_jamb_outer_edge);
   assert.deepEqual([spec.joint.washer.id_mm, spec.joint.washer.od_mm, spec.joint.washer.thickness_mm], [3.2, 7.0, 0.5]);
-  assert.equal(spec.parts.length, 39);
-  assert.equal(new Set(spec.parts.map((p) => p.id)).size, 39);
+  assert.equal(spec.parts.length, 51);
+  assert.equal(new Set(spec.parts.map((p) => p.id)).size, 51);
+  for (const side of ['left', 'right']) {
+    assert.equal(spec.parts.filter((part) => part.role === 'mount' && part.side === side).length,
+      spec.mounting.screws_per_jamb);
+  }
+  assert.ok(spec.mounting.blind_bore_depth_mm > spec.mounting.nominal_engagement_mm);
   assert.ok(spec.manufacturer_sizing_benchmarks.length >= 3);
   assert.ok(spec.alternative_configs.length === 2);
   assert.ok(spec.invalid_configs.length >= 4);

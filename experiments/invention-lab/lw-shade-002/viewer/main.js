@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadEvidence } from './evidence.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -102,17 +103,59 @@ let shadowsEnabled = true;
 let labelsVisible = true;
 let activeView = 'hero';
 let selectedPartId = null;
+let assembledCamera = null;
+
+function updateCameraState(name) {
+  activeView = name;
+  document.querySelectorAll('[data-view]').forEach((btn) =>
+    btn.setAttribute('aria-pressed', String(btn.dataset.view === name)));
+  app.dataset.view = name;
+}
+
+function setCamera(position, target) {
+  // Clear residual orbit/pan damping before setting an exact frame.
+  controls.enableDamping = false;
+  controls.update();
+  camera.position.copy(position);
+  controls.target.copy(target);
+  controls.update();
+  controls.enableDamping = true;
+  camera.updateMatrixWorld();
+}
 
 function setCameraPreset(name) {
   const preset = CAMERA_PRESETS[name];
   if (!preset) throw new Error(`Unknown camera preset ${name}`);
-  activeView = name;
-  camera.position.set(...preset.pos);
-  controls.target.set(...preset.target);
-  controls.update();
-  document.querySelectorAll('[data-view]').forEach((btn) =>
-    btn.setAttribute('aria-pressed', String(btn.dataset.view === name)));
-  app.dataset.view = name;
+  setCamera(new THREE.Vector3(...preset.pos), new THREE.Vector3(...preset.target));
+  updateCameraState(name);
+}
+
+function assemblyBounds() {
+  scene.updateMatrixWorld(true);
+  const bounds = new THREE.Box3();
+  for (const mesh of nodes.values()) bounds.expandByObject(mesh, true);
+  return bounds;
+}
+
+function corners(bounds) {
+  return [bounds.min.x, bounds.max.x].flatMap((x) => [bounds.min.y, bounds.max.y].flatMap((y) =>
+    [bounds.min.z, bounds.max.z].map((z) => new THREE.Vector3(x, y, z))));
+}
+
+function frameExploded() {
+  const bounds = assemblyBounds();
+  const center = bounds.getCenter(new THREE.Vector3());
+  const back = new THREE.Vector3(1, 0.25, 1.35).normalize();
+  const right = new THREE.Vector3().crossVectors(camera.up, back).normalize();
+  const up = new THREE.Vector3().crossVectors(back, right);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.86;
+  const tanH = tanV * camera.aspect;
+  const distance = Math.max(...corners(bounds).map((point) => {
+    const delta = point.sub(center);
+    return delta.dot(back) + Math.max(Math.abs(delta.dot(right)) / tanH, Math.abs(delta.dot(up)) / tanV);
+  }));
+  setCamera(center.clone().addScaledVector(back, distance), center);
+  updateCameraState('exploded');
 }
 
 function updateSun(altDeg) {
@@ -187,6 +230,9 @@ function applyMotion(next) {
           x = 0.05; z = 0.07;
         } else if (part.role === 'stop') {
           x = 0.08; z = 0.07;
+        } else if (part.role === 'mount') {
+          x = part.side === 'left' ? -0.12 : 0.05;
+          z = 0.17;
         }
       }
       mesh.position.set(x, y, z);
@@ -267,6 +313,7 @@ function stop() {
 function resetAll() {
   stop();
   exploded = false;
+  assembledCamera = null;
   $('explode').textContent = 'Explode';
   $('explode').setAttribute('aria-pressed', 'false');
   shadowsEnabled = true;
@@ -342,21 +389,13 @@ async function load() {
   try {
     const params = new URLSearchParams(location.search);
     const asset = params.get('asset') || 'shade_full.glb';
-    const [specResp, geomResp, model] = await Promise.all([
-      fetch('./assets/spec.json'),
-      fetch('./assets/geometry.json'),
-      new GLTFLoader().loadAsync(`./assets/${asset}`),
-    ]);
-    if (!specResp.ok || !geomResp.ok) throw new Error('Missing public evidence');
-    spec = await specResp.json();
-    geometryReceipt = await geomResp.json();
-    if (!geometryReceipt.passed || geometryReceipt.id !== spec.id) {
-      throw new Error('Stale geometry receipt');
-    }
-    partMeta = new Map(spec.parts.map((p) => [p.id, p]));
+    const evidence = await loadEvidence(asset);
+    const model = await new GLTFLoader().parseAsync(evidence.modelBytes, '');
+    partMeta = new Map(evidence.spec.parts.map((p) => [p.id, p]));
     model.scene.traverse((entry) => {
-      if (entry.isMesh && entry.userData.part_id) {
+      if (entry.isMesh) {
         const pid = entry.userData.part_id;
+        if (!partMeta.has(pid)) throw new Error('Unexpected mesh in verified GLB');
         if (nodes.has(pid)) throw new Error(`Duplicate component ID ${pid}`);
         const role = entry.userData.role;
         if (role === 'glass') {
@@ -379,11 +418,13 @@ async function load() {
       }
     });
 
-    const expected = spec.parts.map((p) => p.id).sort();
+    const expected = evidence.spec.parts.map((p) => p.id).sort();
     if (JSON.stringify([...nodes.keys()].sort()) !== JSON.stringify(expected)) {
       throw new Error('Invalid component IDs');
     }
 
+    spec = evidence.spec;
+    geometryReceipt = evidence.receipt;
     const selectEl = $('part-select');
     for (const part of spec.parts) {
       const opt = document.createElement('option');
@@ -400,12 +441,15 @@ async function load() {
 
     ['angle', 'play', 'explode', 'labels-toggle', 'reset', 'sun-alt', 'shadows-toggle', 'part-select']
       .forEach((id) => { $(id).disabled = false; });
+    document.querySelectorAll('[data-angle]').forEach((button) => { button.disabled = false; });
     $('part-count').textContent = String(nodes.size);
     app.dataset.components = String(nodes.size);
     app.dataset.state = 'ready';
-    $('status').textContent = `Verified CAD-derived GLB (${nodes.size} solids · 13 CAD poses · 0.00 mm³ overlap)`;
+    $('status').textContent = `Verified CAD-derived GLB (${geometryReceipt.part_count} solids · ${geometryReceipt.sample_count} sampled CAD poses · ${geometryReceipt.global_max_intersection_mm3.toFixed(3)} mm³ max overlap)`;
   } catch (error) {
     app.dataset.state = 'error';
+    nodes.clear();
+    spec = null;
     $('status').textContent = `Load failed: ${error.message}`;
   }
 }
@@ -422,13 +466,24 @@ $('play').addEventListener('click', () => {
   $('play').textContent = 'Pause';
   $('play').setAttribute('aria-pressed', 'true');
 });
-$('explode').addEventListener('click', () => {
+function setExploded(next) {
+  if (!spec || next === exploded) return;
   stop();
-  exploded = !exploded;
+  if (next) {
+    assembledCamera = { position: camera.position.clone(), target: controls.target.clone(), name: activeView };
+  }
+  exploded = next;
   $('explode').textContent = exploded ? 'Reassemble' : 'Explode';
   $('explode').setAttribute('aria-pressed', String(exploded));
   applyMotion(angle);
-});
+  if (exploded) frameExploded();
+  else if (assembledCamera) {
+    setCamera(assembledCamera.position, assembledCamera.target);
+    updateCameraState(assembledCamera.name);
+    assembledCamera = null;
+  }
+}
+$('explode').addEventListener('click', () => setExploded(!exploded));
 $('labels-toggle').addEventListener('click', () => {
   labelsVisible = !labelsVisible;
   $('labels-toggle').textContent = labelsVisible ? 'Labels: On' : 'Labels: Off';
@@ -457,6 +512,7 @@ renderer.setAnimationLoop((now) => {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      if (exploded && activeView === 'exploded') frameExploded();
     }
   }
   controls.update();
@@ -468,7 +524,7 @@ renderer.setAnimationLoop((now) => {
 window.__LW_SHADE_002__ = {
   setAngle: (next) => applyMotion(next),
   setCamera: (preset) => setCameraPreset(preset),
-  setExploded: (flag) => { exploded = Boolean(flag); applyMotion(angle); },
+  setExploded: (flag) => setExploded(Boolean(flag)),
   selectPart: (id) => selectPart(id),
   setSunAltitude: (deg) => updateSun(deg),
   state: () => {
@@ -490,6 +546,9 @@ window.__LW_SHADE_002__ = {
       couplerPosition: nodes.get('shade.coupler')?.position.toArray(),
       handlePosition: nodes.get('shade.manual_handle')?.position.toArray(),
       framePosition: nodes.get('window.frame')?.position.toArray(),
+      cameraPosition: camera.position.toArray(),
+      cameraTarget: controls.target.toArray(),
+      projectedAssembly: exploded ? corners(assemblyBounds()).map((point) => point.project(camera).toArray()) : null,
     };
   },
 };

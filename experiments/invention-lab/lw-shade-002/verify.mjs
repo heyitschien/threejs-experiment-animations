@@ -97,32 +97,71 @@ function triangles(mesh) {
   return (index?.count ?? position.count) / 3;
 }
 
+function checkMeasurements(measured, limits, label) {
+  demand(measured && Object.keys(measured).length === Object.keys(limits).length, `${label}: incomplete measurements`);
+  for (const [name, [min, max]] of Object.entries(limits)) {
+    const value = measured[name];
+    demand(Number.isFinite(value) && value >= min - 1e-8 && value <= max + 1e-8,
+      `${label}: invalid ${name} clearance (${value} mm)`);
+  }
+}
+
+function verifyClearances(cad, spec) {
+  const { sample_clearance_mm: motion, stop_clearance_mm: stop, mounting_clearance_mm: mount } = spec.oracles;
+  const { sample_minima: minima, stops, mounting } = cad.clearances_mm ?? {};
+  for (const sample of cad.samples) {
+    checkMeasurements(sample.clearances_mm, motion, `${sample.angle_deg}° CAD sample`);
+  }
+  checkMeasurements(minima, motion, 'CAD clearance minima');
+  for (const name of Object.keys(motion)) {
+    close(minima[name], Math.min(...cad.samples.map((sample) => sample.clearances_mm[name])), 1e-8,
+      `${name} clearance minimum`);
+  }
+  checkMeasurements(stops, { 'shade.stop_000': stop, 'shade.stop_060': stop }, 'Hard stop');
+  const screws = spec.parts.filter((part) => part.role === 'mount');
+  demand(mounting && Object.keys(mounting).length === screws.length &&
+    screws.length === 2 * spec.mounting.screws_per_jamb, 'incomplete mounting measurements');
+  for (const screw of screws) checkMeasurements(mounting[screw.id], mount, screw.id);
+}
+
 export async function verify(out) {
   const [spec, cad, blender] = await Promise.all(['spec.json', 'cad.json', 'blender.json'].map((file) => json(out, file)));
   demand(spec.schema === 1 && spec.id === 'LW-SHADE-002', 'invalid specification');
   demand(cad.passed === true && cad.id === spec.id && cad.spec_sha256 === await digest(out, 'spec.json'), 'invalid CAD receipt');
   demand(blender.passed === true && blender.id === spec.id && blender.cad_sha256 === await digest(out, 'cad.json'), 'invalid Blender receipt');
   demand(cad.drawing_sha256 === await digest(out, 'drawing.svg'), 'drawing hash mismatch');
-  const expectedPairs = spec.parts.length * (spec.parts.length - 1) / 2;
+  const staticCount = spec.parts.filter((part) => !['rotor', 'washer', 'coupler', 'handle'].includes(part.role)).length;
+  const staticPairs = staticCount * (staticCount - 1) / 2;
+  const expectedPairs = spec.parts.length * (spec.parts.length - 1) / 2 - staticPairs;
   demand(cad.part_count === spec.parts.length && cad.sample_count === 13 && cad.samples.length === 13 &&
-    cad.pairwise_checks_per_sample === expectedPairs, 'incomplete CAD sampling');
+    cad.static_pairwise_checks === staticPairs && cad.pairwise_checks_per_sample === expectedPairs &&
+    cad.total_pairwise_checks === staticPairs + cad.sample_count * expectedPairs, 'incomplete CAD sampling');
+  const within = (value, max) => Number.isFinite(value) && value >= 0 && value <= max;
   demand(cad.samples.every((sample, index) => sample.angle_deg === index * 5 &&
-    sample.max_intersection_mm3 <= spec.oracles.non_intended_intersection_mm3 &&
-    sample.analytic.loop_closure_error_mm <= spec.oracles.loop_closure_mm &&
-    sample.analytic.angle_agreement_error_deg <= spec.oracles.angle_agreement_deg), 'CAD sample failed');
+    sample.pairwise_checks === expectedPairs &&
+    within(sample.max_intersection_mm3, spec.oracles.non_intended_intersection_mm3) &&
+    within(sample.analytic.loop_closure_error_mm, spec.oracles.loop_closure_mm) &&
+    within(sample.analytic.angle_agreement_error_deg, spec.oracles.angle_agreement_deg)), 'CAD sample failed');
+  close(cad.global_max_intersection_mm3, Math.max(...cad.samples.map((sample) => sample.max_intersection_mm3)),
+    1e-9, 'global intersection maximum');
+  verifyClearances(cad, spec);
   demand(cad.alternative_configs?.length === 2 && cad.alternative_configs.every((c) => c.passed === true),
     'alternative config CAD verification missing');
   demand(blender.glb_sha256 === await digest(out, 'shade_full.glb') &&
     blender.hero_sha256 === await digest(out, 'hero.png') &&
     blender.closeup_sha256 === await digest(out, 'closeup.png') &&
     blender.exploded_sha256 === await digest(out, 'exploded.png'), 'Blender asset hash mismatch');
+  for (const pose of spec.poses) {
+    demand(cad.poses[pose.id]?.step_sha256 === await digest(out, `${pose.id}.step`),
+      `${pose.id}: STEP hash mismatch`);
+  }
 
   const bytes = await readFile(join(out, 'shade_full.glb'));
   const gltf = await new GLTFLoader().parseAsync(slice(bytes), '');
   gltf.scene.updateMatrixWorld(true);
   const nodes = new Map();
   gltf.scene.traverse((node) => {
-    if (node.isMesh && node.userData.part_id) {
+    if (node.isMesh) {
       demand(!nodes.has(node.userData.part_id), `duplicate GLB ID ${node.userData.part_id}`);
       nodes.set(node.userData.part_id, node);
     }
@@ -130,7 +169,7 @@ export async function verify(out) {
   const expectedIds = spec.parts.map((part) => part.id).sort();
   demand(JSON.stringify([...nodes.keys()].sort()) === JSON.stringify(expectedIds), 'unexpected GLB component IDs');
 
-  // 1. Check 0-deg rest bounds and triangle counts for all 39 parts
+  // Check rest bounds and triangle counts for all parts.
   const parts = {};
   for (const part of spec.parts) {
     const mesh = nodes.get(part.id);
@@ -180,7 +219,7 @@ export async function verify(out) {
   }
 
   return {
-    schema: 1,
+    schema: 2,
     id: spec.id,
     passed: true,
     units: 'm',
@@ -192,6 +231,8 @@ export async function verify(out) {
     exploded_sha256: blender.exploded_sha256,
     drawing_sha256: cad.drawing_sha256,
     cad_sha256: blender.cad_sha256,
+    cad_provenance: cad.provenance,
+    clearances_mm: cad.clearances_mm,
     part_count: spec.parts.length,
     sample_count: cad.sample_count,
     pairwise_checks: cad.total_pairwise_checks,
@@ -204,10 +245,12 @@ export async function verify(out) {
 
 export async function verifyNegatives(out) {
   const cases = [];
+  const spec = await json(out, 'spec.json');
   async function expectRejected(name, mutate, pattern) {
     const dir = await mkdtemp(join(tmpdir(), 'lw-shade-002-neg-'));
     try {
-      for (const file of ['spec.json', 'cad.json', 'blender.json', 'shade_full.glb', 'hero.png', 'closeup.png', 'exploded.png', 'drawing.svg']) {
+      for (const file of ['spec.json', 'cad.json', 'blender.json', 'shade_full.glb', 'hero.png', 'closeup.png', 'exploded.png', 'drawing.svg',
+        ...spec.poses.map((pose) => `${pose.id}.step`)]) {
         await cp(join(out, file), join(dir, file));
       }
       await mutate(dir);
@@ -219,6 +262,19 @@ export async function verifyNegatives(out) {
       await rm(dir, { recursive: true, force: true });
     }
   }
+
+  await expectRejected('invalid measured clearance with internally consistent receipt hashes', async (dir) => {
+    const cad = await json(dir, 'cad.json');
+    cad.samples[1].clearances_mm.shaft_support_radial = 0.10;
+    await writeFile(join(dir, 'cad.json'), JSON.stringify(cad, null, 2) + '\n');
+    const blender = await json(dir, 'blender.json');
+    blender.cad_sha256 = await digest(dir, 'cad.json');
+    await writeFile(join(dir, 'blender.json'), JSON.stringify(blender, null, 2) + '\n');
+  }, /invalid shaft_support_radial clearance/);
+
+  await expectRejected('reference STEP bytes substituted', async (dir) => {
+    await cp(join(dir, 'pose_000.step'), join(dir, 'nominal_025.step'));
+  }, /nominal_025: STEP hash mismatch/);
 
   await expectRejected('incorrect loop closure in cad.json', async (dir) => {
     const cad = await json(dir, 'cad.json');

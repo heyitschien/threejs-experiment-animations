@@ -10,6 +10,10 @@ import time
 
 import cadquery as cq
 import OCP
+from OCP.BRepAdaptor import BRepAdaptor_Surface
+from OCP.BRepBndLib import BRepBndLib
+from OCP.Bnd import Bnd_Box
+from OCP.GeomAbs import GeomAbs_Cylinder
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.STEPCAFControl import STEPCAFControl_Reader
 from OCP.TCollection import TCollection_ExtendedString
@@ -186,6 +190,28 @@ def build_frame(p, y0, y1):
     return members[0].fuse(*members[1:]).clean()
 
 
+def mount_sites(p, side):
+    xs = (26.0, 42.0) if side == "left" else (p["W"] - 42.0, p["W"] - 26.0)
+    zs = (p["z_glaze_min"] - 4.5, p["z_mid_bracket"], p["z_glaze_max"] + 4.5)
+    return [(x, z) for z in zs for x in xs]
+
+
+def drilled_frame(frame, p, mount):
+    y = mount["frame_exterior_y_mm"]
+    return frame.cut(*[
+        cylinder_y(mount["frame_bore_diameter_mm"] / 2, x, y - 1, y + mount["blind_bore_depth_mm"], z)
+        for side in ("left", "right") for x, z in mount_sites(p, side)
+    ]).clean()
+
+
+def mounting_screw(x, z, mount):
+    seat = mount["flange_exterior_y_mm"]
+    tip = mount["frame_exterior_y_mm"] + mount["nominal_engagement_mm"]
+    head = cylinder_y(mount["head_diameter_mm"] / 2, x, seat - mount["head_height_mm"], seat, z)
+    shank = cylinder_y(mount["shank_diameter_mm"] / 2, x, seat, tip, z)
+    return head.fuse(shank).clean()
+
+
 def build_glazing(p):
     J, W = p["jamb"], p["W"]
     z0, z1 = p["z_glaze_min"], p["z_glaze_max"]
@@ -228,7 +254,7 @@ def build_vent(p, z0):
     return parts[0].fuse(*parts[1:]).clean()
 
 
-def build_support_left(p, bore_radius=1.7):
+def build_support_left(p, mount, bore_radius=1.7):
     x0, x1 = p["x_left_sup"]
     py = p["pivot_y"]
     z_bot_0, z_bot_1 = p["z_glaze_min"] - 15.0, p["z_glaze_min"] + 6.0
@@ -249,14 +275,12 @@ def build_support_left(p, bore_radius=1.7):
     ]
     solid = rail.fuse(*brackets)
     bores = [cylinder_x(bore_radius, x0 - 1.0, x1 + 1.0, py, z) for z in p["z_list"]]
-    bolt_holes = []
-    for zb in ((z_bot_0 + z_bot_1) / 2.0, (z_top_0 + z_top_1) / 2.0, p["z_mid_bracket"]):
-        for xb in (26.0, 42.0):
-            bolt_holes.append(cylinder_y(3.2, xb, -60.0, -48.0, zb))
+    bolt_holes = [cylinder_y(mount["flange_hole_diameter_mm"] / 2, x, -60, -48, z)
+                  for x, z in mount_sites(p, "left")]
     return solid.cut(*(bores + bolt_holes)).clean()
 
 
-def build_support_right(p, bore_radius=1.7):
+def build_support_right(p, mount, bore_radius=1.7):
     x0, x1 = p["x_right_sup"]
     W = p["W"]
     py = p["pivot_y"]
@@ -278,10 +302,8 @@ def build_support_right(p, bore_radius=1.7):
     ]
     solid = rail.fuse(*brackets)
     bores = [cylinder_x(bore_radius, x0 - 1.0, x1 + 1.0, py, z) for z in p["z_list"]]
-    bolt_holes = []
-    for zb in ((z_bot_0 + z_bot_1) / 2.0, (z_top_0 + z_top_1) / 2.0, p["z_mid_bracket"]):
-        for xb in (W - 42.0, W - 26.0):
-            bolt_holes.append(cylinder_y(3.2, xb, -60.0, -48.0, zb))
+    bolt_holes = [cylinder_y(mount["flange_hole_diameter_mm"] / 2, x, -60, -48, z)
+                  for x, z in mount_sites(p, "right")]
     return solid.cut(*(bores + bolt_holes)).clean()
 
 
@@ -300,6 +322,15 @@ def build_stops(p):
     return stop_000, stop_060
 
 
+def slat_body(p):
+    return box(p["x_slat_min"], p["x_slat_max"], -p["chord"] / 2, p["chord"] / 2,
+               -p["thickness"] / 2, p["thickness"] / 2)
+
+
+def crank_body(p):
+    return capsule_y(*p["x_crank"], 0.0, p["crank_r"], 0.0, 5.0)
+
+
 def build_slat_rotor(p):
     """Single slat + left floating journal shaft + right drive shaft + crank + pin + retainer."""
     x_left_sup_0 = p["x_left_sup"][0]
@@ -308,11 +339,10 @@ def build_slat_rotor(p):
     x_retainer_1 = p["x_retainer_1"]
     cr = p["crank_r"]
 
-    slat = box(p["x_slat_min"], p["x_slat_max"], -p["chord"] / 2.0, p["chord"] / 2.0,
-               -p["thickness"] / 2.0, p["thickness"] / 2.0)
+    slat = slat_body(p)
     left_shaft = cylinder_x(1.5, x_left_sup_0 - 1.5, p["x_slat_min"] + 2.0, 0.0, 0.0)
     right_shaft = cylinder_x(1.5, p["x_slat_max"] - 2.0, x_crank_1, 0.0, 0.0)
-    crank = capsule_y(x_crank_0, x_crank_1, 0.0, cr, 0.0, 5.0)
+    crank = crank_body(p)
     joint_pin = cylinder_x(1.5, x_crank_1 - 0.5, x_retainer_1, cr, 0.0)
     retainer = cylinder_x(2.5, x_washer_1, x_retainer_1, cr, 0.0)
     return slat.fuse(left_shaft, right_shaft, crank, joint_pin, retainer).clean()
@@ -350,8 +380,10 @@ def build_washer(p):
 
 
 def bounds(shape):
-    bb = shape.BoundingBox()
-    return [[bb.xmin, bb.ymin, bb.zmin], [bb.xmax, bb.ymax, bb.zmax]]
+    box = Bnd_Box()
+    BRepBndLib.AddOptimal_s(shape.wrapped, box, False, False)
+    limits = box.Get()
+    return [list(limits[:3]), list(limits[3:])]
 
 
 def aabb_overlap(bb_a, bb_b, pad=0.05):
@@ -372,6 +404,119 @@ def inspect(shape):
 
 def overlap(a, b):
     return sum(s.Volume() for s in a.intersect(b).Solids())
+
+
+def cylindrical_faces(shape, axis):
+    """Extract analytic cylinder radii, transverse centers and axial spans from B-rep faces."""
+    faces = []
+    for face in shape.Faces():
+        surface = BRepAdaptor_Surface(face.wrapped)
+        if surface.GetType() != GeomAbs_Cylinder:
+            continue
+        cylinder = surface.Cylinder()
+        direction = cylinder.Axis().Direction()
+        if abs((direction.X(), direction.Y(), direction.Z())[axis]) < 1 - 1e-9:
+            continue
+        center = cylinder.Location()
+        cross_section = tuple(c for i, c in enumerate((center.X(), center.Y(), center.Z())) if i != axis)
+        low, high = bounds(face)
+        faces.append((cylinder.Radius(), cross_section, low[axis], high[axis]))
+    return faces
+
+
+def cylinder_at(faces, center, station, inner=False):
+    candidates = [face for face in faces if face[2] + 1e-6 < station < face[3] - 1e-6
+                  and math.dist(face[1], center) < 2]
+    if inner and candidates:
+        smallest = min(face[0] for face in candidates)
+        candidates = [face for face in candidates if face[0] == smallest]
+    require(len(candidates) == 1, f"expected one cylindrical face at {center}, axial station {station}")
+    return candidates[0]
+
+
+def radial_gap(bore, pin):
+    return bore[0] - pin[0] - math.dist(bore[1], pin[1])
+
+
+def check_clearances(measured, acceptance):
+    require(measured.keys() == acceptance.keys(), "incomplete clearance measurements")
+    for name, value in measured.items():
+        low, high = acceptance[name]
+        require(math.isfinite(value) and low - 1e-8 <= value <= high + 1e-8,
+                f"{name}: measured {value:.6f} mm outside [{low}, {high}]")
+
+
+def mounting_measurements(shapes, p, mount):
+    frame = cylindrical_faces(shapes["window.frame"], 1)
+    results = {}
+    for side in ("left", "right"):
+        support = shapes[f"shade.support_{side}"]
+        flange = cylindrical_faces(support, 1)
+        for index, center in enumerate(mount_sites(p, side), start=1):
+            key = f"shade.mount_{side}_{index:02d}"
+            screw = cylindrical_faces(shapes[key], 1)
+            flange_station = mount["flange_exterior_y_mm"] + 1
+            frame_station = mount["frame_exterior_y_mm"] + 1
+            flange_hole = cylinder_at(flange, center, flange_station)
+            frame_hole = cylinder_at(frame, center, frame_station)
+            shank = cylinder_at(screw, center, frame_station)
+            head = cylinder_at(screw, center, mount["flange_exterior_y_mm"] - 1)
+            require(head[0] > flange_hole[0], f"{key}: head cannot retain flange")
+            require(abs(flange_hole[3] - frame_hole[2]) <= 1e-6, f"{key}: flange does not meet jamb")
+            results[key] = {
+                "flange_radial": radial_gap(flange_hole, shank),
+                "frame_radial": radial_gap(frame_hole, shank),
+                "bore_engagement": shank[3] - frame_hole[2],
+                "bore_tip": frame_hole[3] - shank[3],
+                "head_seat": abs(flange_hole[2] - head[3]),
+            }
+    return results
+
+
+def motion_clearances(placed, p, theta, slat, crank, support_faces):
+    """Measure signed margins from placed CAD features, independently of acceptance limits."""
+    records = {key: [] for key in (
+        "slat_support_axial", "shaft_support_radial", "pin_coupler_radial", "pin_washer_radial",
+        "support_crank_axial", "crank_coupler_axial", "coupler_washer_axial",
+        "slat_frame_depth", "crank_coupler_frame_depth",
+    )}
+    coupler = placed["shade.coupler"]
+    coupler_faces = cylindrical_faces(coupler, 0)
+    coupler_low, coupler_high = bounds(coupler)
+    exterior_y = bounds(placed["window.frame"])[0][1]
+    for index, z in enumerate(p["z_list"], start=1):
+        rotor = cylindrical_faces(placed[f"shade.slat_rotor_{index:02d}"], 0)
+        washer = placed[f"shade.washer_{index:02d}"]
+        washer_low, washer_high = bounds(washer)
+        center = (p["pivot_y"], z)
+        pin_center = pin_yz(theta, z, p["pivot_y"], p["crank_r"])
+        rotor_pose = location("rotor", z, theta, p["pivot_y"], p["crank_r"])
+        slat_low, slat_high = bounds(slat.located(rotor_pose))
+        crank_low, crank_high = bounds(crank.located(rotor_pose))
+        for side in ("left", "right"):
+            station = sum(p[f"x_{side}_sup"]) / 2
+            bore = cylinder_at(support_faces[side], center, station)
+            shaft = cylinder_at(rotor, center, station)
+            require(shaft[2] <= bore[2] + 1e-6 and shaft[3] >= bore[3] - 1e-6, "shaft does not span support bore")
+            records["shaft_support_radial"].append(radial_gap(bore, shaft))
+            if side == "left":
+                records["slat_support_axial"].append(slat_low[0] - bore[3])
+            else:
+                records["slat_support_axial"].append(bore[2] - slat_high[0])
+                records["support_crank_axial"].append(crank_low[0] - bore[3])
+
+        station = (coupler_low[0] + coupler_high[0]) / 2
+        records["pin_coupler_radial"].append(radial_gap(
+            cylinder_at(coupler_faces, pin_center, station, inner=True), cylinder_at(rotor, pin_center, station)))
+        station = (washer_low[0] + washer_high[0]) / 2
+        # Both washer rims are concentric. The inner rim is the bore.
+        washer_bore = cylinder_at(cylindrical_faces(washer, 0), pin_center, station, inner=True)
+        records["pin_washer_radial"].append(radial_gap(washer_bore, cylinder_at(rotor, pin_center, station)))
+        records["crank_coupler_axial"].append(coupler_low[0] - crank_high[0])
+        records["coupler_washer_axial"].append(washer_low[0] - coupler_high[0])
+        records["slat_frame_depth"].append(exterior_y - slat_high[1])
+        records["crank_coupler_frame_depth"].append(exterior_y - max(crank_high[1], coupler_high[1]))
+    return {name: min(values) for name, values in records.items()}
 
 
 def location(role, axis_z, theta, pivot_y=-98.0, crank_r=20.0):
@@ -438,6 +583,7 @@ def inspect_assembly(path, root_name, expected):
         definition = TDF_Label()
         require(tool.GetReferredShape_s(child, definition), "STEP occurrence has no definition")
         name = label_name(definition)
+        require(name not in found, f"duplicate STEP component: {name}")
         trsf = tool.GetLocation_s(child).Transformation()
         matrix = [[trsf.Value(i, j) for j in range(1, 5)] for i in range(1, 4)] + [[0.0, 0.0, 0.0, 1.0]]
         found[name] = matrix
@@ -487,24 +633,27 @@ def analytic_multi_slat(z_list, theta, pivot_y=-98.0, crank_r=20.0, pitch=80.0,
     }
 
 
-def build_all_parts(p):
+def build_all_parts(p, mount):
     outer_g, inner_g, spacer_g = build_glazing(p)
     stop_000, stop_060 = build_stops(p)
     shapes = {
-        "window.frame": build_frame(p, -50.0, 35.0),
+        "window.frame": drilled_frame(build_frame(p, -50.0, 35.0), p, mount),
         "window.timber_trim": build_frame(p, 35.0, 50.0),
         "window.glazing_outer": outer_g,
         "window.glazing_inner": inner_g,
         "window.glazing_spacer": spacer_g,
         "window.vent_lower": build_vent(p, p["sill"]),
         "window.vent_upper": build_vent(p, p["H"] - p["head"] - p["vent_h"]),
-        "shade.support_left": build_support_left(p),
-        "shade.support_right": build_support_right(p),
+        "shade.support_left": build_support_left(p, mount),
+        "shade.support_right": build_support_right(p, mount),
         "shade.stop_000": stop_000,
         "shade.stop_060": stop_060,
         "shade.coupler": build_coupler(p),
         "shade.manual_handle": build_manual_handle(p),
     }
+    for side in ("left", "right"):
+        for index, (x, z) in enumerate(mount_sites(p, side), start=1):
+            shapes[f"shade.mount_{side}_{index:02d}"] = mounting_screw(x, z, mount)
     rotor_proto = build_slat_rotor(p)
     washer_proto = build_washer(p)
     for i in range(p["slat_count"]):
@@ -513,10 +662,10 @@ def build_all_parts(p):
     return shapes
 
 
-def verify_config_geometry(name, width_mm, height_mm, sample_angles=(0, 25, 60), threshold=0.01):
+def verify_config_geometry(name, width_mm, height_mm, mount, sample_angles=(0, 25, 60), threshold=0.01):
     """Build and verify an alternative parametric size configuration."""
     p = derive_params(width_mm, height_mm)
-    shapes = build_all_parts(p)
+    shapes = build_all_parts(p, mount)
     for pid, shape in shapes.items():
         require(shape.isValid() and len(shape.Solids()) == 1, f"{name}/{pid}: invalid solid")
     static_ids = [k for k in shapes if not (k.startswith("shade.slat_rotor_") or k.startswith("shade.washer_")
@@ -560,6 +709,7 @@ def verify_config_geometry(name, width_mm, height_mm, sample_angles=(0, 25, 60),
         "slat_length_mm": p["slat_length"],
         "glazing_mm": [p["w_glaze"], p["h_glaze"]],
         "part_count": len(shapes),
+        "mount_count": len(mounting_measurements(shapes, p, mount)),
         "sample_angles_deg": list(sample_angles),
         "brep_evaluations": brep_evals,
         "max_intersection_mm3": max_ov,
@@ -700,6 +850,7 @@ def generate_drawing_svg(p, out_path):
     <text x="856" y="658">Clear vertical gap:     76.0 mm @ 0° · 51.0 mm @ 25° · 26.0 mm @ 60°</text>
     <text x="856" y="678">Alt. verified configs:  900×1200 (9 slats) · 1400×1660 (15 slats)</text>
     <text x="856" y="698">Right stack outer X:    1169.5 mm (30.5 mm inside 1200 mm frame)</text>
+    <text x="856" y="718">Jamb mounts: 12 × Ø6 mm shanks; 12 mm nominal engagement</text>
     <text x="856" y="722" fill="#e6b445">CONCEPT KINEMATIC MODEL ONLY — NO LOAD/WIND/ENERGY CLAIMS</text>
   </g>
 </svg>
@@ -726,7 +877,8 @@ def main():
     require(p["z_list"][0] == spec["motion"]["first_slat_z_mm"], "first slat Z mismatch vs spec")
     require(p["z_list"][-1] == spec["motion"]["last_slat_z_mm"], "last slat Z mismatch vs spec")
 
-    shapes = build_all_parts(p)
+    mount = spec["mounting"]
+    shapes = build_all_parts(p, mount)
     by_id = {part["id"]: part for part in spec["parts"]}
     require(set(shapes.keys()) == set(by_id.keys()), "CAD part set differs from spec.json")
 
@@ -762,7 +914,7 @@ def main():
 
     # Sampled B-rep intersection check across all 13 permitted poses (0..60 deg, 5 deg steps)
     ids = [part["id"] for part in spec["parts"]]
-    static_roles = {"frame", "timber", "glass", "gasket", "vent", "support", "stop"}
+    static_roles = {"frame", "timber", "glass", "gasket", "vent", "support", "stop", "mount"}
     static_ids = {part["id"] for part in spec["parts"] if part["role"] in static_roles}
     threshold = spec["oracles"]["non_intended_intersection_mm3"]
 
@@ -781,6 +933,15 @@ def main():
                 require(vol <= threshold, f"static pair {first}/{second} overlap {vol} mm3")
 
     samples = []
+    motion_pairs = len(ids) * (len(ids) - 1) // 2 - static_pairs_checked
+    mount_checks = mounting_measurements(shapes, p, mount)
+    require(len(mount_checks) == 2 * mount["screws_per_jamb"], "missing mounting screws")
+    for measurements in mount_checks.values():
+        check_clearances(measurements, spec["oracles"]["mounting_clearance_mm"])
+    support_faces = {side: cylindrical_faces(shapes[f"shade.support_{side}"], 0)
+                     for side in ("left", "right")}
+    slat, crank = slat_body(p), crank_body(p)
+    stop_clearances = {}
     total_brep_evals = static_brep_evals
     global_max_overlap = static_max_overlap
     for theta in spec["motion"]["sample_angles_deg"]:
@@ -801,7 +962,6 @@ def main():
         pose_brep_evals = 0
         pose_max_overlap = static_max_overlap
         nonzero_pairs = []
-        pairs_total = len(ids) * (len(ids) - 1) // 2
         for i, first in enumerate(ids):
             for second in ids[i + 1:]:
                 if first in static_ids and second in static_ids:
@@ -815,6 +975,13 @@ def main():
                     if vol > 0.0:
                         nonzero_pairs.append({"parts": [first, second], "intersection_mm3": vol})
         total_brep_evals += pose_brep_evals
+        clearances = motion_clearances(placed, p, theta, slat, crank, support_faces)
+        check_clearances(clearances, spec["oracles"]["sample_clearance_mm"])
+        if theta in (0, 60):
+            stop = f"shade.stop_{theta:03d}"
+            gap = placed["shade.coupler"].distance(placed[stop])
+            check_clearances({stop: gap}, {stop: spec["oracles"]["stop_clearance_mm"]})
+            stop_clearances[stop] = gap
         samples.append(
             {
                 "angle_deg": theta,
@@ -827,10 +994,11 @@ def main():
                     spec["oracles"]["loop_closure_mm"],
                     spec["oracles"]["angle_agreement_deg"],
                 ),
-                "pairwise_checks": pairs_total,
+                "pairwise_checks": motion_pairs,
                 "brep_evaluations": pose_brep_evals,
                 "max_intersection_mm3": pose_max_overlap,
                 "nonzero_intersections": nonzero_pairs,
+                "clearances_mm": clearances,
             }
         )
 
@@ -885,10 +1053,29 @@ def main():
     require(overtravel_060_vol > threshold, f"lower hard stop (62 deg) did not block coupler: {overtravel_060_vol}")
 
     # 4. Tight-bore pin interference negative control
-    tight_right = build_support_right(p, bore_radius=1.4)
+    tight_right = build_support_right(p, mount, bore_radius=1.4)
     rotor_01_placed = shapes["shade.slat_rotor_01"].located(location("rotor", p["z_list"][0], 25.0, p["pivot_y"], p["crank_r"]))
     tight_overlap = overlap(tight_right, rotor_01_placed)
     require(tight_overlap > threshold, f"tight support bore negative control failed: {tight_overlap}")
+
+    # A bore can pass the overlap test while violating the required positive clearance.
+    narrow_right = build_support_right(p, mount, bore_radius=1.6)
+    require(overlap(narrow_right, rotor_01_placed) <= threshold, "narrow-bore control must be collision-free")
+    shaft_station = sum(p["x_right_sup"]) / 2
+    shaft_center = (p["pivot_y"], p["z_list"][0])
+    reduced_gap = radial_gap(cylinder_at(cylindrical_faces(narrow_right, 0), shaft_center, shaft_station),
+                             cylinder_at(cylindrical_faces(rotor_01_placed, 0), shaft_center, shaft_station))
+    try:
+        check_clearances({"shaft_support_radial": reduced_gap},
+                         {"shaft_support_radial": spec["oracles"]["sample_clearance_mm"]["shaft_support_radial"]})
+    except ValueError:
+        pass
+    else:
+        raise ValueError("narrow-bore clearance control passed unexpectedly")
+
+    undrilled = build_frame(p, -50.0, 35.0)
+    undrilled_overlap = overlap(undrilled, shapes["shade.mount_left_01"])
+    require(undrilled_overlap > threshold, "missing jamb bore control failed")
 
     # 5. Out-of-range angle rejection
     rejected_angles = [
@@ -918,7 +1105,8 @@ def main():
     # 7. Alternative valid configurations actually built & collision-checked in CadQuery
     alt_results = []
     for cfg in spec["alternative_configs"]:
-        res = verify_config_geometry(cfg["name"], cfg["width_mm"], cfg["height_mm"], sample_angles=(0, 25, 60), threshold=threshold)
+        res = verify_config_geometry(cfg["name"], cfg["width_mm"], cfg["height_mm"], mount,
+                                     sample_angles=(0, 25, 60), threshold=threshold)
         require(res["slat_count"] == cfg["expected_slat_count"], f"{cfg['name']} slat count mismatch")
         require(res["slat_length_mm"] == cfg["expected_slat_length_mm"], f"{cfg['name']} slat length mismatch")
         alt_results.append(res)
@@ -957,21 +1145,17 @@ def main():
         "poses": poses,
         "samples": samples,
         "sample_count": len(samples),
-        "pairwise_checks_per_sample": len(ids) * (len(ids) - 1) // 2,
-        "total_pairwise_checks": len(samples) * (len(ids) * (len(ids) - 1) // 2),
+        "pairwise_checks_per_sample": motion_pairs,
+        "static_pairwise_checks": static_pairs_checked,
+        "total_pairwise_checks": static_pairs_checked + len(samples) * motion_pairs,
         "total_brep_evaluations": total_brep_evals,
         "global_max_intersection_mm3": global_max_overlap,
         "intended_flush_contacts_count": len(spec["intended_flush_contacts"]),
-        "clearances": {
-            "slat_to_support_axial_mm": 2.0,
-            "shaft_support_radial_mm": 0.2,
-            "pin_coupler_radial_mm": 0.2,
-            "pin_washer_radial_mm": 0.1,
-            "support_to_crank_axial_mm": 1.0,
-            "moving_plate_axial_mm": 0.5,
-            "hard_stop_nominal_mm": 0.2,
-            "slat_to_exterior_frame_y_mm": 18.0,
-            "crank_to_exterior_frame_y_mm": 23.0,
+        "clearances_mm": {
+            "sample_minima": {name: min(sample["clearances_mm"][name] for sample in samples)
+                              for name in spec["oracles"]["sample_clearance_mm"]},
+            "stops": stop_clearances,
+            "mounting": mount_checks,
         },
         "alternative_configs": alt_results,
         "negative_controls": {
@@ -980,6 +1164,8 @@ def main():
             "overtravel_stop_000_intersection_mm3": overtravel_000_vol,
             "overtravel_stop_060_intersection_mm3": overtravel_060_vol,
             "tight_support_intersection_mm3": tight_overlap,
+            "narrow_support_rejected_clearance_mm": reduced_gap,
+            "undrilled_jamb_screw_intersection_mm3": undrilled_overlap,
             "rejected_angles_deg": rejected_angles,
             "invalid_configs_rejected": invalid_config_results,
             "duplicate_id_rejected": True,
@@ -987,7 +1173,6 @@ def main():
         "provenance": {
             "baseline_commit": spec["baseline_commit"],
             "head_at_generation": head,
-            "candidate": "WORKTREE_UNCOMMITTED",
             "tracked_tree_clean": clean,
             "python": sys.version.split()[0],
             "cadquery": cq.__version__,
@@ -1010,7 +1195,6 @@ def main():
         "stage": "cad",
         "baseline_commit": spec["baseline_commit"],
         "head_at_generation": head,
-        "candidate": "WORKTREE_UNCOMMITTED",
         "files": {file: sha256(out / file) for file in sorted(artifact_files)},
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

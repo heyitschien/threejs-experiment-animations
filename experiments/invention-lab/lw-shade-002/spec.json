@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "LW-SHADE-002",
-  "revision": 1,
+  "revision": 2,
   "baseline_commit": "19d34b236501c0b1c54730a0ab90df3524f63bbb",
   "baseline_pr": 25,
   "issue": 27,
@@ -162,6 +162,18 @@
       "right_jamb_outer_edge": 1200.0
     }
   },
+  "mounting": {
+    "screws_per_jamb": 6,
+    "shank_diameter_mm": 6.0,
+    "flange_hole_diameter_mm": 6.4,
+    "frame_bore_diameter_mm": 6.1,
+    "head_diameter_mm": 11.0,
+    "head_height_mm": 4.0,
+    "flange_exterior_y_mm": -58.0,
+    "frame_exterior_y_mm": -50.0,
+    "nominal_engagement_mm": 12.0,
+    "blind_bore_depth_mm": 14.0
+  },
   "intended_flush_contacts": [
     { "parts": ["window.frame", "window.timber_trim"], "interface": "Y=35 mm interior trim mating plane (0.0 mm3 overlap)" },
     { "parts": ["window.frame", "window.glazing_outer"], "interface": "glazing perimeter seat at X=60/1140, Z=220/1280" },
@@ -175,6 +187,8 @@
     { "parts": ["window.frame", "shade.support_right"], "interface": "Y=-50 mm exterior right jamb mounting flange" },
     { "parts": ["shade.support_right", "shade.stop_000"], "interface": "X=1144 mm upper hard-stop mounting face" },
     { "parts": ["shade.support_right", "shade.stop_060"], "interface": "X=1144 mm lower hard-stop mounting face" },
+    { "parts": ["shade.mount_left_*", "shade.support_left"], "interface": "Six screw heads seat on Y=-58 mm flange faces" },
+    { "parts": ["shade.mount_right_*", "shade.support_right"], "interface": "Six screw heads seat on Y=-58 mm flange faces" },
     { "parts": ["shade.coupler", "shade.manual_handle"], "interface": "X=1151.5 mm handle standoff face at Z=550 mm" }
   ],
   "parts": [
@@ -187,6 +201,18 @@
     { "id": "window.vent_upper", "file": "window_vent_upper", "role": "vent", "group": "window", "label": "Upper Vent Module & Canopy" },
     { "id": "shade.support_left", "file": "shade_support_left", "role": "support", "group": "support", "label": "Left Bearing Support & Jamb Brackets" },
     { "id": "shade.support_right", "file": "shade_support_right", "role": "support", "group": "support", "label": "Right Drive Support & Jamb Brackets" },
+    { "id": "shade.mount_left_01", "file": "shade_mount_left_01", "role": "mount", "group": "hardware", "side": "left", "label": "Left Jamb Mounting Screw 1" },
+    { "id": "shade.mount_left_02", "file": "shade_mount_left_02", "role": "mount", "group": "hardware", "side": "left", "label": "Left Jamb Mounting Screw 2" },
+    { "id": "shade.mount_left_03", "file": "shade_mount_left_03", "role": "mount", "group": "hardware", "side": "left", "label": "Left Jamb Mounting Screw 3" },
+    { "id": "shade.mount_left_04", "file": "shade_mount_left_04", "role": "mount", "group": "hardware", "side": "left", "label": "Left Jamb Mounting Screw 4" },
+    { "id": "shade.mount_left_05", "file": "shade_mount_left_05", "role": "mount", "group": "hardware", "side": "left", "label": "Left Jamb Mounting Screw 5" },
+    { "id": "shade.mount_left_06", "file": "shade_mount_left_06", "role": "mount", "group": "hardware", "side": "left", "label": "Left Jamb Mounting Screw 6" },
+    { "id": "shade.mount_right_01", "file": "shade_mount_right_01", "role": "mount", "group": "hardware", "side": "right", "label": "Right Jamb Mounting Screw 1" },
+    { "id": "shade.mount_right_02", "file": "shade_mount_right_02", "role": "mount", "group": "hardware", "side": "right", "label": "Right Jamb Mounting Screw 2" },
+    { "id": "shade.mount_right_03", "file": "shade_mount_right_03", "role": "mount", "group": "hardware", "side": "right", "label": "Right Jamb Mounting Screw 3" },
+    { "id": "shade.mount_right_04", "file": "shade_mount_right_04", "role": "mount", "group": "hardware", "side": "right", "label": "Right Jamb Mounting Screw 4" },
+    { "id": "shade.mount_right_05", "file": "shade_mount_right_05", "role": "mount", "group": "hardware", "side": "right", "label": "Right Jamb Mounting Screw 5" },
+    { "id": "shade.mount_right_06", "file": "shade_mount_right_06", "role": "mount", "group": "hardware", "side": "right", "label": "Right Jamb Mounting Screw 6" },
     { "id": "shade.stop_000", "file": "shade_stop_000", "role": "stop", "group": "support", "label": "Upper 0 deg Travel Hard Stop" },
     { "id": "shade.stop_060", "file": "shade_stop_060", "role": "stop", "group": "support", "label": "Lower 60 deg Travel Hard Stop" },
     { "id": "shade.slat_rotor_01", "file": "shade_slat_rotor_01", "role": "rotor", "group": "slats", "label": "Slat 01 + Shafts & Crank", "axis_z_mm": 270 },
@@ -230,6 +256,25 @@
     "step_relative_volume": 0.000001,
     "glb_position_mm": 0.5,
     "glb_pose_transform_mm": 0.05,
+    "sample_clearance_mm": {
+      "slat_support_axial": [1.99, 2.01],
+      "shaft_support_radial": [0.19, 0.21],
+      "pin_coupler_radial": [0.19, 0.21],
+      "pin_washer_radial": [0.09, 0.11],
+      "support_crank_axial": [0.99, 1.01],
+      "crank_coupler_axial": [0.49, 0.51],
+      "coupler_washer_axial": [0.49, 0.51],
+      "slat_frame_depth": [17.90, 34],
+      "crank_coupler_frame_depth": [22.99, 36]
+    },
+    "stop_clearance_mm": [0.19, 0.21],
+    "mounting_clearance_mm": {
+      "flange_radial": [0.19, 0.21],
+      "frame_radial": [0.04, 0.06],
+      "bore_engagement": [11.99, 12.01],
+      "bore_tip": [1.99, 2.01],
+      "head_seat": [0, 0.001]
+    },
     "incorrect_link_length_mm": 79,
     "wrong_slat_angle_offset_deg": 1,
     "rejected_angles_deg": [-1, 61, 90],

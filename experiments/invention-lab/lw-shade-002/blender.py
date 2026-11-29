@@ -140,6 +140,8 @@ def apply_pose(objects, spec, theta, exploded=False):
                     obj.location = (0.05, -0.07, 0.0)
                 elif role == "stop":
                     obj.location = (0.08, -0.07, 0.0)
+                elif role == "mount":
+                    obj.location = (-0.12 if part["side"] == "left" else 0.05, -0.17, 0.0)
                 else:
                     obj.location = (0.0, 0.0, 0.0)
     bpy.context.view_layer.update()
@@ -226,6 +228,7 @@ def main():
         "gasket": make_material("gasket.material", (0.05, 0.06, 0.07), metallic=0.0, roughness=0.78),
         "vent": make_material("vent.material", (0.18, 0.24, 0.27), metallic=0.48, roughness=0.45),
         "support": make_material("support.material", (0.28, 0.35, 0.40), metallic=0.75, roughness=0.32),
+        "mount": make_material("mount.material", (0.70, 0.74, 0.78), metallic=0.75, roughness=0.32),
         "stop": make_material("stop.material", (0.86, 0.62, 0.14), metallic=0.55, roughness=0.28),
         "rotor": make_material("slat.material", (0.74, 0.44, 0.20), metallic=0.35, roughness=0.36),
         "coupler": make_material("coupler.material", (0.12, 0.58, 0.56), metallic=0.60, roughness=0.28),

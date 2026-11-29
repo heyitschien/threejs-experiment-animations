@@ -77,6 +77,7 @@ export async function browserQA(dist, evidence) {
   const { chromium } = await import('playwright');
   const cleanCopy = await mkdtemp(join(tmpdir(), 'lw-shade-002-static-'));
   await cp(resolve(dist), cleanCopy, { recursive: true });
+  const spec = JSON.parse(await readFile(join(cleanCopy, 'assets/spec.json'), 'utf8'));
   const previewPackage = await measureStaticBundle(cleanCopy);
   demand(previewPackage.cloudflare_25mib_limit_ok, `Static preview exceeds 25 MiB per-file limit: ${previewPackage.max_file}`);
   const server = await serve(cleanCopy);
@@ -100,7 +101,10 @@ export async function browserQA(dist, evidence) {
 
       await page.goto(server.url);
       await page.locator('#app[data-state="ready"]').waitFor({ timeout: 20_000 });
-      demand(await page.locator('#app').getAttribute('data-components') === '39', `${profile.name}: expected 39 components`);
+      demand(await page.locator('#app').getAttribute('data-components') === String(spec.parts.length),
+        `${profile.name}: unexpected component count`);
+      demand((await page.locator('#status').textContent()).includes(`${spec.parts.length} solids · 13 sampled CAD poses`),
+        `${profile.name}: verified metrics not shown`);
 
       // Capture clean default hero view screenshot on desktop
       if (profile.name === 'desktop') {
@@ -125,11 +129,22 @@ export async function browserQA(dist, evidence) {
         Math.abs(motion.handlePosition[1] - wantCouplerY) < 1e-6,
         `${profile.name}: coupler/handle kinematic mismatch`);
 
-      // Explode and reassemble verify exact return to kinematic coordinates
+      // Start at the close-up to exercise auto-framing and precise camera restoration.
+      await page.locator('button[data-view="closeup"]').click();
+      const assembled = await page.evaluate(() => window.__LW_SHADE_002__.state());
       await page.locator('#explode').click();
       const expState = await page.evaluate(() => window.__LW_SHADE_002__.state());
       demand(expState.exploded === true && Math.abs(expState.couplerPosition[0] - 0.10) < 1e-6,
         `${profile.name}: explode failed`);
+      demand(expState.activeView === 'exploded' && expState.projectedAssembly.length === 8 &&
+        expState.projectedAssembly.every(([x, y, z]) => Math.abs(x) <= 0.9 && Math.abs(y) <= 0.9 && Math.abs(z) < 1),
+        `${profile.name}: auto-framed assembly exceeds viewport`);
+      if (profile.name === 'desktop') {
+        await page.setViewportSize({ width: 850, height: 650 });
+        await page.waitForFunction(() => window.__LW_SHADE_002__.state().projectedAssembly
+          .every(([x, y, z]) => Math.abs(x) <= 0.9 && Math.abs(y) <= 0.9 && Math.abs(z) < 1));
+        await page.setViewportSize(profile.viewport);
+      }
       if (profile.name === 'desktop') {
         await page.waitForTimeout(120);
         await page.screenshot({ path: join(evidence, 'desktop-exploded.png'), fullPage: false });
@@ -139,6 +154,10 @@ export async function browserQA(dist, evidence) {
       demand(reassemState.exploded === false && Math.abs(reassemState.couplerPosition[0]) < 1e-9 &&
         Math.abs(reassemState.couplerPosition[1] - wantCouplerY) < 1e-6,
         `${profile.name}: reassemble did not return exact position`);
+      demand(reassemState.activeView === 'closeup' &&
+        reassemState.cameraPosition.every((value, i) => Math.abs(value - assembled.cameraPosition[i]) < 1e-8) &&
+        reassemState.cameraTarget.every((value, i) => Math.abs(value - assembled.cameraTarget[i]) < 1e-8),
+        `${profile.name}: reassembly did not restore close-up camera`);
 
       // Camera view presets including readable linkage close-up & interior view
       await page.locator('button[data-view="closeup"]').click();
@@ -156,6 +175,9 @@ export async function browserQA(dist, evidence) {
       await page.locator('#part-select').selectOption('shade.coupler');
       demand((await page.evaluate(() => window.__LW_SHADE_002__.state())).selectedPartId === 'shade.coupler',
         `${profile.name}: part selection failed`);
+      await page.locator('#part-select').selectOption('shade.mount_right_01');
+      demand((await page.locator('#part-details').textContent()).includes('Right Jamb Mounting Screw 1'),
+        `${profile.name}: mounting screw inspection failed`);
 
       // Autoplay & Pause
       await page.locator('#play').click();
@@ -194,10 +216,13 @@ export async function browserQA(dist, evidence) {
       cases.push({
         profile: profile.name,
         passed: true,
-        components: 39,
+        components: spec.parts.length,
         all_13_slats_synchronized: true,
         coupler_handle_synchronized: true,
         explode_reassemble_exact: true,
+        exploded_bounds_in_view: true,
+        reassembled_camera_restored: true,
+        mount_inspection: true,
         camera_presets: true,
         part_selection: true,
         sun_shadow_control: true,
@@ -240,15 +265,31 @@ export async function browserQA(dist, evidence) {
       'missing asset was not rejected');
     await missing.close();
 
-    // Negative control: stale/failed geometry.json receipt
-    const stale = await browser.newPage({ viewport: { width: 900, height: 600 } });
-    await stale.route('**/assets/geometry.json', (route) => route.fulfill({
-      status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'LW-SHADE-002', passed: false }),
-    }));
-    await stale.goto(server.url);
-    await stale.locator('#app[data-state="error"]').waitFor();
-    demand(/Stale geometry receipt/.test(await stale.locator('#status').textContent()), 'stale geometry receipt was not rejected');
-    await stale.close();
+    async function rejectReplacement(name, file, body, error) {
+      const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
+      try {
+        await page.route(`**/assets/${file}`, (route) => route.fulfill({ status: 200, body }));
+        await page.goto(server.url);
+        await page.locator('#app[data-state="error"]').waitFor();
+        demand(error.test(await page.locator('#status').textContent()) &&
+          !(await page.locator('#angle').isEnabled()) &&
+          !(await page.locator('[data-angle="0"]').isEnabled()), `${name}: viewer failed to close`);
+        return { name, passed: true };
+      } finally {
+        await page.close();
+      }
+    }
+    const receipt = JSON.parse(await readFile(join(cleanCopy, 'assets/geometry.json'), 'utf8'));
+    const badReceipt = { ...receipt, sample_count: 0, global_max_intersection_mm3: 999, parts: {} };
+    const forgedReceipt = await rejectReplacement('same-ID PASS receipt with false metrics', 'geometry.json',
+      JSON.stringify(badReceipt), /geometry\.json hash mismatch/);
+    const glb = await readFile(join(cleanCopy, 'assets/shade_full.glb'));
+    glb[glb.length - 1] ^= 1;
+    const wrongGlb = await rejectReplacement('changed GLB bytes with same part IDs', 'shade_full.glb',
+      glb, /shade_full\.glb hash mismatch/);
+    const manifest = await readFile(join(cleanCopy, 'assets/manifest.json'), 'utf8');
+    const wrongManifest = await rejectReplacement('changed manifest bytes', 'manifest.json',
+      manifest.trimEnd(), /manifest hash mismatch/);
 
     return {
       schema: 1,
@@ -259,7 +300,9 @@ export async function browserQA(dist, evidence) {
       preview_package: { ...previewPackage, clean_dir_served: true, subpath_mount_verified: '/lw-shade-002/' },
       negative_controls: [
         { name: 'missing GLB', passed: true, http_status: 404 },
-        { name: 'stale geometry receipt', passed: true },
+        forgedReceipt,
+        wrongGlb,
+        wrongManifest,
         { name: 'out-of-range angles (-1, 61, 90)', passed: true, angles: outOfRange },
       ],
       mobile_is_emulation: true,
