@@ -63,6 +63,107 @@ Optics first because the shade is already geometrically defined and can be analy
 
 At each milestone, stop when there is a useful interactive result, reproducible evidence, explicit non-claims and a reusable lesson. The owner may choose to switch to the Living Hand, Wing, Shelter or Bicycle at any time. Thermal analysis (EnergyPlus), structural wind loading/FEA, virtual sensing or deterministic control are optional future branches, not prerequisites. No new orchestration framework, dependency installation, cloud compute, agent dispatch, deployment, fabrication or changes to the frozen baseline are authorized by this roadmap. Scientific tool adoption requires a bounded hypothesis, pinned dependencies, isolation, explicit approval, and independent review. Avoid investing in integrations without a real scientific question.
 
+## Implementation addendum — shared scientific workstation and agent harness (2026-11-28)
+
+### A. Adopt capabilities, not an additional platform
+
+Use the existing local Mac workstation, dispatcher, isolated worktrees, CAD/Blender executables, Node/Vite/Playwright and repository workflow. No new agent framework, server, paid API, global plugin or provider-specific tool installation is required. Install a scientific instrument once in an owner-approved immutable runtime location, then expose the same narrow execution contract to each authorized agent. Agents manipulate scenario files and experiment source in their worktrees, not shared tool installations. The existing Mac runtime is proven for CAD/visualization; the new optical runtime and three-provider parity are proposed and must be demonstrated.
+
+| Instrument | Adoption plan | Why |
+|---|---|---|
+| Python/NumPy | Reuse approved Python and pinned NumPy, verifying available interpreter/package versions; add a separate optical venv only if needed. | First direct-ray study, data processing and portable orchestration; no new solver for milestone 1. |
+| Ladybug Core | For milestone 2, evaluate the `ladybug-core` package with a pinned compatible dependency lock. Use `ladybug.sunpath.Sunpath` and Location; EPW support only when weather scenarios are needed. | Converts calendar time/location into sun vectors; supplies repeatable environmental input, not an optical solver. |
+| Radiance | Evaluate a native arm64 build/release from LBNL upstream. Pin version, source/binary hashes, license, dependencies and platform provenance. Expose only approved executables and support data. | Established light-transport solver, independent of display rendering. |
+| Honeybee-Radiance / Pyradiance | Optional alternatives for a higher-level scene or Python wrapper; assess separately only if direct CLI integration creates meaningful friction. | Reuse mature interfaces without introducing an unnecessary abstraction or second solver installation. |
+| Blender / Three.js | Reuse pinned existing visual tools, same CAD source, GLB and browser QA; add result overlays in an isolated study. | Preserve artistic experience while presenting measured numerical output from the solver. |
+
+Primary upstream implementation references: [Ladybug Core installation/source](https://github.com/ladybug-tools/ladybug), [Radiance upstream](https://github.com/LBNL-ETA/Radiance), [rtrace manual](https://floyd.lbl.gov/radiance/man_html/rtrace.1.html), [optional Pyradiance API](https://lbnl-eta.github.io/pyradiance/reference/). Exact versions are intentionally not chosen until the approved Apple Silicon smoke test and compatibility check. Do not install unpinned latest releases or use a remote installer from a work order.
+
+### B. Prepare the workstation once, then reuse it
+
+1. **Inventory before installing:** run existing session-0.1 doctor and dispatcher doctor; check current Python/NumPy, architecture, available disk/memory, and whether Ladybug/Radiance are already present. Reuse a verified runtime if available. Record a compatibility decision before adding dependencies.
+2. **Owner-approved provisioning (milestone 2 only):** create a dedicated locked optical Python environment (proposed `requirements-optics-macos-arm64.lock` including transitive hashes) and pinned Radiance runtime with its required libraries and data. Prefer existing trusted tooling/uv, a reviewed upstream native release or reproducible build; verify actual executable architecture, linked libraries, license and hashes. Installation/network is a separately authorized provisioning task, never part of ordinary agent jobs. Keep the CAD venv and Blender installation intact.
+3. **Explicit paths:** extend the existing non-secret local lab environment and repository override only after approval. Proposed variable names: `LAB_OPTICS_PYTHON`, `LAB_RADIANCE_BIN`, and `LAB_RADIANCE_RAYPATH` (trusted support data directories). The runner constructs a controlled `RAYPATH` and passes it explicitly to subprocesses; no reliance on shell PATH or user startup scripts. Expose these variables only to the optical study's authorized jobs. Do not commit machine-local paths, credentials or weather-data access tokens.
+4. **Read-only tool access, writable experiment space:** dependency/runtime paths, required libraries and support data read-only; repository worktree and run-specific scratch directory writable. Use explicit allowlists and job-local temp/cache files. Scientific runs should operate offline once inputs are staged. If a sandbox blocks a legitimate path, report the exact denial and propose the minimum scoped change, not broad home access, global network or bypass flags.
+5. **Prove the instruments:** import NumPy/Ladybug, validate a known solar vector, check Radiance binaries and run a small known scene through sky generation, octree compilation and irradiance sampling. Record executable/lock hashes, numerical results, exit codes, duration and resource use. A version string or successful import alone is not a scientific pass.
+
+### C. Proposed provider-neutral project interface
+
+Follow the existing `lab.mjs doctor/run/verify` pattern rather than inventing new orchestration. Proposed isolated experiment directories `experiments/invention-lab/lw-light-001/` and `experiments/invention-lab/lw-daylight-001/` (names subject to approval); retain the 51-solid source read-only and derive analysis surfaces using stable part IDs and pose parameters. Reuse existing browser/asset manifest conventions. Candidate file structure:
+
+```text
+experiments/invention-lab/lw-light-001/
+  spec.json                 # question, geometry references, units, tolerances
+  scenarios/                # reviewed test cases
+  optics.py                 # direct-ray calculation and CLI
+  lab.mjs                   # doctor / run / verify / viewer
+  tests/                    # independent formula and failure fixtures
+experiments/invention-lab/lw-daylight-001/
+  spec.json                 # room, optical properties, solver assumptions
+  scenarios/
+  daylight.py               # solar, export, solve, parse
+  lab.mjs
+  viewer/                   # reuse existing GLB; scientific overlay
+  tests/
+  requirements-optics-macos-arm64.lock
+```
+
+Illustrative future command interface (not existing commands; implement only after separate approval):
+
+```sh
+"$LAB_NODE" experiments/invention-lab/session-0.1/lab.mjs doctor
+"$LAB_NODE" experiments/invention-lab/lw-light-001/lab.mjs doctor
+"$LAB_NODE" experiments/invention-lab/lw-light-001/lab.mjs run --scenario scenarios/reference.json --out "$RUN_DIR"
+"$LAB_NODE" experiments/invention-lab/lw-light-001/lab.mjs verify --out "$RUN_DIR"
+# After Radiance provisioning/validation:
+"$LAB_NODE" experiments/invention-lab/lw-daylight-001/lab.mjs doctor
+"$LAB_NODE" experiments/invention-lab/lw-daylight-001/lab.mjs run --scenario scenarios/reference.json --out "$DAYLIGHT_RUN_DIR"
+"$LAB_NODE" experiments/invention-lab/lw-daylight-001/lab.mjs verify --out "$DAYLIGHT_RUN_DIR"
+```
+
+The runner uses argv subprocess calls (no shell interpolation), finite numeric input validation, bounded execution time and output size, stable exit/error semantics, and a fresh output directory. Do not execute arbitrary scripts, paths or Radiance command expansions supplied through scenario data. Store scientific outputs separately from the frozen CAD/GLB and display artifacts. Maintain one small reference case before attempting a wide sweep.
+
+### D. Exact scientific handoff: from CAD to the room
+
+| Stage | Input → output |
+|---|---|
+| Scenario | Versioned JSON: CAD source commit/pose/part IDs, room width/depth/height/sill, slat angle, window azimuth, location lat/lon, date/time with explicit UTC offset or timezone, sky model/weather hash, optical reflectance/transmittance, sensor-grid definition, solver settings. |
+| Geometry | Export named CAD-derived surfaces in meters; preserve transforms and normals. Document mapping CAD [X,Y,Z] mm → viewer [X,Z,-Y] m and a separate explicit world/solar frame with north/up conventions. Include room enclosure and aperture; check no duplicate panes or double-counted glass transmission. |
+| Environment | Ladybug Sunpath or validated Radiance sky generator provides consistent altitude/azimuth; reconcile standard time vs daylight saving, longitude and north conventions. One authoritative sun/sky definition per run, no double sun. Weather file only when needed, with provenance and license. |
+| Optical scene | Python writes geometry/material/sky descriptions and sensor points. Explicit physical visible transmittance/reflectance, not Blender alpha or color. Choose glazing model appropriate to the intended optical properties and test it. |
+| Radiance | Invoke pinned `oconv` to compile scene; `rtrace -I+` for irradiance at position/direction sensor points with documented parameters; convert RGB irradiance to photopic lux using documented Radiance convention and validate on benchmark. Optional `rpict` for scientific HDR renders; no need initially. |
+| Results | Per-run manifest, canonical scenario SHA, source/tool/input hashes, solver flags, solar vector, sensor positions/normals, raw results and derived lux, units, aggregate metrics, benchmark/negative-test status, runtime, limitations. Atomic success only after output checks. |
+| Three.js | Read stable GLB plus compact result JSON/CSV; show sensor grid and lux legend, compare unshaded baseline and shaded cases, exact scenario/run ID. Visual controls respond immediately; scientific data remains explicitly stale/unavailable unless matching the current scenario or approved interpolation domain. |
+
+Initial room delivery should remain static/precomputed for portability: a few reproducible reference scenarios (e.g. same sky at 0°/25°/60°, plus unshaded control) and one interactive comparative viewer. Local CLI computes additional scenarios when authorized; no new server or live compute backend initially. Keep full raw evidence for review and package only the necessary verified assets for any approved preview.
+
+### E. Give every authorized agent the same capabilities
+
+Update the project agent startup guide, AGENTS.md and module runbook only when the interface is accepted. Each gets the same task brief, exact CAD/source revision, paths, scenario contract, doctor/run/verify entry points, fixtures and expected artifacts. The agents use the tools via terminal/subprocesses; no custom MCP per provider is necessary. Existing dispatcher runbook: [operator runbook](https://github.com/heyitschien/agent-orchestration/blob/main/docs/cao-dispatch/OPERATOR-RUNBOOK.md). Consult the live schema and policy at dispatch time.
+
+- **Codex / Antigravity / OpenCode:** use the existing service adapters and permission profiles. Test one small identical fixture on each intended provider using separately authorized, sequential jobs; record versions, access, run outcomes and sandbox differences, not comparative model quality claims. Do not assume provider parity just because the Mac can run the binary. A worker unable to access an approved path reports BLOCKED rather than reinstalling dependencies.
+- **Profiles:** prefer native-dev for offline calculation; native-qa only for needed browser QA. Existing Codex QA network toggle enables general network, not just loopback; retain false by default. Native Codex/Antigravity read boundaries are not equivalent to enforced OpenCode Seatbelt. Never silently expand permissions to make all three appear equivalent.
+- **Dispatch:** when explicitly authorized, send one DISPATCH_V1 work order to the existing central mailbox with exact base/ref, target study, objectives, allowed scope, service, limits, expiration and acceptance criteria. Use draft PR and fast-forward reviewed follow-up according to policy. No duplicate implementations, automatic fallback, merge or deployment. Do not send executable example orders in this planning document.
+- **Reports:** each worker provides source commit, runtime/fixture hashes, actual commands, results, screenshots when useful, failures and non-claims. Distinguish CLAIMED/RUNNING, worker-reported completion, and independently validated acceptance. Existing `project-native-none` remains NOT_VALIDATED; do not present it as scientific certification.
+
+### F. Extend the harness only when there is evidence to check
+
+Reuse the established dispatcher-side independent validator design (currently `validate-lw-shade-001.mjs`, not a general physics verifier). Start with the experiment's own tests plus a fresh independent review. Once reference cases are stable, propose a small trusted optical validator in agent-orchestration, with a separate reviewed PR and repository-scoped validation profile (suggested ID `lw-light-verify-v1`, not currently registered). Add Radiance validation as a separate profile when milestone 2 earns it. The owner must approve registration and standing-policy allowlisting; install through reviewed stable-dispatch procedure, never directly from candidate branch.
+
+Independent checks must derive facts from pinned trusted fixtures and actual artifacts instead of trusting candidate PASS booleans or executing candidate Python/Node as validator code. Recompute selected rays analytically and/or with trusted implementation; compare sensor grid, transforms, exact inputs, units and results. For Radiance, run a trusted reference case with approved binaries/settings and compare relevant outputs with predeclared tolerances; test convergence and distinguish numerical verification from physical validation. Verify negative controls: wrong slat sign, corrupted/changed geometry, mismatched scenario/overlay, missing output, forged PASS or rehashed wrong numerical results, invalid sun/time/material inputs and solver nonzero exit. Confine validation to read-only candidate artifacts and isolated writable scratch; run offline with bounded runtime/resources. Test a passing case and meaningful failing cases before promotion. A hash confirms integrity, not scientific truth.
+
+### G. Implementation sequence and decision points
+
+| Step | Deliverable | Decision gate |
+|---|---|---|
+| 1 | LW-LIGHT-001 using current Python and CAD, direct ray/analytic cross-check plus interactive result. | Review mathematical sign, aperture edge effects, fixture convergence and independent evidence. Stop here if curiosity is satisfied. |
+| 2 | Ladybug/Radiance provisioning and benchmark in separate approved runtime, initial provider access checks. | Review compatibility, reproducibility, resource cost, security and installation receipts before promotion. |
+| 3 | Minimal CAD-derived room with a few Radiance daylight scenarios and scientific overlay. | Review numerical/visual correspondence, material assumptions, sensor grid and stale-result rejection. |
+| 4 | Reusable accepted runbook and scoped harness profile, provider parity evidence. | Only promote demonstrated capabilities; no broad orchestration rewrite. |
+| 5 | Optional additional room controls, weather cases, then separate vent/CFD study. | Follow the scientific question; do not install OpenFOAM, EnergyPlus or other tools merely to prepare. |
+
+Proposed default constraints: local-only, zero additional paid spend unless separately approved, bounded individual runs (select actual limits after benchmark), preserve v1.0, no physical or real-building claims. This is an actionable design for future implementation, not evidence that the runtime, commands, profiles or scientific results already exist.
+
 ## Upstream references
 
 - [Radiance manual pages](https://www.radiance-online.org/learning/documentation/manual-pages) and [daylighting methods](https://www.radiance-online.org/learning/tutorials/matrix-based-methods).
