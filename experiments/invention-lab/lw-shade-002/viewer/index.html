@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LW-SHADE-002 · Full-Size Living Window Synchronized Shade</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1721'/%3E%3Crect x='5' y='6' width='22' height='4' rx='1' fill='%23e8944a'/%3E%3Crect x='5' y='14' width='22' height='4' rx='1' fill='%23e8944a'/%3E%3Crect x='5' y='22' width='22' height='4' rx='1' fill='%2368d8c5'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="app" data-state="loading">
+      <section class="stage" aria-label="Interactive 3D CAD viewport">
+        <canvas id="model" aria-label="Interactive full-size Living Window synchronized shade model"></canvas>
+        <div id="callout-layer" class="callouts" aria-hidden="true"></div>
+        <header class="hud-top">
+          <div class="badge">LW-SHADE-002 · 1200×1500 mm · 13 Slats · 1-DOF</div>
+          <div class="hud-views" role="group" aria-label="Camera views">
+            <button type="button" data-view="hero" aria-pressed="true">Hero 3/4</button>
+            <button type="button" data-view="front">Front</button>
+            <button type="button" data-view="interior">Interior</button>
+            <button type="button" data-view="side">Side</button>
+            <button type="button" data-view="closeup">Linkage Close-up</button>
+          </div>
+        </header>
+        <footer class="hud-bottom">
+          <div class="links">
+            <a href="./assets/drawing.svg" target="_blank" rel="noreferrer">Orthographic Drawing ↗</a>
+            <a href="./assets/hero.png" target="_blank" rel="noreferrer">Hero ↗</a>
+            <a href="./assets/closeup.png" target="_blank" rel="noreferrer">Close-up ↗</a>
+            <a href="./assets/exploded.png" target="_blank" rel="noreferrer">Exploded ↗</a>
+            <a href="./assets/manifest.json" target="_blank" rel="noreferrer">Manifest ↗</a>
+          </div>
+          <div class="legend"><span>Drag: Orbit</span><span>Right-drag: Pan</span><span>Scroll: Zoom</span><span>Click part: Inspect</span></div>
+        </footer>
+      </section>
+
+      <aside class="panel" aria-label="Mechanism controls and inspector">
+        <div class="panel-head">
+          <p class="eyebrow">Living Window · Full-Size Kinematic Study</p>
+          <h1>13 linked slats.<br />One mechanism.</h1>
+          <p class="lede">CAD-derived 1200×1500×100 mm window envelope with double glazing, vent modules, 13 synchronized 1076×60×4 mm slats, cranks, coupler bar, procedural M3 washers, manual handle, and 0°/60° travel hard stops.</p>
+        </div>
+
+        <dl class="metrics">
+          <div><dt>Common Angle</dt><dd id="angle-value">25.0°</dd></div>
+          <div><dt>Vertical Gap</dt><dd id="gap-value">51.0 mm</dd></div>
+          <div><dt>Coupler Drop</dt><dd id="drop-value">-8.5 mm</dd></div>
+        </dl>
+
+        <section class="card">
+          <div class="row-between">
+            <label for="angle">Synchronized Slat Angle (0°–60°)</label>
+            <span class="mono" id="angle-range-tag">−25.0° about +X</span>
+          </div>
+          <input id="angle" type="range" min="0" max="60" step="0.5" value="25" disabled />
+          <div class="poses" role="group" aria-label="Named poses">
+            <button type="button" data-angle="0" disabled>0° Flat (76 mm gap)</button>
+            <button type="button" data-angle="25" aria-pressed="true" disabled>25° Nominal</button>
+            <button type="button" data-angle="60" disabled>60° Steep (26 mm gap)</button>
+          </div>
+          <div class="actions">
+            <button type="button" id="play" disabled>Autoplay</button>
+            <button type="button" id="explode" disabled>Explode</button>
+            <button type="button" id="labels-toggle" aria-pressed="true" disabled>Labels: On</button>
+            <button type="button" id="reset" disabled>Reset</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row-between">
+            <label for="sun-alt">Illustrative Sun Altitude</label>
+            <span class="mono" id="sun-alt-value">45°</span>
+          </div>
+          <input id="sun-alt" type="range" min="15" max="75" step="1" value="45" disabled />
+          <div class="row-between sub-row">
+            <label class="check"><input id="shadows-toggle" type="checkbox" checked disabled /> Interior geometric shadow plane</label>
+          </div>
+          <p class="micro">Illustrative geometric shadow demo only — not solar, thermal, or energy analysis.</p>
+        </section>
+
+        <section class="card inspector">
+          <div class="row-between">
+            <label for="part-select">Part Inspector (<span id="part-count">–</span> CAD solids)</label>
+            <button type="button" id="clear-selection" class="link-btn" hidden>Clear</button>
+          </div>
+          <select id="part-select" disabled>
+            <option value="">Click a part in 3D or choose here…</option>
+          </select>
+          <div id="part-details" class="part-details">
+            <p class="micro">Click any component in the viewport to highlight it and inspect its CAD dimensions, role, and live pose.</p>
+          </div>
+        </section>
+
+        <p id="status" role="status">Loading verified CAD-derived GLB…</p>
+        <p class="note">Exploded mode is inspection only. 60° tilt leaves a 26.0 mm clear vertical gap (not opaque). Digital kinematic model only — no physical fit, structural, wind, durability, thermal, egress, or manufacturing validation.</p>
+      </aside>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
