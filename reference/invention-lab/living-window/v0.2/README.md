@@ -6,17 +6,29 @@ Separate invention concept alongside Leaf to Light; this does not change the app
 - build_model.py — original CAD/mesh generator (59 components).
 - geometry.json — original nominal geometry in mm, Z-up.
 - preview.py — original concept board renderer.
+- [STEP model](living_window.step), [GLB model](living_window.glb), and [concept board](concept_board.png) from the original v0.2 package.
 
-All four Git blob hashes matched the original local files before committing. The original ZIP also contains three generated artifacts (STEP, GLB, PNG) not transferred in this commit because the chat connector has no direct local-file upload bridge. The original v0.1 proposal DOCX and v0.2 ZIP likewise remain outside the repository for now. Preserve their original bytes when importing; do not describe regeneration as byte-identical unless hashes match.
+### Original A–D visuals
+
+| Phase | Assets |
+| --- | --- |
+| A · Concept | [Living Window hero](visuals/A01-Hero-Living%20Window_%20Climate-Responsive%20Design.png) |
+| B · Geometry drawings | Blueprint [PNG](visuals/B01_blueprint.png) / [SVG](visuals/B01_blueprint.svg), section cutaway [PNG](visuals/B02_section_cutaway.png) / [SVG](visuals/B02_section_cutaway.svg), exploded assembly [PNG](visuals/B03_exploded_assembly.png) / [SVG](visuals/B03_exploded_assembly.svg) |
+| C · Architectural context | [Interior](visuals/C01-Sunlit%20Scandinavian-Japanese%20Living%20Room-1.png) and [exterior](visuals/C02-Modern%20Windowed%20Home%20with%20Lush%20Landscaping-2.png) |
+| D · Operating modes | [Operating modes illustration](visuals/D01-The%20Living%20Window_%20Operating%20Modes.png) |
+
+The [visuals folder](visuals/) preserves the Phase B [notes](visuals/README.md), [generator](visuals/generate_visuals.py), and its local [geometry input](visuals/geometry.json). The geometry input is byte-identical to the model's geometry.json. Phase B is derived from the v0.2 geometry. Phases A, C, and D illustrate design intent.
+
+All seven v0.2 package files match the historical SHA-256 inventory below. The four Phase A, C, and D images match the hashes recorded in [Issue #19](https://github.com/heyitschien/threejs-experiment-animations/issues/19). The ZIP and v0.1 proposal DOCX are outside this import.
+
+Verify the [file inventory](SHA256SUMS) from this directory with `shasum -a 256 -c SHA256SUMS`.
 
 ## Reproduce in a local isolated Python environment
 Dependencies: cadquery, numpy, trimesh, matplotlib. Original package did not pin versions. After reviewing dependencies, run `python build_model.py` followed by `python preview.py` from this directory. Generation writes living_window.step, living_window.glb, geometry.json and concept_board.png. The model includes schematic solid envelopes, not construction CAD. Original build reported GLB count and width/height checks; this repository handoff does not rerun engineering tests. Review output geometry and compare hashes; timestamps and dependency differences can change exports.
 
-## Next digital deliverables
-1. Final modern industrial-design hero and consistent multi-view board.
-2. CAD-derived dimensioned orthographic visual blueprint, with all callouts verified against geometry.json.
-3. Section/cutaway and exploded views, labeled schematic airflow and modular serviceability.
-4. Interactive Three.js visualization; preserve CAD as geometry authority. Optional bounded digital airflow/solar studies with explicit assumptions, baseline and limitations.
+## Follow-up digital studies
+
+Interactive Three.js visualization and optional bounded airflow or solar studies are separate efforts. Use the CAD as the geometry reference and document each study's assumptions, baseline, and limitations.
 
 No physical prototype is planned. Generated concept renders are illustrative, not dimensional or simulation evidence.
 
