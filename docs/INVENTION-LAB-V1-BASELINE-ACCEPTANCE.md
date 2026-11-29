@@ -1,12 +1,12 @@
 # Invention Lab v1.0 — Canonical Baseline, Acceptance Record & Evidence Index
 
-**Baseline Status:** Closeout-ready freeze candidate (no merges, branch deletions, deployments, or policy activations executed prior to owner approval)  
+**Baseline Status:** **FROZEN BASELINE (`invention-lab-v1.0`) — MERGED & POST-MERGE VERIFIED**  
 **Date:** 2026-11-28 (UTC 2026-11-29)  
-**Repositories:**
-- Control Plane: `heyitschien/agent-orchestration`
-- Invention Lab: `heyitschien/threejs-experiment-animations`
+**Repositories & Frozen Baseline Commits:**
+- Control Plane: `heyitschien/agent-orchestration` — `main` @ `14f8a42e699f2bf540386e320509d5823accca63` (tag `invention-lab-v1.0`)
+- Invention Lab: `heyitschien/threejs-experiment-animations` — integrated merge commit `bd9eaaf5c10129dc559bd556f9d567daa3a95eed` + this final acceptance record commit (tag `invention-lab-v1.0`)
 
-This document is the canonical repository record for the **Invention Lab v1.0** baseline freeze. It consolidates the architecture, pinned commits, tool versions, independent validation evidence, Living Window case study lineage, archival research dispositions, issue reconciliation, local/remote operating instructions, private static preview plan, and rollback procedures.
+This document is the canonical repository record for the **Invention Lab v1.0** frozen baseline. It consolidates the architecture, exact merged SHAs, pinned tool versions, actual post-merge validation outcomes, Living Window case study lineage, archival research dispositions, remaining A–F scientific investigations (deferred, not initiated), issue reconciliation, local/remote operating instructions, private static preview plan, and rollback procedures.
 
 ---
 
@@ -45,28 +45,28 @@ ChatGPT / Owner -> Private Mailbox Issue (agent-orchestration#38)
 
 ---
 
-## 2. Canonical Evidence Index & Exact Pinned Commits
+## 2. Canonical Evidence Index & Exact Merged Commits
 
 ### A. `heyitschien/agent-orchestration`
-- **Live installed `main` (preserved untouched):** `42e443e262e94780a09c6672e77e5f51cc29a4db` (existing tag `dispatcher-v1.0.0` preserved)
+- **Merged `main` (`invention-lab-v1.0`):** `14f8a42e699f2bf540386e320509d5823accca63` (prior stable rollback point: `42e443e262e94780a09c6672e77e5f51cc29a4db`; tag `dispatcher-v1.0.0` preserved)
 
-| Artifact / PR | Branch → Base | Exact Pinned SHA | Status & Disposition |
+| Artifact / PR | Branch → Base | Pinned PR HEAD / Merge SHA | Final Outcome |
 | --- | --- | --- | --- |
-| **PR #52** | `feat/independent-validator-and-provider-parity` → `main` | `b3811e5d9784d17abea5ca792207051e702808e1` | **MERGE:** Independent LW-SHADE-001 validator (`scripts/validators/validate-lw-shade-001.mjs`), install path (`scripts/install-stable-dispatch.sh`), trusted dependency provenance, scoped `allow_codex_qa_network` (default `false`), sanitized 4-cycle harness (`scripts/verify-lw-shade-001-cycles.mjs`), `178/178` tests passing. |
-| **PR #42** | `docs/ahp-harness-research` → `main` | `8338f67b7aa54183152a1acf6aa73d9521e7a282` | **MERGE DOCS-ONLY (no activation):** Retains `docs/cao-dispatch/AHP-AND-HARNESS-ENGINEERING-RESEARCH.md` and `AHP-HARNESS-BOUNDED-ADOPTION-PLAN.md` without activating AHP or adding code/dependencies. |
-| **PR #34** | `docs/capstone-v1-evaluation-and-freeze-20261020` → `main` | `5fce590c440733afc5c07bd2ca8c875c8a7926f5` | **ARCHIVE AS RESEARCH (close unmerged, preserve branch + tag `research/capstone-v1-20261020`):** Preserves Capstone v1.0 roadmap/eval docs (`docs/26..28*.md`) without conflicting on `README.md` or activating Capstone M0–M6. |
-| Historical proof branches | `dispatch/chatgpt-live-001..004` | Preserved in git history | Issue #37 synthetic pilot proof evidence; retain read-only. |
+| **PR #52** | `feat/independent-validator-and-provider-parity` → `main` | Head `b3811e5d9784d17abea5ca792207051e702808e1` / Merge `d04da40` | **MERGED (`--merge`, branch preserved):** Independent LW-SHADE-001 validator (`scripts/validators/validate-lw-shade-001.mjs`), install path (`scripts/install-stable-dispatch.sh`), trusted dependency provenance, scoped `allow_codex_qa_network` (default `false`), sanitized 4-cycle harness (`scripts/verify-lw-shade-001-cycles.mjs`). |
+| **PR #42** | `docs/ahp-harness-research` → `main` | Head `8338f67b7aa54183152a1acf6aa73d9521e7a282` / Merge `14f8a42` | **MERGED DOCS-ONLY (no activation, branch preserved):** Retains `docs/cao-dispatch/AHP-AND-HARNESS-ENGINEERING-RESEARCH.md` and `AHP-HARNESS-BOUNDED-ADOPTION-PLAN.md` without activating AHP. |
+| **PR #34** | `docs/capstone-v1-evaluation-and-freeze-20261020` → `main` | Head `5fce590c440733afc5c07bd2ca8c875c8a7926f5` | **ARCHIVED AS RESEARCH (closed unmerged):** Preserved immutably under tag `research/capstone-v1-20261020` and branch `docs/capstone-v1-evaluation-and-freeze-20261020`. |
+| Historical proof branches | `dispatch/chatgpt-live-001..004` | Preserved in git history | Issue #37 synthetic pilot proof evidence; retained read-only. |
 
 ### B. `heyitschien/threejs-experiment-animations`
-- **Current `main`:** `298dfb6d590a73988b9912d86f2d9d6f72fd3545` (pre-release `octo-study-v1.0` and all 10 orphan `evidence/*` branches preserved untouched)
+- **Merged `main` (pre-freeze integration commit):** `bd9eaaf5c10129dc559bd556f9d567daa3a95eed` (prior `main` `298dfb6d`, pre-release `octo-study-v1.0`, and all 10 orphan `evidence/*` branches preserved untouched)
 
-| Artifact / PR | Branch → Base | Exact Pinned SHA | Evidence & Disposition |
+| Artifact / PR | Branch → Base | Pinned PR HEAD / Merge SHA | Final Outcome |
 | --- | --- | --- | --- |
-| **PR #20** (Foundation) | `docs/invention-lab-proposal` → `main` | `16c5a6f9b1c8e915717f83f253986145d4b83e07` (+ this baseline record commit) | **FOUNDATION TARGET (#29 → #25 → #28 merge here first, then #20 → `main`):** Architecture/runbook/philosophy docs, `session-0`/`session-0.1`, verified `HNG-001` (`dispatch/invention-hng-001-live-001` already absorbed, `ahead_by: 0`), zero changes to OCTO `src/`/`qa/`/`package.json`. |
-| **PR #29** (Original Assets) | `assets/living-window-v02-originals` → `docs/invention-lab-proposal` | `e5fca7f4992eb1061c472bb572866ed0e59db6fd` | **MERGE #1 into PR #20:** Original Living Window v0.2 archive (`reference/invention-lab/living-window/v0.2/`). **20/20 `SHA256SUMS` verified** (`12.08 MiB`, max file `2.95 MiB`); non-construction/illustrative provenance documented. |
-| **PR #25** (`LW-SHADE-001`) | `dispatch/lw-shade-001-codex-live-002` → `docs/invention-lab-proposal` | `19d34b236501c0b1c54730a0ab90df3524f63bbb` | **MERGE #2 into PR #20:** Canonical 2-slat synchronized mechanism (6 parts), `docs/INVENTION-LAB-AGENT-STARTUP.md`, `step.parts` catalog intake record (procedural M3 washer fallback due to undocumented upstream license / 2x thickness mismatch). Validated across all 4 Seatbelt cycles in PR #52. |
-| **PR #28** (`LW-SHADE-002` + Case Study) | `dispatch/lw-shade-002-antigravity-full-window-001` → `dispatch/lw-shade-001-codex-live-002` (retarget → `docs/invention-lab-proposal` after #25) | `68414c849c8d52f5b5d408c57c9ca6bd41ea5fc5` (engineering revision `aea328483bbf27650eb98884f4e1e483520fd55e` unchanged) | **MERGE #3 into PR #20:** Full-size 13-slat Living Window (51 parts, completed mounting interface, regenerated CAD/Blender/browser evidence) plus living case study [INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md](INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md) added at `68414c84`. |
-| **PR #26** (OpenCode Beam Run) | `dispatch/lw-shade-001-beam-live-003` → `docs/invention-lab-proposal` | `49a9d39068a20ce82a9716d75ae240f6431a334d` | **ARCHIVE AS RESEARCH (close unmerged, preserve branch + tag `research/lw-shade-001-beam-live-003`):** Retained for cross-provider comparison, not merged as a competing implementation. |
+| **PR #29** (Original Assets) | `assets/living-window-v02-originals` → `docs/invention-lab-proposal` | Head `e5fca7f4992eb1061c472bb572866ed0e59db6fd` / Merge `48ed809` | **MERGED #1 into PR #20 (branch preserved):** Original Living Window v0.2 archive (`reference/invention-lab/living-window/v0.2/`). **20/20 `SHA256SUMS` verified** (`12.08 MiB`, max file `2.95 MiB`). |
+| **PR #25** (`LW-SHADE-001`) | `dispatch/lw-shade-001-codex-live-002` → `docs/invention-lab-proposal` | Head `19d34b236501c0b1c54730a0ab90df3524f63bbb` / Merge `db8ad7b` | **MERGED #2 into PR #20 (branch preserved):** Canonical 2-slat synchronized mechanism (6 parts), `docs/INVENTION-LAB-AGENT-STARTUP.md`, `step.parts` catalog intake record (procedural M3 washer fallback). |
+| **PR #28** (`LW-SHADE-002` + Case Study) | `dispatch/lw-shade-002-antigravity-full-window-001` → `docs/invention-lab-proposal` | Head `68414c849c8d52f5b5d408c57c9ca6bd41ea5fc5` (engineering `aea32848`) / Merge `03bade2` | **MERGED #3 into PR #20 (branch preserved):** Full-size 13-slat Living Window (51 parts, completed mounting interface, regenerated CAD/Blender/browser evidence) plus [INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md](INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md). |
+| **PR #20** (Foundation) | `docs/invention-lab-proposal` → `main` | Integrated tip `03bade2` / Merge `bd9eaaf` | **MERGED into `main` (branch preserved):** Preserves full ancestry of #20 + #29 + #25 + #28 (`HNG-001` already merged via `8be3666`); OCTO `src/`/`qa/`/`package.json` baseline preserved. |
+| **PR #26** (OpenCode Beam Run) | `dispatch/lw-shade-001-beam-live-003` → `docs/invention-lab-proposal` | Head `49a9d39068a20ce82a9716d75ae240f6431a334d` | **ARCHIVED AS RESEARCH (closed unmerged):** Preserved immutably under tag `research/lw-shade-001-beam-live-003` and branch `dispatch/lw-shade-001-beam-live-003`. |
 
 ---
 
@@ -84,20 +84,20 @@ ChatGPT / Owner -> Private Mailbox Issue (agent-orchestration#38)
 | 3. Negative GLB + Regenerated Hashes | `FAILED` / `FAILED` | `true` | Valid STEP + `+2.5 mm` coupler shift in `shade.glb` with regenerated hashes: `manifest_and_provenance_integrity: PASS`, both STEP checks `PASS`, caught strictly by pure-Node `glb_step_correspondence: FAIL` (`2.502 mm > 0.5 mm`). |
 | 4. Candidate Dependency-Poisoning Isolation | `PASSED` / `PASSED` | `true` | Hostile worktree-root `cadquery.py`, hostile `viewer/vite.config.js`, and poisoned `worktree/node_modules/{three,vite}` all ignored; 6/6 checks pass (`38/38` file hashes). |
 
-### B. Integrated Invention Lab Baseline (`#29 → #25 → #28` into `#20`, then `#20` into `main`)
-Verified in an isolated clean worktree with `--no-ff` ancestry-preserving merges:
-- **Merge cleanliness:** Zero conflicts across the entire `#29 → #25 → #28 → #20 → main` chain.
-- **OCTO + HNG-001 (`npm run check`):** `20/20 PASS` (includes `tests/hngEditedGeometry.test.js` and all OCTO tests) + OCTO Vite build (`900 KB`); `HNG-001` evidence intact (`cad.passed=true`, `browser.passed=true`).
-- **PR #29 Original Assets:** `20/20 SHA256SUMS OK` (`12.08 MiB`, max file `2.95 MiB`).
-- **LW-SHADE-001 (PR #25):** `npm run lw-shade:unit` `3/3 PASS`; `npm run lw-shade:build` (`4.0 MB`, max file `1.36 MB`).
-- **LW-SHADE-002 (PR #28 @ `68414c84`, engineering `aea32848` unchanged):**
-  - `node --test experiments/invention-lab/lw-shade-002/spec.test.mjs`: `3/3 PASS`.
-  - `verify.mjs`: PASS (`7/7` negative controls in `evidence/negative.json`).
-  - Independent `manifest.json` SHA-256 verification: `12/12 OK` (`bad: 0`).
-  - Independent `CADQUERY_PYTHON -I -B` STEP re-import: `51/51` valid positive-volume solids in `pose_000.step`, `nominal_025.step`, and `pose_060.step`.
-  - Independent pure-Node GLB check: `51/51` unique `part_id` meshes in `shade_full.glb` (`3.39 MB`).
-  - Static Vite build + Playwright desktop & mobile-emulation QA (`browser.mjs`): PASS (`51` components, all 13 slats + coupler/handle synchronized, explode/reassemble, mount inspection, presets, shadows, subpath `/lw-shade-002/`, `0` browser errors, `5/5` browser negative controls).
-  - Case study verified at `docs/INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md` (`68414c84`, docs-only delta over `aea32848`).
+### B. Post-Merge Verification on Merged `main` (`bd9eaaf5c10129dc559bd556f9d567daa3a95eed` & `14f8a42e699f2bf540386e320509d5823accca63`)
+Executed directly against the actual merged `origin/main` commits on both repositories:
+- **`heyitschien/agent-orchestration` `main` (`14f8a42e`):** `node --test --test-concurrency=1 tests/*.test.js` (Node `v22.23.3`) → **`178/178 PASS`, `0 fail`, `0 skipped`** (`156.1s`).
+- **`heyitschien/threejs-experiment-animations` `main` (`bd9eaaf5`):**
+  - **OCTO + HNG-001 (`npm run check`):** **`20/20 PASS`** (`tests/hngEditedGeometry.test.js` + all OCTO tests) + OCTO Vite build (`dist/`: `900 KB`).
+  - **PR #29 Original Assets (`reference/invention-lab/living-window/v0.2/`):** **`20/20 SHA256SUMS OK`** (`12.08 MiB`, max file `2.95 MiB`).
+  - **LW-SHADE-001:** `npm run lw-shade:unit` **`3/3 PASS`**; `npm run lw-shade:build` (`3.15 MB` preview package, max file `1.36 MB`); `browser.mjs` desktop & mobile-emulation Playwright QA **PASS** (`0` browser errors, `/lw-shade-001/` subpath verified, `3/3` negative controls passed).
+  - **LW-SHADE-002:** `npm run lw-shade-002:unit` **`3/3 PASS`**; `npm run lw-shade-002:build` (`14.42 MB` preview package, max file `3.39 MB`); `browser.mjs` desktop & mobile-emulation Playwright QA **PASS** (`51` components, all 13 slats + coupler/handle synchronized, explode/reassemble, mount inspection, presets, shadows, `/lw-shade-002/` subpath verified, `0` browser errors, `5/5` negative controls passed); `12/12` `manifest.json` SHA-256s verified; `51/51` valid STEP solids across all 3 poses; `51/51` unique GLB meshes; living case study `docs/INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md` present.
+
+### C. Remaining A–F Scientific Investigations (Documented Only — Deferred, Not Initiated)
+Invention Lab v1.0 freezes the verified digital foundation and kinematic assembly lineage (Phases A–D: pinned CAD/Blender/Three.js environment `session-0`/`0.1`, single hinge `HNG-001`, 2-slat coupon `LW-SHADE-001`, original Living Window v0.2 asset archive, and full-size 13-slat `LW-SHADE-002` + case study). The following investigations from Issue #19 / ADR-001 remain **explicitly deferred** and are **not initiated** under this freeze:
+- **Phase E — Complex & Comparative Assemblies (Deferred):** Leaf-to-Light biomimetic panel variants A (straight slats), B (leaf-venation branching), and C (bamboo-rhythm spacing); multi-mechanism coupled assemblies (e.g., ventilation damper + shading); and optional isolated Text-to-CAD / OCP 8 comparative trial.
+- **Phase F — Physics & Domain Simulation (Deferred):** Daylight/solar transmittance, airflow/CFD ventilation, thermal heat-transfer, wind/structural FEA, and continuous swept collision analysis — each requiring a dedicated pinned domain solver, explicit material/boundary conditions, analytical benchmark, and convergence study under separate future approval.
+- **Physical Fabrication & Real-World Certification (Excluded):** Outside digital-only Invention Lab v1.0 scope.
 
 ---
 
@@ -174,14 +174,15 @@ Existing static Three.js Vite builds already use relative asset paths (`base: ".
    - Tag **`invention-lab-v1.0`** on `threejs-experiment-animations` `main` (preserving `octo-study-v1.0` pre-release and all 10 `evidence/*` branches).
 
 ### Issue Reconciliation Table
-- **`heyitschien/agent-orchestration` (23 open issues):**
-  - **Keep open permanently:** `#38` (Central Private Mailbox Queue).
-  - **Close as completed:** `#46, #44, #39, #37, #35, #24, #22, #20, #3, #2`.
-  - **Close as superseded:** `#7, #5, #4, #1`.
-  - **Close as deferred/archived research (pointing to `research/capstone-v1-20261020`):** `#33, #32, #31, #30, #29, #28, #27, #26`.
-- **`heyitschien/threejs-experiment-animations` (11 open issues):**
-  - **Keep open permanently:** `#21` (Living record: Invention Lab project instructions — refresh links to `invention-lab-v1.0`).
-  - **Close as completed:** `#27, #24, #22, #19, #11, #9, #7, #5, #3, #1`.
+- **`heyitschien/agent-orchestration` (23 open issues reconciled):**
+  - **Kept open permanently:** `#38` (Central Private Mailbox Queue).
+  - **Closed as completed:** `#46, #44, #39, #37, #35, #24, #22, #20, #3, #2`.
+  - **Closed as superseded:** `#7, #5, #4, #1`.
+  - **Closed as deferred / archived research (linking `research/capstone-v1-20261020`):** `#33, #32, #31, #30, #29, #28, #27, #26`.
+- **`heyitschien/threejs-experiment-animations` (11 open issues reconciled):**
+  - **Kept open permanently:** `#21` (Living record: Invention Lab project instructions — updated with `invention-lab-v1.0` pointers).
+  - **Closed as completed:** `#27` (`LW-SHADE-002`), `#24` (`LW-SHADE-001`), `#11, #9, #7, #5, #3, #1` (OCTO Stages 1–6).
+  - **Closed with remaining scope explicitly deferred (not initiated):** `#19` (Phases A–D completed; Phases E–F scientific investigations deferred and documented in Section 3C), `#22` (Session 0.2 research & `HNG-001` completed; optional Text-to-CAD / AgentCAD / complex Phase E/F trials deferred).
 
 ### Post-Merge Stable Dispatcher Activation (Owner-Triggered Only)
 ```bash
