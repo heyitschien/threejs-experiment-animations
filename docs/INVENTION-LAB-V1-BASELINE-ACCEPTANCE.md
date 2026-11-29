@@ -1,0 +1,225 @@
+# Invention Lab v1.0 — Canonical Baseline, Acceptance Record & Evidence Index
+
+**Baseline Status:** Closeout-ready freeze candidate (no merges, branch deletions, deployments, or policy activations executed prior to owner approval)  
+**Date:** 2026-11-28 (UTC 2026-11-29)  
+**Repositories:**
+- Control Plane: `heyitschien/agent-orchestration`
+- Invention Lab: `heyitschien/threejs-experiment-animations`
+
+This document is the canonical repository record for the **Invention Lab v1.0** baseline freeze. It consolidates the architecture, pinned commits, tool versions, independent validation evidence, Living Window case study lineage, archival research dispositions, issue reconciliation, local/remote operating instructions, private static preview plan, and rollback procedures.
+
+---
+
+## 1. Architecture & Repository Map
+
+```text
+ChatGPT / Owner -> Private Mailbox Issue (agent-orchestration#38)
+                        |
+                        v
+  Local Dispatcher (~/.local/bin/agent-dispatch, concurrency=1, 30s watcher)
+    |-- Standing Policy Gate (STANDING_POLICY_V1, owner-managed, revocable)
+    |-- Provider Adapters (cao_opencode_cli / codex_cli / antigravity_cli)
+    |-- Isolated Disposable Git Worktrees (dispatch/<job_id>)
+    +-- Control-Plane Validator Sandbox ((deny default) Seatbelt, read-only worktree)
+                        |
+                        v
+  heyitschien/threejs-experiment-animations (Invention Lab v1.0)
+    |-- OCTO Studio v1.0            (src/, qa/, dist/)                 [preserved untouched]
+    |-- Living Window v0.2 Archive  (reference/invention-lab/living-window/v0.2/)
+    |-- Session 0 / 0.1 & HNG-001   (experiments/invention-lab/session-0*, hng-001/)
+    |-- LW-SHADE-001 (2-slat, 6p)   (experiments/invention-lab/lw-shade-001/)
+    |-- LW-SHADE-002 (13-slat, 51p) (experiments/invention-lab/lw-shade-002/)
+    +-- Case Study & Startup Docs   (docs/INVENTION-LAB-*.md)
+```
+
+### Pinned Tool & Runtime Versions (Verified)
+
+| Layer | Tool / Runtime | Verified Version | Provenance & Policy Boundary |
+| --- | --- | --- | --- |
+| Test runtime (`agent-orchestration`) | Node.js (statically linked, nvm) | `v22.23.3` | Required for full `178/178` sequential suite (legacy `solo-run.test.js` Seatbelt blocks Homebrew `libllhttp`) |
+| Lab / installed dispatcher runtime | Node.js (Homebrew or nvm) | `v26.13.0` / `v22.23.3` | Both run installed CLI & independent validators cleanly |
+| Parametric CAD | Python / CadQuery / OCP | `3.12.12` / `2.8.0` / `7.9.3.1` | Isolated arm64 venv (`experiments/invention-lab/session-0.1/requirements-macos-arm64.lock`); validator executes `-I -B` outside worktree |
+| Rendering / GLB | Blender (signed & notarized) | `4.4.0` | `Identifier=org.blenderfoundation.blender`, `TeamIdentifier=68UA947AUU`; job-local `BLENDER_USER_RESOURCES` |
+| Web / Browser QA | Three.js / Vite / Playwright / Chromium | `^0.187.0` / `7.3.8` / `1.65.1` / `159.0.8154.6` | Pinned via `package-lock.json` SHA-256 `56d68607b6a15e182910103c8097d769b115bee666218264ff3f1a36474a4e47`; validator uses lockfile-verified read-only `AGENT_DISPATCH_TRUSTED_NODE_MODULES` |
+| Provider CLIs / Control Plane | `codex-cli`, `agy`, `uv`, `gh`, `git`, AWS CAO | `0.166.0`, `1.5.19`, `0.6.9`, `2.89.0`, `2.54.0`, `v2.5.5` | Control-plane secrets stripped; no approval-bypass flags; `allow_codex_qa_network: false` by default |
+
+---
+
+## 2. Canonical Evidence Index & Exact Pinned Commits
+
+### A. `heyitschien/agent-orchestration`
+- **Live installed `main` (preserved untouched):** `42e443e262e94780a09c6672e77e5f51cc29a4db` (existing tag `dispatcher-v1.0.0` preserved)
+
+| Artifact / PR | Branch → Base | Exact Pinned SHA | Status & Disposition |
+| --- | --- | --- | --- |
+| **PR #52** | `feat/independent-validator-and-provider-parity` → `main` | `b3811e5d9784d17abea5ca792207051e702808e1` | **MERGE:** Independent LW-SHADE-001 validator (`scripts/validators/validate-lw-shade-001.mjs`), install path (`scripts/install-stable-dispatch.sh`), trusted dependency provenance, scoped `allow_codex_qa_network` (default `false`), sanitized 4-cycle harness (`scripts/verify-lw-shade-001-cycles.mjs`), `178/178` tests passing. |
+| **PR #42** | `docs/ahp-harness-research` → `main` | `8338f67b7aa54183152a1acf6aa73d9521e7a282` | **MERGE DOCS-ONLY (no activation):** Retains `docs/cao-dispatch/AHP-AND-HARNESS-ENGINEERING-RESEARCH.md` and `AHP-HARNESS-BOUNDED-ADOPTION-PLAN.md` without activating AHP or adding code/dependencies. |
+| **PR #34** | `docs/capstone-v1-evaluation-and-freeze-20261020` → `main` | `5fce590c440733afc5c07bd2ca8c875c8a7926f5` | **ARCHIVE AS RESEARCH (close unmerged, preserve branch + tag `research/capstone-v1-20261020`):** Preserves Capstone v1.0 roadmap/eval docs (`docs/26..28*.md`) without conflicting on `README.md` or activating Capstone M0–M6. |
+| Historical proof branches | `dispatch/chatgpt-live-001..004` | Preserved in git history | Issue #37 synthetic pilot proof evidence; retain read-only. |
+
+### B. `heyitschien/threejs-experiment-animations`
+- **Current `main`:** `298dfb6d590a73988b9912d86f2d9d6f72fd3545` (pre-release `octo-study-v1.0` and all 10 orphan `evidence/*` branches preserved untouched)
+
+| Artifact / PR | Branch → Base | Exact Pinned SHA | Evidence & Disposition |
+| --- | --- | --- | --- |
+| **PR #20** (Foundation) | `docs/invention-lab-proposal` → `main` | `16c5a6f9b1c8e915717f83f253986145d4b83e07` (+ this baseline record commit) | **FOUNDATION TARGET (#29 → #25 → #28 merge here first, then #20 → `main`):** Architecture/runbook/philosophy docs, `session-0`/`session-0.1`, verified `HNG-001` (`dispatch/invention-hng-001-live-001` already absorbed, `ahead_by: 0`), zero changes to OCTO `src/`/`qa/`/`package.json`. |
+| **PR #29** (Original Assets) | `assets/living-window-v02-originals` → `docs/invention-lab-proposal` | `e5fca7f4992eb1061c472bb572866ed0e59db6fd` | **MERGE #1 into PR #20:** Original Living Window v0.2 archive (`reference/invention-lab/living-window/v0.2/`). **20/20 `SHA256SUMS` verified** (`12.08 MiB`, max file `2.95 MiB`); non-construction/illustrative provenance documented. |
+| **PR #25** (`LW-SHADE-001`) | `dispatch/lw-shade-001-codex-live-002` → `docs/invention-lab-proposal` | `19d34b236501c0b1c54730a0ab90df3524f63bbb` | **MERGE #2 into PR #20:** Canonical 2-slat synchronized mechanism (6 parts), `docs/INVENTION-LAB-AGENT-STARTUP.md`, `step.parts` catalog intake record (procedural M3 washer fallback due to undocumented upstream license / 2x thickness mismatch). Validated across all 4 Seatbelt cycles in PR #52. |
+| **PR #28** (`LW-SHADE-002` + Case Study) | `dispatch/lw-shade-002-antigravity-full-window-001` → `dispatch/lw-shade-001-codex-live-002` (retarget → `docs/invention-lab-proposal` after #25) | `68414c849c8d52f5b5d408c57c9ca6bd41ea5fc5` (engineering revision `aea328483bbf27650eb98884f4e1e483520fd55e` unchanged) | **MERGE #3 into PR #20:** Full-size 13-slat Living Window (51 parts, completed mounting interface, regenerated CAD/Blender/browser evidence) plus living case study [INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md](INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md) added at `68414c84`. |
+| **PR #26** (OpenCode Beam Run) | `dispatch/lw-shade-001-beam-live-003` → `docs/invention-lab-proposal` | `49a9d39068a20ce82a9716d75ae240f6431a334d` | **ARCHIVE AS RESEARCH (close unmerged, preserve branch + tag `research/lw-shade-001-beam-live-003`):** Retained for cross-provider comparison, not merged as a competing implementation. |
+
+---
+
+## 3. Independent Validation Receipts
+
+### A. Control Plane & Independent Validator (PR #52 @ `b3811e5d9784d17abea5ca792207051e702808e1`)
+- **Full sequential test suite (`node --test --test-concurrency=1 tests/*.test.js`, Node `v22.23.3`):** `178/178 PASS`, `0 fail`, `0 skipped`.
+- **Confined runtime & validator unit suite (`tests/dispatch-confined-runtime.test.js`):** `9/9 PASS`.
+- **Installed-dispatcher 4-cycle harness (`scripts/verify-lw-shade-001-cycles.mjs`, real `(deny default)` macOS Seatbelt, zero live notifications, isolated ephemeral `HOME`):**
+
+| Cycle | Expected / Observed | Sandboxed | Independent Proof |
+| --- | --- | --- | --- |
+| 1. Positive (`7a0efbf7` → `19d34b23`) | `PASSED` / `PASSED` | `true` | 6/6 checks pass; **36/36** changed files verified in `file_hashes`; 195/195 STEP pairs `0.00000 mm³`; 3/3 XCAF poses `0.00000 mm` / `0.00000°`; pure-Node GLB-vs-STEP max delta `0.0016 mm`; trusted Vite + Playwright `/lw-shade-001/` `0` errors. |
+| 2. Negative STEP + Regenerated Hashes | `FAILED` / `FAILED` | `true` | `1.1 mm` washer replacement with regenerated `manifest.json`/`cad.json`/`blender.json` hashes: `manifest_and_provenance_integrity: PASS`, caught independently by `step_component_geometry_and_collisions: FAIL` (`vol 33.486 mm³` outside `[14.5, 16]`, bounds delta `0.6000 mm > 0.05 mm`), `step_pose_assemblies_and_kinematics: FAIL`, and `glb_step_correspondence: FAIL`. |
+| 3. Negative GLB + Regenerated Hashes | `FAILED` / `FAILED` | `true` | Valid STEP + `+2.5 mm` coupler shift in `shade.glb` with regenerated hashes: `manifest_and_provenance_integrity: PASS`, both STEP checks `PASS`, caught strictly by pure-Node `glb_step_correspondence: FAIL` (`2.502 mm > 0.5 mm`). |
+| 4. Candidate Dependency-Poisoning Isolation | `PASSED` / `PASSED` | `true` | Hostile worktree-root `cadquery.py`, hostile `viewer/vite.config.js`, and poisoned `worktree/node_modules/{three,vite}` all ignored; 6/6 checks pass (`38/38` file hashes). |
+
+### B. Integrated Invention Lab Baseline (`#29 → #25 → #28` into `#20`, then `#20` into `main`)
+Verified in an isolated clean worktree with `--no-ff` ancestry-preserving merges:
+- **Merge cleanliness:** Zero conflicts across the entire `#29 → #25 → #28 → #20 → main` chain.
+- **OCTO + HNG-001 (`npm run check`):** `20/20 PASS` (includes `tests/hngEditedGeometry.test.js` and all OCTO tests) + OCTO Vite build (`900 KB`); `HNG-001` evidence intact (`cad.passed=true`, `browser.passed=true`).
+- **PR #29 Original Assets:** `20/20 SHA256SUMS OK` (`12.08 MiB`, max file `2.95 MiB`).
+- **LW-SHADE-001 (PR #25):** `npm run lw-shade:unit` `3/3 PASS`; `npm run lw-shade:build` (`4.0 MB`, max file `1.36 MB`).
+- **LW-SHADE-002 (PR #28 @ `68414c84`, engineering `aea32848` unchanged):**
+  - `node --test experiments/invention-lab/lw-shade-002/spec.test.mjs`: `3/3 PASS`.
+  - `verify.mjs`: PASS (`7/7` negative controls in `evidence/negative.json`).
+  - Independent `manifest.json` SHA-256 verification: `12/12 OK` (`bad: 0`).
+  - Independent `CADQUERY_PYTHON -I -B` STEP re-import: `51/51` valid positive-volume solids in `pose_000.step`, `nominal_025.step`, and `pose_060.step`.
+  - Independent pure-Node GLB check: `51/51` unique `part_id` meshes in `shade_full.glb` (`3.39 MB`).
+  - Static Vite build + Playwright desktop & mobile-emulation QA (`browser.mjs`): PASS (`51` components, all 13 slats + coupler/handle synchronized, explode/reassemble, mount inspection, presets, shadows, subpath `/lw-shade-002/`, `0` browser errors, `5/5` browser negative controls).
+  - Case study verified at `docs/INVENTION-LAB-LW-SHADE-002-CASE-STUDY.md` (`68414c84`, docs-only delta over `aea32848`).
+
+---
+
+## 4. Operating Instructions (Local Preview & Remote Dispatch)
+
+### Local Interactive Previews (From Integrated `main`)
+```bash
+# OCTO Studio v1.0
+npm run dev                      # or: npm run build && npm run preview
+
+# OCTO + HNG-001 automated regression check
+npm run check
+
+# LW-SHADE-001 (2-slat reference coupon)
+npm run lw-shade:unit
+npm run lw-shade:build
+node -e "import('./experiments/invention-lab/lw-shade-001/browser.mjs').then(async ({ serve }) => { const s = await serve('experiments/invention-lab/lw-shade-001/dist'); console.log('LW-SHADE-001:', s.url); })"
+
+# LW-SHADE-002 (13-slat full Living Window)
+npm run lw-shade-002:unit
+npm run lw-shade-002:build
+npm run lw-shade-002:serve
+```
+
+### Remote Dispatch & Offline Harness Verification (`agent-orchestration`)
+```bash
+# Live dispatcher health & watcher inspection (from any directory)
+~/.local/bin/agent-dispatch doctor
+~/.local/bin/agent-dispatch status
+
+# Full sequential regression suite (statically linked nvm Node v22.23.3)
+node --test --test-concurrency=1 tests/*.test.js
+
+# Reproducible 4-cycle installed-dispatcher LW-SHADE-001 harness (offline, zero live alerts)
+node scripts/verify-lw-shade-001-cycles.mjs \
+  --threejs-repo /path/to/threejs-experiment-animations \
+  --cadquery-python /path/to/.venv-invention-lab/bin/python \
+  --source-node-modules /path/to/lockfile-verified/node_modules
+```
+
+---
+
+## 5. Dedicated Private Cloudflare Preview Plan (Zero New Frameworks)
+
+Existing static Three.js Vite builds already use relative asset paths (`base: "./"`) and verified subpath routing, with every single file far below Cloudflare Pages' `25 MiB` per-file ceiling:
+
+| Preview Route | Source Build | Total Size | Largest File |
+| --- | --- | --- | --- |
+| `/octo/` (or `/`) | `dist/` (`npm run build`) | `0.90 MB` | `index-*.js` (`0.66 MB`) |
+| `/lw-shade-001/` | `experiments/invention-lab/lw-shade-001/dist/` (`npm run lw-shade:build`) | `4.0 MB` | `assets/hero.png` (`1.36 MB`) |
+| `/lw-shade-002/` | `experiments/invention-lab/lw-shade-002/dist/` (`npm run lw-shade-002:build`) | `14.4 MB` (`17 MB` on disk) | `assets/shade_full.glb` (`3.39 MB`) |
+
+**Rollout Gate (Only After Owner Approval):**
+1. Assemble one static directory (`preview-site/`) containing a minimal static `index.html` linking to `./octo/`, `./lw-shade-001/`, and `./lw-shade-002/`, plus `_headers` setting `X-Robots-Tag: noindex, nofollow`.
+2. Create one dedicated Cloudflare Pages project (`invention-lab-preview`) and enable **Cloudflare Access (Zero Trust)** on both production and `*.pages.dev` preview URLs restricted to the owner's email allowlist **before** uploading assets.
+3. Deploy static output only after Access protection is verified active (`HTTP 302` to Cloudflare Access login when unauthenticated).
+
+---
+
+## 6. Approved Closeout Sequence, Issue Reconciliation, Tags & Rollback
+
+### Exact Merge & Archival Order (Preserve Full Ancestry)
+1. **`heyitschien/agent-orchestration`:**
+   - Merge **PR #52** (`b3811e5d9784d17abea5ca792207051e702808e1`) → `main` (merge commit).
+   - Merge **PR #42** (`8338f67b7aa54183152a1acf6aa73d9521e7a282`) → `main` (docs-only research retention; zero activation).
+   - Tag `research/capstone-v1-20261020` at `5fce590c440733afc5c07bd2ca8c875c8a7926f5` and close **PR #34** unmerged (preserving branch).
+   - Tag **`invention-lab-v1.0`** on `agent-orchestration` `main`.
+2. **`heyitschien/threejs-experiment-animations`:**
+   - Merge **PR #29** (`e5fca7f4992eb1061c472bb572866ed0e59db6fd`) → `docs/invention-lab-proposal` (`--no-ff` / GitHub merge commit).
+   - Merge **PR #25** (`19d34b236501c0b1c54730a0ab90df3524f63bbb`) → `docs/invention-lab-proposal` (merge commit).
+   - Retarget **PR #28** base to `docs/invention-lab-proposal` and merge **PR #28** (`68414c849c8d52f5b5d408c57c9ca6bd41ea5fc5`) → `docs/invention-lab-proposal` (merge commit).
+   - Mark **PR #20** Ready and merge `docs/invention-lab-proposal` → `main` (merge commit, preserving complete PR lineage).
+   - Tag `research/lw-shade-001-beam-live-003` at `49a9d39068a20ce82a9716d75ae240f6431a334d` and close **PR #26** unmerged (preserving branch).
+   - Tag **`invention-lab-v1.0`** on `threejs-experiment-animations` `main` (preserving `octo-study-v1.0` pre-release and all 10 `evidence/*` branches).
+
+### Issue Reconciliation Table
+- **`heyitschien/agent-orchestration` (23 open issues):**
+  - **Keep open permanently:** `#38` (Central Private Mailbox Queue).
+  - **Close as completed:** `#46, #44, #39, #37, #35, #24, #22, #20, #3, #2`.
+  - **Close as superseded:** `#7, #5, #4, #1`.
+  - **Close as deferred/archived research (pointing to `research/capstone-v1-20261020`):** `#33, #32, #31, #30, #29, #28, #27, #26`.
+- **`heyitschien/threejs-experiment-animations` (11 open issues):**
+  - **Keep open permanently:** `#21` (Living record: Invention Lab project instructions — refresh links to `invention-lab-v1.0`).
+  - **Close as completed:** `#27, #24, #22, #19, #11, #9, #7, #5, #3, #1`.
+
+### Post-Merge Stable Dispatcher Activation (Owner-Triggered Only)
+```bash
+# 1. Verify IDLE, pause policy, stop live watcher cleanly
+~/.local/bin/agent-dispatch status
+~/.local/bin/agent-dispatch policy pause
+~/.local/bin/agent-dispatch stop
+
+# 2. Fast-forward reviewed main and install stable copy (including validators/)
+git -C ~/agent-orchestration checkout main
+git -C ~/agent-orchestration pull --ff-only origin main
+~/agent-orchestration/scripts/install-stable-dispatch.sh ~/agent-orchestration
+
+# 3. Verify health, resume standing policy, restart 30s continuous watcher
+~/.local/bin/agent-dispatch doctor
+~/.local/bin/agent-dispatch policy resume
+# Restart foreground 30s mailbox listener (`cd /tmp && exec ~/.local/bin/agent-dispatch watch --interval 30`)
+# Optional explicit owner opt-in later: register `lw-shade-verify-v1` in config.json + standing-policy.json (keep allow_codex_qa_network: false by default)
+```
+
+### Rollback & Recovery Procedures
+```bash
+# Emergency halt / crash recovery (zero auto-retry)
+~/.local/bin/agent-dispatch policy pause
+~/.local/bin/agent-dispatch stop
+~/.local/bin/agent-dispatch recover
+
+# Rollback installed dispatcher to pre-PR-#52 stable main (42e443e2) or dispatcher-v1.0.0
+git -C ~/agent-orchestration checkout 42e443e262e94780a09c6672e77e5f51cc29a4db   # or: dispatcher-v1.0.0
+~/agent-orchestration/scripts/install-stable-dispatch.sh ~/agent-orchestration
+~/.local/bin/agent-dispatch doctor
+```
+
+---
+
+## 7. Honest Remaining Limitations
+- **Codex CLI network granularity:** Codex's `sandbox_workspace_write.network_access=true` enables general network access (not loopback-only); `allow_codex_qa_network` remains `false` by default and must only be opted into explicitly on non-sensitive QA repos.
+- **Browser QA runtime:** Zero candidate JS/Python runs in Node/Python during independent validation, while Playwright Chromium executes the compiled static viewer bundle inside `(deny default)` Seatbelt (zero external network, Keychain denied).
+- **`LW-SHADE-002` control-plane validator:** `LW-SHADE-002` is verified via `spec.test.mjs`, `verify.mjs`, `browser.mjs`, and independent STEP/GLB/manifest checks, but does not yet have a dedicated `validate-lw-shade-002.mjs` script in `agent-orchestration`.
+- **Legacy test runtime:** Full `agent-orchestration` regression testing (`178/178`) requires statically linked Node (`v22.23.3`) because legacy `solo-run.test.js` Seatbelt rules deny Homebrew Node's `libllhttp` dylib.
+- **Digital kinematic scope only:** Both Living Window assemblies validate sampled digital poses (`0..60°` at `5°`) only; no physical prototype, structural/FEA, thermal, or airflow validation is claimed.
