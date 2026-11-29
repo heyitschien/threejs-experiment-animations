@@ -127,6 +127,7 @@
     <text x="856" y="658">Clear vertical gap:     76.0 mm @ 0° · 51.0 mm @ 25° · 26.0 mm @ 60°</text>
     <text x="856" y="678">Alt. verified configs:  900×1200 (9 slats) · 1400×1660 (15 slats)</text>
     <text x="856" y="698">Right stack outer X:    1169.5 mm (30.5 mm inside 1200 mm frame)</text>
+    <text x="856" y="718">Jamb mounts: 12 × Ø6 mm shanks; 12 mm nominal engagement</text>
     <text x="856" y="722" fill="#e6b445">CONCEPT KINEMATIC MODEL ONLY — NO LOAD/WIND/ENERGY CLAIMS</text>
   </g>
 </svg>

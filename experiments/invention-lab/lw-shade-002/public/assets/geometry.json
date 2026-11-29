@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "LW-SHADE-002",
   "passed": true,
   "units": "m",
@@ -7,7 +7,7 @@
   "spec": {
     "schema": 1,
     "id": "LW-SHADE-002",
-    "revision": 1,
+    "revision": 2,
     "baseline_commit": "19d34b236501c0b1c54730a0ab90df3524f63bbb",
     "baseline_pr": 25,
     "issue": 27,
@@ -296,6 +296,18 @@
         "right_jamb_outer_edge": 1200
       }
     },
+    "mounting": {
+      "screws_per_jamb": 6,
+      "shank_diameter_mm": 6,
+      "flange_hole_diameter_mm": 6.4,
+      "frame_bore_diameter_mm": 6.1,
+      "head_diameter_mm": 11,
+      "head_height_mm": 4,
+      "flange_exterior_y_mm": -58,
+      "frame_exterior_y_mm": -50,
+      "nominal_engagement_mm": 12,
+      "blind_bore_depth_mm": 14
+    },
     "intended_flush_contacts": [
       {
         "parts": [
@@ -383,6 +395,20 @@
       },
       {
         "parts": [
+          "shade.mount_left_*",
+          "shade.support_left"
+        ],
+        "interface": "Six screw heads seat on Y=-58 mm flange faces"
+      },
+      {
+        "parts": [
+          "shade.mount_right_*",
+          "shade.support_right"
+        ],
+        "interface": "Six screw heads seat on Y=-58 mm flange faces"
+      },
+      {
+        "parts": [
           "shade.coupler",
           "shade.manual_handle"
         ],
@@ -452,6 +478,102 @@
         "role": "support",
         "group": "support",
         "label": "Right Drive Support & Jamb Brackets"
+      },
+      {
+        "id": "shade.mount_left_01",
+        "file": "shade_mount_left_01",
+        "role": "mount",
+        "group": "hardware",
+        "side": "left",
+        "label": "Left Jamb Mounting Screw 1"
+      },
+      {
+        "id": "shade.mount_left_02",
+        "file": "shade_mount_left_02",
+        "role": "mount",
+        "group": "hardware",
+        "side": "left",
+        "label": "Left Jamb Mounting Screw 2"
+      },
+      {
+        "id": "shade.mount_left_03",
+        "file": "shade_mount_left_03",
+        "role": "mount",
+        "group": "hardware",
+        "side": "left",
+        "label": "Left Jamb Mounting Screw 3"
+      },
+      {
+        "id": "shade.mount_left_04",
+        "file": "shade_mount_left_04",
+        "role": "mount",
+        "group": "hardware",
+        "side": "left",
+        "label": "Left Jamb Mounting Screw 4"
+      },
+      {
+        "id": "shade.mount_left_05",
+        "file": "shade_mount_left_05",
+        "role": "mount",
+        "group": "hardware",
+        "side": "left",
+        "label": "Left Jamb Mounting Screw 5"
+      },
+      {
+        "id": "shade.mount_left_06",
+        "file": "shade_mount_left_06",
+        "role": "mount",
+        "group": "hardware",
+        "side": "left",
+        "label": "Left Jamb Mounting Screw 6"
+      },
+      {
+        "id": "shade.mount_right_01",
+        "file": "shade_mount_right_01",
+        "role": "mount",
+        "group": "hardware",
+        "side": "right",
+        "label": "Right Jamb Mounting Screw 1"
+      },
+      {
+        "id": "shade.mount_right_02",
+        "file": "shade_mount_right_02",
+        "role": "mount",
+        "group": "hardware",
+        "side": "right",
+        "label": "Right Jamb Mounting Screw 2"
+      },
+      {
+        "id": "shade.mount_right_03",
+        "file": "shade_mount_right_03",
+        "role": "mount",
+        "group": "hardware",
+        "side": "right",
+        "label": "Right Jamb Mounting Screw 3"
+      },
+      {
+        "id": "shade.mount_right_04",
+        "file": "shade_mount_right_04",
+        "role": "mount",
+        "group": "hardware",
+        "side": "right",
+        "label": "Right Jamb Mounting Screw 4"
+      },
+      {
+        "id": "shade.mount_right_05",
+        "file": "shade_mount_right_05",
+        "role": "mount",
+        "group": "hardware",
+        "side": "right",
+        "label": "Right Jamb Mounting Screw 5"
+      },
+      {
+        "id": "shade.mount_right_06",
+        "file": "shade_mount_right_06",
+        "role": "mount",
+        "group": "hardware",
+        "side": "right",
+        "label": "Right Jamb Mounting Screw 6"
       },
       {
         "id": "shade.stop_000",
@@ -714,6 +836,70 @@
       "step_relative_volume": 0.000001,
       "glb_position_mm": 0.5,
       "glb_pose_transform_mm": 0.05,
+      "sample_clearance_mm": {
+        "slat_support_axial": [
+          1.99,
+          2.01
+        ],
+        "shaft_support_radial": [
+          0.19,
+          0.21
+        ],
+        "pin_coupler_radial": [
+          0.19,
+          0.21
+        ],
+        "pin_washer_radial": [
+          0.09,
+          0.11
+        ],
+        "support_crank_axial": [
+          0.99,
+          1.01
+        ],
+        "crank_coupler_axial": [
+          0.49,
+          0.51
+        ],
+        "coupler_washer_axial": [
+          0.49,
+          0.51
+        ],
+        "slat_frame_depth": [
+          17.9,
+          34
+        ],
+        "crank_coupler_frame_depth": [
+          22.99,
+          36
+        ]
+      },
+      "stop_clearance_mm": [
+        0.19,
+        0.21
+      ],
+      "mounting_clearance_mm": {
+        "flange_radial": [
+          0.19,
+          0.21
+        ],
+        "frame_radial": [
+          0.04,
+          0.06
+        ],
+        "bore_engagement": [
+          11.99,
+          12.01
+        ],
+        "bore_tip": [
+          1.99,
+          2.01
+        ],
+        "head_seat": [
+          0,
+          0.001
+        ]
+      },
       "incorrect_link_length_mm": 79,
       "wrong_slat_angle_offset_deg": 1,
       "rejected_angles_deg": [
@@ -740,33 +926,144 @@
       "continuous_collision": false
     }
   },
-  "glb_sha256": "a4dd1a03d3fbedbf88f84b3cdfe30c9e19e0c6ad6888f586436f5e2314980415",
-  "hero_sha256": "70d6b125553b75095f8682cf41d8343fdf21cdad64a3fd394f0c42fd3966b05c",
-  "closeup_sha256": "dde7a56aa830411675a8db410b0685ce35ad0664d4ad18fac7cb5dc4e9484883",
-  "exploded_sha256": "a9abf7ea4e9ce43c231340f7e0d3d73d6414fdb9fc5b95734f8f5ccdbdae355e",
-  "drawing_sha256": "5705c5586c0cee912cab45b1b26d94513c09e4b6217e5c49bff442bccf15f779",
-  "cad_sha256": "ad9a0e16a98ec407871caeb82926efa14817756b18c16e12ec589c3b932956ad",
-  "part_count": 39,
+  "glb_sha256": "35ade8f96658194da73e0feeb15bdc965d0b34c527546013e43f4f5d9a53b86f",
+  "hero_sha256": "e7b4a901a2641ba749f000e55741c909c977daed7a16df58196a9aeeffbcc4d9",
+  "closeup_sha256": "ebea7d57d97b44a836246c789cb57b9ba6046416408c75e9b186062af11c638b",
+  "exploded_sha256": "597415174a493310124634d24ffd40cd78eaf37221555948a02bd38a12002784",
+  "drawing_sha256": "6669e23bd56edbe128a0f562b533bbe03d7d7fad815e7812bfaff83ccce40199",
+  "cad_sha256": "88cffa9bad2659dcb3ebe1a8290ed8f37e60e6e3ec813c2adb077be4041fc475",
+  "cad_provenance": {
+    "baseline_commit": "19d34b236501c0b1c54730a0ab90df3524f63bbb",
+    "head_at_generation": "7d80de63c5f2731058e9d1233ed6f0effe2f4c17",
+    "tracked_tree_clean": true,
+    "python": "3.12.12",
+    "cadquery": "2.8.0",
+    "ocp": "7.9.3.1"
+  },
+  "clearances_mm": {
+    "sample_minima": {
+      "slat_support_axial": 2,
+      "shaft_support_radial": 0.19999999999999996,
+      "pin_coupler_radial": 0.19999999999999996,
+      "pin_washer_radial": 0.10000000000000009,
+      "support_crank_axial": 1,
+      "crank_coupler_axial": 0.5,
+      "coupler_washer_axial": 0.5,
+      "slat_frame_depth": 17.93984757175231,
+      "crank_coupler_frame_depth": 23
+    },
+    "stops": {
+      "shade.stop_000": 0.20000000000004547,
+      "shade.stop_060": 0.19999999999998863
+    },
+    "mounting": {
+      "shade.mount_left_01": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_left_02": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_left_03": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_left_04": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_left_05": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_left_06": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_right_01": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_right_02": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_right_03": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_right_04": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_right_05": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      },
+      "shade.mount_right_06": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12,
+        "bore_tip": 2,
+        "head_seat": 0
+      }
+    }
+  },
+  "part_count": 51,
   "sample_count": 13,
-  "pairwise_checks": 9633,
-  "brep_evaluations": 939,
+  "pairwise_checks": 13539,
+  "brep_evaluations": 963,
   "global_max_intersection_mm3": 0,
   "pose_transform_checks": {
     "pose_000": {
       "angle_deg": 0,
-      "parts_checked": 39,
+      "parts_checked": 51,
       "max_rotation_entry_error": 0,
       "max_translation_error_mm": 0
     },
     "nominal_025": {
       "angle_deg": 25,
-      "parts_checked": 39,
+      "parts_checked": 51,
       "max_rotation_entry_error": 1.127986593019159e-13,
       "max_translation_error_mm": 7.008282842946301e-12
     },
     "pose_060": {
       "angle_deg": 60,
-      "parts_checked": 39,
+      "parts_checked": 51,
       "max_rotation_entry_error": 1.8984813721090177e-13,
       "max_translation_error_mm": 8.77423134149069e-12
     }
@@ -785,7 +1082,7 @@
           50.00000074505806
         ]
       ],
-      "triangles": 72,
+      "triangles": 4104,
       "world_position_m": [
         0,
         0,
@@ -946,6 +1243,246 @@
         ]
       ],
       "triangles": 6540,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_left_01": {
+      "bounds_mm": [
+        [
+          20.500000566244125,
+          210.00000834465027,
+          38.00000250339508
+        ],
+        [
+          31.50000050663948,
+          221.00001573562622,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_left_02": {
+      "bounds_mm": [
+        [
+          36.500003188848495,
+          210.00000834465027,
+          38.00000250339508
+        ],
+        [
+          47.50000312924385,
+          221.00001573562622,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_left_03": {
+      "bounds_mm": [
+        [
+          20.500000566244125,
+          704.5000195503235,
+          38.00000250339508
+        ],
+        [
+          31.50000050663948,
+          715.5000567436218,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_left_04": {
+      "bounds_mm": [
+        [
+          36.500003188848495,
+          704.5000195503235,
+          38.00000250339508
+        ],
+        [
+          47.50000312924385,
+          715.5000567436218,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_left_05": {
+      "bounds_mm": [
+        [
+          20.500000566244125,
+          1279.0000438690186,
+          38.00000250339508
+        ],
+        [
+          31.50000050663948,
+          1290.000081062317,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_left_06": {
+      "bounds_mm": [
+        [
+          36.500003188848495,
+          1279.0000438690186,
+          38.00000250339508
+        ],
+        [
+          47.50000312924385,
+          1290.000081062317,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_right_01": {
+      "bounds_mm": [
+        [
+          1152.500033378601,
+          210.00000834465027,
+          38.00000250339508
+        ],
+        [
+          1163.5000705718994,
+          221.00001573562622,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_right_02": {
+      "bounds_mm": [
+        [
+          1168.5000658035278,
+          210.00000834465027,
+          38.00000250339508
+        ],
+        [
+          1179.5001029968262,
+          221.00001573562622,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_right_03": {
+      "bounds_mm": [
+        [
+          1152.500033378601,
+          704.5000195503235,
+          38.00000250339508
+        ],
+        [
+          1163.5000705718994,
+          715.5000567436218,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_right_04": {
+      "bounds_mm": [
+        [
+          1168.5000658035278,
+          704.5000195503235,
+          38.00000250339508
+        ],
+        [
+          1179.5001029968262,
+          715.5000567436218,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_right_05": {
+      "bounds_mm": [
+        [
+          1152.500033378601,
+          1279.0000438690186,
+          38.00000250339508
+        ],
+        [
+          1163.5000705718994,
+          1290.000081062317,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
+      "world_position_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "shade.mount_right_06": {
+      "bounds_mm": [
+        [
+          1168.5000658035278,
+          1279.0000438690186,
+          38.00000250339508
+        ],
+        [
+          1179.5001029968262,
+          1290.000081062317,
+          62.00000271201134
+        ]
+      ],
+      "triangles": 668,
       "world_position_m": [
         0,
         0,

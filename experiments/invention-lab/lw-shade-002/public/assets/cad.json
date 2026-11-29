@@ -4,9 +4,9 @@
   "config_name": "ref_1200x1500",
   "passed": true,
   "units": "mm",
-  "spec_sha256": "2300678d6273f5a4597c54b6b914d0942685b0ea60a670bf0f225234b195326f",
-  "drawing_sha256": "5705c5586c0cee912cab45b1b26d94513c09e4b6217e5c49bff442bccf15f779",
-  "part_count": 39,
+  "spec_sha256": "f77981fbd8ecc4da8ab254ff2e63371d03313ae4feb885f8a9ba6fafdc4193f2",
+  "drawing_sha256": "6669e23bd56edbe128a0f562b533bbe03d7d7fad815e7812bfaff83ccce40199",
+  "part_count": 51,
   "parts": {
     "window.frame": {
       "file": "window_frame",
@@ -27,7 +27,7 @@
             1500.0
           ]
         ],
-        "volume_mm3": 33660000.000000015
+        "volume_mm3": 33655090.25616915
       },
       "step": {
         "valid": true,
@@ -44,10 +44,10 @@
             1500.0
           ]
         ],
-        "volume_mm3": 33660000.000000015
+        "volume_mm3": 33655090.2561691
       },
-      "step_sha256": "26eac6696299bbd3a347486a4ae3b3848e5f960e5ad22dc35097d92883b44aa1",
-      "stl_sha256": "56095e6a52ba25793a1e57d60170b6b78c5b825d6eeca0d08006b826fb6610a8"
+      "step_sha256": "b91802dc5b6c774e9c3a766e7e28b5d036793549df8b57305d20512c12f2898b",
+      "stl_sha256": "f30fbe9ee0275cb0e8d711984ea8df7cf441743e02e6b82e23c638767a10233b"
     },
     "window.timber_trim": {
       "file": "window_timber_trim",
@@ -87,7 +87,7 @@
         ],
         "volume_mm3": 5940000.000000002
       },
-      "step_sha256": "d58487ab07642f29f5d762b516d5d4dc505ec26dbf49706d7aafb5e16e55673b",
+      "step_sha256": "d2d32a8c83bde89c639270b0d5c38ce695b2cf3f8fc472287849e76e244742d2",
       "stl_sha256": "adf9c59c73c14b362432e969e663cb5126e33ae5fcd605492b76a3ec4c568f20"
     },
     "window.glazing_outer": {
@@ -128,7 +128,7 @@
         ],
         "volume_mm3": 6868800.0
       },
-      "step_sha256": "ff1fc79e5f47ecb752ac594f5f326108fa7c5c54cff17c5a7ec811882a0c3d12",
+      "step_sha256": "6f9cd8be8d17659d4357a5df5f38aa0b662e4e4b1b07cce07be89bd325af5d8a",
       "stl_sha256": "95643c9bf25d8533bb4d3f4e6b79095767cc314f1511ab47ac841044597bffb3"
     },
     "window.glazing_inner": {
@@ -169,7 +169,7 @@
         ],
         "volume_mm3": 6868800.0
       },
-      "step_sha256": "ae2d82b47d458c8682e857a37c35ef3ab26179211ef8d45b7dcd87e0fdc66cbe",
+      "step_sha256": "0c24b8cc1d99414c7b0e2a5b2cf10caeef635f0c2a0ce3a1c41a2313398ba9c5",
       "stl_sha256": "bd1f26a18dd7661d2c248adb7be96a6d68fdd80f26bd4ace11b8b85c62f8f8b2"
     },
     "window.glazing_spacer": {
@@ -210,7 +210,7 @@
         ],
         "volume_mm3": 508799.99999999814
       },
-      "step_sha256": "68dafc9d8b2065344d05e5c54bd0b5a4f2fd744d6055a09222e079726d57ac30",
+      "step_sha256": "089a862e1b78e1f079cbd4e1c43e1012be5f7fda0fdcf6036505a6e630a64f9b",
       "stl_sha256": "7e9b2465d3dda64b04f0177e994b1fa486f836e8b047cd8ba63d04a2561c6076"
     },
     "window.vent_lower": {
@@ -251,7 +251,7 @@
         ],
         "volume_mm3": 4520000.000000001
       },
-      "step_sha256": "41c61c2372fa850c0dea42986bc315295bddc6a47e14ccb88f84a5192eba1f4e",
+      "step_sha256": "319e85ccb8648a12bba249ded288a17f87e15ac36076e7c863c369e4c0d43324",
       "stl_sha256": "4f7c29291f11e5d8c5f37cffddeace60dadd1638d15b65ea88a218d679e16cdf"
     },
     "window.vent_upper": {
@@ -292,7 +292,7 @@
         ],
         "volume_mm3": 4520000.0
       },
-      "step_sha256": "25566e9bdb1644a643f44f70fd98f80fb68aafdc8b27da02019e85fba6dcf54e",
+      "step_sha256": "90fda68d8f58ccbc88f8e9ce0ca624f9d3a8355ad5d387b2ba075608396ab918",
       "stl_sha256": "bcf41bd01c838ffc5dc72696e135943be2e7a981ac886b379fd090fe559f0cfc"
     },
     "shade.support_left": {
@@ -333,7 +333,7 @@
         ],
         "volume_mm3": 118527.72583492586
       },
-      "step_sha256": "e2377548a1d87698582c7f6b2ccf0f739986ad8da89b99cb9ad8b15e85cde1a9",
+      "step_sha256": "3a681b87d8fa6bcd83059dea77b3a1ff6bd40eefcbca460aca32ea1c511602b7",
       "stl_sha256": "941323db9b145814aa5ba26aaf65a5e9565ef2f2000107db48205af01c3e4253"
     },
     "shade.support_right": {
@@ -374,8 +374,500 @@
         ],
         "volume_mm3": 118527.7258349261
       },
-      "step_sha256": "4b594f79ae127b77403cae140ac0ca70e05971fdb03dea13e90a80ae70ba6594",
+      "step_sha256": "9b45e4f6d7b74d35830bf847503099896715849b68a7ea433e3125a455e9bd75",
       "stl_sha256": "5e6628121f59bd8fd3cd3980e81c088052366546861b2bab54dbc06a51893b6b"
+    },
+    "shade.mount_left_01": {
+      "file": "shade_mount_left_01",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            20.5,
+            -62.0,
+            210.0
+          ],
+          [
+            31.5,
+            -38.0,
+            221.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305276
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            20.5,
+            -62.0,
+            210.0
+          ],
+          [
+            31.5,
+            -38.0,
+            221.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305212
+      },
+      "step_sha256": "d51acf2e67b426cefce5c13dd83e931bfd6cadbfd65c5eabed71ed680bcdea24",
+      "stl_sha256": "e65b1c983b760b5cfad017aa083244cbf28d1861f28ff7484dd8d407d0355539"
+    },
+    "shade.mount_left_02": {
+      "file": "shade_mount_left_02",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            36.5,
+            -62.0,
+            210.0
+          ],
+          [
+            47.5,
+            -38.0,
+            221.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305276
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            36.5,
+            -62.0,
+            210.0
+          ],
+          [
+            47.5,
+            -38.0,
+            221.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305212
+      },
+      "step_sha256": "d383fa81a50d13f1fa9f59fce5116e2d4f95077ecc08c96edac36884679e2d56",
+      "stl_sha256": "033b27ae090dcdfd54d1ddf8af4a7681098045fcef41e6776999341d710dc062"
+    },
+    "shade.mount_left_03": {
+      "file": "shade_mount_left_03",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            20.5,
+            -62.0,
+            704.5
+          ],
+          [
+            31.5,
+            -38.0,
+            715.5
+          ]
+        ],
+        "volume_mm3": 945.6193887305299
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            20.5,
+            -62.0,
+            704.5
+          ],
+          [
+            31.5,
+            -38.0,
+            715.5
+          ]
+        ],
+        "volume_mm3": 945.6193887305199
+      },
+      "step_sha256": "b7644cf3729406315d8746f0c27662eb2f2a3a48a3429a3aa7590cdc43fcb864",
+      "stl_sha256": "3b058431023b83ce1628da70e695e475ef81cb42307b97bba86b0d9e4276a733"
+    },
+    "shade.mount_left_04": {
+      "file": "shade_mount_left_04",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            36.5,
+            -62.0,
+            704.5
+          ],
+          [
+            47.5,
+            -38.0,
+            715.5
+          ]
+        ],
+        "volume_mm3": 945.6193887305296
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            36.5,
+            -62.0,
+            704.5
+          ],
+          [
+            47.5,
+            -38.0,
+            715.5
+          ]
+        ],
+        "volume_mm3": 945.6193887305199
+      },
+      "step_sha256": "4ae5babe493d480ea36265eb536d6a3b76a4a88acfcaeef66d2e4bf84a880e42",
+      "stl_sha256": "023b6f7310291f4c66e3d7cfcb88b111ddb748edabd136bc2b1450d70df164d9"
+    },
+    "shade.mount_left_05": {
+      "file": "shade_mount_left_05",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            20.5,
+            -62.0,
+            1279.0
+          ],
+          [
+            31.5,
+            -38.0,
+            1290.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305267
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            20.5,
+            -62.0,
+            1279.0
+          ],
+          [
+            31.5,
+            -38.0,
+            1290.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305233
+      },
+      "step_sha256": "500e2727856eadc521a5d6e9f96d210d7f8affc967e6a79cd31f6896aa9f72bf",
+      "stl_sha256": "3672f10c86d41893758f5b2f2edd5974f6ee0d59c912b986f8e64c1ab6158ba4"
+    },
+    "shade.mount_left_06": {
+      "file": "shade_mount_left_06",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            36.5,
+            -62.0,
+            1279.0
+          ],
+          [
+            47.5,
+            -38.0,
+            1290.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305267
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            36.5,
+            -62.0,
+            1279.0
+          ],
+          [
+            47.5,
+            -38.0,
+            1290.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305235
+      },
+      "step_sha256": "145f91b8ba878c9ef58cb76f19652a40bb425d81251c8e468668a02478ed0b1b",
+      "stl_sha256": "e0b781fd457b26b66f8c9be7f193caf3dad398b74513a1b1a33e7f5a7b60e599"
+    },
+    "shade.mount_right_01": {
+      "file": "shade_mount_right_01",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1152.5,
+            -62.0,
+            210.0
+          ],
+          [
+            1163.5,
+            -38.0,
+            221.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305278
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1152.5,
+            -62.0,
+            210.0
+          ],
+          [
+            1163.5,
+            -38.0,
+            221.0
+          ]
+        ],
+        "volume_mm3": 945.619388730523
+      },
+      "step_sha256": "b558c4d10b7bcbbaae9a316396ab3bbbbbcecbe0920a5b3d67f202af0b0ce8cc",
+      "stl_sha256": "8b09ccd1b43ca385c3d9b83cecc3b8ece018cfc06be83bfd83dbfecbc3e27e3a"
+    },
+    "shade.mount_right_02": {
+      "file": "shade_mount_right_02",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1168.5,
+            -62.0,
+            210.0
+          ],
+          [
+            1179.5,
+            -38.0,
+            221.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305278
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1168.5,
+            -62.0,
+            210.0
+          ],
+          [
+            1179.5,
+            -38.0,
+            221.0
+          ]
+        ],
+        "volume_mm3": 945.619388730523
+      },
+      "step_sha256": "e94f36c42681bd6a47ff846905f6da415f73af255bf463f24d2ba076609efb3f",
+      "stl_sha256": "496c401c773482a700aee6e57defa8b1932f48fe91ce1b9afe7221682e5c1a90"
+    },
+    "shade.mount_right_03": {
+      "file": "shade_mount_right_03",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1152.5,
+            -62.0,
+            704.5
+          ],
+          [
+            1163.5,
+            -38.0,
+            715.5
+          ]
+        ],
+        "volume_mm3": 945.6193887305299
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1152.5,
+            -62.0,
+            704.5
+          ],
+          [
+            1163.5,
+            -38.0,
+            715.5
+          ]
+        ],
+        "volume_mm3": 945.6193887305219
+      },
+      "step_sha256": "4687c9a40fd658244f7dbdbe002582cfe1a380ef136655670572ce7710e99e4e",
+      "stl_sha256": "5fe86863211ecdf5920eba38b0c7dff565d38461f62a57d1e7e2f69d5bfe2d8d"
+    },
+    "shade.mount_right_04": {
+      "file": "shade_mount_right_04",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1168.5,
+            -62.0,
+            704.5
+          ],
+          [
+            1179.5,
+            -38.0,
+            715.5
+          ]
+        ],
+        "volume_mm3": 945.6193887305299
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1168.5,
+            -62.0,
+            704.5
+          ],
+          [
+            1179.5,
+            -38.0,
+            715.5
+          ]
+        ],
+        "volume_mm3": 945.6193887305219
+      },
+      "step_sha256": "efb37fcfcc411cd5e777791d4ca715c9b3d892646a8e44a8df0df4028579d95c",
+      "stl_sha256": "525601d4cb5d2ad9ec910fafde4168de823e7cbf2b03ecb5501bfe572227791c"
+    },
+    "shade.mount_right_05": {
+      "file": "shade_mount_right_05",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1152.5,
+            -62.0,
+            1279.0
+          ],
+          [
+            1163.5,
+            -38.0,
+            1290.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305269
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1152.5,
+            -62.0,
+            1279.0
+          ],
+          [
+            1163.5,
+            -38.0,
+            1290.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305253
+      },
+      "step_sha256": "4b52e47dcc1738b094caedbf767517a5d7f752840f1167186150ba794a3935be",
+      "stl_sha256": "8e5643c98151699e7e7c712fcddf55e487896f57a67c63d12b6219e38628ac96"
+    },
+    "shade.mount_right_06": {
+      "file": "shade_mount_right_06",
+      "role": "mount",
+      "group": "hardware",
+      "cad": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1168.5,
+            -62.0,
+            1279.0
+          ],
+          [
+            1179.5,
+            -38.0,
+            1290.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305269
+      },
+      "step": {
+        "valid": true,
+        "solids": 1,
+        "bounds_mm": [
+          [
+            1168.5,
+            -62.0,
+            1279.0
+          ],
+          [
+            1179.5,
+            -38.0,
+            1290.0
+          ]
+        ],
+        "volume_mm3": 945.6193887305253
+      },
+      "step_sha256": "d8d97d1cda456e3ed46d23e65215eab6b0d778172ed3f978747159e619da2f92",
+      "stl_sha256": "4880d3d95145c9b8d2460cee924393b6eaf3dfd4ebb4599bec13cc2a11cd33d1"
     },
     "shade.stop_000": {
       "file": "shade_stop_000",
@@ -415,7 +907,7 @@
         ],
         "volume_mm3": 2340.0
       },
-      "step_sha256": "77efdf1bd133f82780e37f342dc96408935300b7916a5b2c8b55723d6f9684b9",
+      "step_sha256": "b90be9a58c0c47106b5dbf2983b3b50143195cfb9d64b87431b4887331561d4d",
       "stl_sha256": "91d4431a456cdc8b03423c55cbd858418c1ee122874358bcd78a8e51c7bbc9f8"
     },
     "shade.stop_060": {
@@ -456,7 +948,7 @@
         ],
         "volume_mm3": 1800.0
       },
-      "step_sha256": "b46027de25a4a44ce122aeefbb3e8cec704cd44586052654aa42fa25d7088d81",
+      "step_sha256": "b5dac24facd5175e696519b82627a3b426b4fde99f0fa93d9122d801582b0c7c",
       "stl_sha256": "5c348a89c233c9a5d5cf1eacc436a7c91f23159c62020735e38da5b7c13b3f1f"
     },
     "shade.slat_rotor_01": {
@@ -497,7 +989,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "263d7d4c43d76c51b9077e56c5c8da9cd9a261b82e8c7bfc43a88c560d183f48",
+      "step_sha256": "e312528e7026d936621be2a268062a12bbe798bf07ab9eabca957fc38a99a470",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_02": {
@@ -538,7 +1030,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "1e6dc21af805fdb655ea34702e412bcc6b80709070e3ed57f7dcbbd239a5a176",
+      "step_sha256": "ae46e058b6e5f9ce55ec31e679b878e063618fdb7c02765678c8bc1237c0dde6",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_03": {
@@ -579,7 +1071,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "db8a4274952def1dae0bb3664245198f99e65cd7f792508c9910df78c30f9832",
+      "step_sha256": "26e34c6d9d56f0dec4ff8d14cfaec37632f1b4e54ef5292f4ada30a2ac894ec5",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_04": {
@@ -620,7 +1112,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "b9049a0814d19b9962fdfa8f8bab0d3670eb8bb6bb12a49f143e6d8c0c3e5629",
+      "step_sha256": "a729b70b924c6806ccb97b34c84f499960c17ee1f89f133237717a5c972544bc",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_05": {
@@ -661,7 +1153,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "9e5fbe35f5e8074f9d9a93b9230b6c664f1e348daf7f1977e9ae07e9499e0020",
+      "step_sha256": "e775ad2291aa5b82cc30bd3b7727450699736ca88bb492c1e865d672a601a187",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_06": {
@@ -702,7 +1194,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "a98e88abc87e3c8f96a3ad48753ffcdeb6e427cbd75bce2fa21789f137385d40",
+      "step_sha256": "46e9ba92396ccd845dbde8035e08ae3279c828c61a1d529231060dc0334b34d8",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_07": {
@@ -743,7 +1235,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "5dbe803a20fc0893ab5b4c417ee4ff0e7e37cc538975b1a0f3d31ba8a5456e2b",
+      "step_sha256": "28fa7633b51a780e18d45a1a4a3fa658c4eabbdd8015e85bd54b281904b08b38",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_08": {
@@ -784,7 +1276,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "34d5e3512d42182c9f0349b105fd4222d2a43ad8b45ee08d71ddcdcf2be4e75d",
+      "step_sha256": "1f9d5e889c6196cb74df226e9a3852c0a6296607fae9e1948067c1af27aef281",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_09": {
@@ -825,7 +1317,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "cf1af89c2b6208b47c18906413cdbc82010b9cd4eb244df8fa464be7b7c2ccf6",
+      "step_sha256": "d5ddd6b59f7929c5310ab9d94f4109d340b28d3e1353f6a6c8667240cfb55342",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_10": {
@@ -866,7 +1358,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "9fc4310110d885cd0ab0dcdffd5d14bea28bdfe733bd4c97245f3f19109d890d",
+      "step_sha256": "3d346df97748d7d82923273349f1d69edeac65e40ed3e646ba79714c631df04b",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_11": {
@@ -907,7 +1399,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "46e5345b9a535e4bf1383db17735b7cd70b42d06dc161b0026f6c4c583ec5fbb",
+      "step_sha256": "086e803ac5ef62fe6e21cdc02c81e8b6442365c7aa914156e6e0677aca145862",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_12": {
@@ -948,7 +1440,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "8efda5ea5935e3d8a2b148f7d27063f3e993d8bd79556f7a51a8489003bc51e4",
+      "step_sha256": "139015193301eb965eaa0ca51fa29188dec6a222b51e5a3b85fd7c22d1a297ad",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.slat_rotor_13": {
@@ -989,7 +1481,7 @@
         ],
         "volume_mm3": 259239.37496608758
       },
-      "step_sha256": "bbba53ed9724e649a75c6801949671aa0f53e4c58c3267735520542063010010",
+      "step_sha256": "6c5022cd48fa143ae156e18a678afe8299b00ecf51e67106c6f323a5c52287f0",
       "stl_sha256": "120dfdb29e28dce543ae67074a79d3a3bd6e1941ffcaddef9f677d557c530682"
     },
     "shade.coupler": {
@@ -1030,7 +1522,7 @@
         ],
         "volume_mm3": 28681.5305410331
       },
-      "step_sha256": "15732957b21af611343ebfba2df5924839bf5acfa41939eb50866a030ab3e3d1",
+      "step_sha256": "9691e209f645fe6ab6e306aa4b0ca0bd6fc5e4ca5a618857f2733ebfe05a5433",
       "stl_sha256": "4e3ec1ef2770547434326b510cdd4a4b69a14b81deb87477a413cdcf5af83359"
     },
     "shade.manual_handle": {
@@ -1071,7 +1563,7 @@
         ],
         "volume_mm3": 9098.973355292255
       },
-      "step_sha256": "5e3733c995eef7240d07d20861c35c82d019209b9a5e206ff41363840bdab80f",
+      "step_sha256": "0f32430a7d7ef8e2f00c0f1c7a2a2336082df7d2c8325b2c03b9326b192a6a0d",
       "stl_sha256": "50aa9f2dbb03eec140d5093ad89f77a5669bcd5d665158aa12308a1c07551653"
     },
     "shade.washer_01": {
@@ -1112,7 +1604,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "aca8e482660776df7a20fdeaf155253a5511d68b7b346dab7bc5fa7d5880f21e",
+      "step_sha256": "2cf5ad4cc786cd678c0500835f55d30b99c7dc9d1d3413f168c8dd579af66364",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_02": {
@@ -1153,7 +1645,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "a1252ee4976c02e5221d492692db67eae8a1c29f8f41087f4775ec73120e3982",
+      "step_sha256": "c4df952aceabf49cbc96c9b72c99ceaf3b182f7b60a2f70a812a0df80ec178bc",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_03": {
@@ -1194,7 +1686,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "21c2a1f2f0606e6e211b4100788091c2599d5a4d8a76cbb8f613815af696d498",
+      "step_sha256": "4a0092b06a6976ec9d7a15e841e01df1246f06313141ac5406ed80b8e2c7bbfb",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_04": {
@@ -1235,7 +1727,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "7172e8d59e9c05b91b72179ec30315e4e440cb0345e3942c197fa43e3854043c",
+      "step_sha256": "3931727cc98612641190c0068222d9ca4351b1a51cb8f7f5369428b551f94c70",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_05": {
@@ -1276,7 +1768,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "aa5c4d81d63d9527794c425252f5cdf0b57c1d4394007f348dd832890a564904",
+      "step_sha256": "a9fc413347c7257c055f53fed6a037de779e9c5f4416292dec89b1f3cce6adf4",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_06": {
@@ -1317,7 +1809,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "996e058fc432c397214f3b314443bdb1235491ce72e89ee3935fc881a695f929",
+      "step_sha256": "fc3626d8fac8fa1f0bf3a15976d7fc412eba15ee9bab399f8b4cc08a627a5e0a",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_07": {
@@ -1358,7 +1850,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "f07ebad2e7a73975dfe59e23eecba8c6431abd563ff2134318911605e647a6a7",
+      "step_sha256": "dd2a2f570b8aa7dc3ed0cc957fe5bac0ca1684270237cc732988b4eecdbc1693",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_08": {
@@ -1399,7 +1891,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "913ea29d92166f71c20df8ea4455f65c95c259dc9d9bf87b4a7a6807078a9fb4",
+      "step_sha256": "0b9325e8694f928a4f7b88050cadc7e1c847eeb22c8db0f2ddfbfb0f9137c5f9",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_09": {
@@ -1440,7 +1932,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "4f9c12d1d7f1db7273f729175c189c3a05937e333ddf7c3d78b68c67d55eb691",
+      "step_sha256": "29778599f167cbecb4ff995ec067653db3b9b6813a0dbee39f23ce350d31f777",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_10": {
@@ -1481,7 +1973,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "ed67053647138b6721c6825b778529545de27d06d6e5942da2771725fdcadd88",
+      "step_sha256": "236cd52e01fb726851ed4078a99510d936e746c0473a7bcb009ffa3808f3dc9d",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_11": {
@@ -1522,7 +2014,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "7cf4b9cfd617352ef04d9f877a2e741cf8735409ea1b6b6ab0ad7fdef306fb3b",
+      "step_sha256": "3207f267227b4d09e9632e1b896d13532cc7771ebd7dc51babd91bdd81b64bca",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_12": {
@@ -1563,7 +2055,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "e81fffd0ae3e4288e0bd072c5035c3122391e80b114c5add2dff299e929a9f71",
+      "step_sha256": "01d5d22bff4d12224601262abbedf165e27779316f4b424282ed12f8ea87de68",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     },
     "shade.washer_13": {
@@ -1604,7 +2096,7 @@
         ],
         "volume_mm3": 15.221016406642883
       },
-      "step_sha256": "541baf81a874cbe125e1454f88d28902ebf81ec48073376f64b4da1519fefac2",
+      "step_sha256": "9e52d93b96212be18b404523fea0479a5925869d44b07b0d34838916705708c3",
       "stl_sha256": "2e88735caf243b0fe537f481147a305cc3036ac668e5bcacba79e6cb6efc8b1c"
     }
   },
@@ -1612,7 +2104,7 @@
     "pose_000": {
       "angle_deg": 0,
       "label": "0 deg Horizontal (76 mm gap)",
-      "step_sha256": "70e7165bb6cd0c7e7ff4a926c531d577f8fafa694a4bdaac1d3fac9793cd63cc",
+      "step_sha256": "59a9d30231ac870574faec2535c55cc7f7aa0e4a6e12063c9a1198a8a22e8c62",
       "world_from_local_cad": {
         "window.frame": [
           [
@@ -1823,6 +2315,318 @@
           ]
         ],
         "shade.support_right": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_01": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_02": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_03": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_04": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_05": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_06": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_01": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_02": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_03": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_04": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_05": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_06": [
           [
             1.0,
             0.0,
@@ -2633,7 +3437,7 @@
     "nominal_025": {
       "angle_deg": 25,
       "label": "25 deg Nominal Tilt (51 mm gap)",
-      "step_sha256": "9720753022756cf919349330c2924d081c3b9fdb4f3d6232c5469b0943540a62",
+      "step_sha256": "3edc70ff428277844b7dafda050af087f9732d8bfc0e8e0657d389f6470dc499",
       "world_from_local_cad": {
         "window.frame": [
           [
@@ -2844,6 +3648,318 @@
           ]
         ],
         "shade.support_right": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_01": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_02": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_03": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_04": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_05": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_06": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_01": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_02": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_03": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_04": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_05": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_06": [
           [
             1.0,
             0.0,
@@ -3654,7 +4770,7 @@
     "pose_060": {
       "angle_deg": 60,
       "label": "60 deg Steep Tilt (26 mm gap)",
-      "step_sha256": "70a62ec490ff199641d1a7fa6e23f8785040354388ba675622f0e06d1cd09c42",
+      "step_sha256": "603a580b526a2349c9a8e618c77ae344650a5de96d54a0c9864586ccbf8e5be4",
       "world_from_local_cad": {
         "window.frame": [
           [
@@ -3865,6 +4981,318 @@
           ]
         ],
         "shade.support_right": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_01": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_02": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_03": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_04": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_05": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_left_06": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_01": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_02": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_03": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_04": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_05": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "shade.mount_right_06": [
           [
             1.0,
             0.0,
@@ -4692,10 +6120,21 @@
         "angle_agreement_error_deg": 0.0,
         "clear_vertical_gap_mm": 76.0
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 70,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 18.0,
+        "crank_coupler_frame_depth": 23.0
+      }
     },
     {
       "angle_deg": 5,
@@ -4715,10 +6154,21 @@
         "angle_agreement_error_deg": 2.0339285811132868e-13,
         "clear_vertical_gap_mm": 70.786
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 70,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 17.93984757175231,
+        "crank_coupler_frame_depth": 23.076106038165094
+      }
     },
     {
       "angle_deg": 10,
@@ -4738,10 +6188,21 @@
         "angle_agreement_error_deg": 1.3677947663381929e-13,
         "clear_vertical_gap_mm": 65.642
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 71,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 18.108471054299898,
+        "crank_coupler_frame_depth": 23.303844939755834
+      }
     },
     {
       "angle_deg": 15,
@@ -4761,10 +6222,21 @@
         "angle_agreement_error_deg": 1.2434497875801753e-13,
         "clear_vertical_gap_mm": 60.607
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 71,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 18.50458712112291,
+        "crank_coupler_frame_depth": 23.681483474218638
+      }
     },
     {
       "angle_deg": 20,
@@ -4784,10 +6256,21 @@
         "angle_agreement_error_deg": 3.907985046680551e-14,
         "clear_vertical_gap_mm": 55.72
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 71,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 19.125181089771402,
+        "crank_coupler_frame_depth": 24.206147584281837
+      }
     },
     {
       "angle_deg": 25,
@@ -4807,10 +6290,21 @@
         "angle_agreement_error_deg": 2.3447910280083306e-13,
         "clear_vertical_gap_mm": 51.018
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 71,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 19.9655298654191,
+        "crank_coupler_frame_depth": 24.873844259267003
+      }
     },
     {
       "angle_deg": 30,
@@ -4830,10 +6324,21 @@
         "angle_agreement_error_deg": 7.105427357601002e-15,
         "clear_vertical_gap_mm": 46.536
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 71,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 21.01923788646684,
+        "crank_coupler_frame_depth": 25.679491924311222
+      }
     },
     {
       "angle_deg": 35,
@@ -4853,10 +6358,21 @@
         "angle_agreement_error_deg": 1.7763568394002505e-13,
         "clear_vertical_gap_mm": 42.309
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 71,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 22.278285798628147,
+        "crank_coupler_frame_depth": 26.616959114220165
+      }
     },
     {
       "angle_deg": 40,
@@ -4876,10 +6392,21 @@
         "angle_agreement_error_deg": 1.4210854715202004e-13,
         "clear_vertical_gap_mm": 38.369
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 71,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 23.733091487057578,
+        "crank_coupler_frame_depth": 27.67911113762044
+      }
     },
     {
       "angle_deg": 45,
@@ -4899,10 +6426,21 @@
         "angle_agreement_error_deg": 2.2737367544323206e-13,
         "clear_vertical_gap_mm": 34.745
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 72,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 25.37258300203048,
+        "crank_coupler_frame_depth": 28.85786437626905
+      }
     },
     {
       "angle_deg": 50,
@@ -4922,10 +6460,21 @@
         "angle_agreement_error_deg": 2.0605739337042905e-13,
         "clear_vertical_gap_mm": 31.466
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 72,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 27.18428282316586,
+        "crank_coupler_frame_depth": 30.14424780626922
+      }
     },
     {
       "angle_deg": 55,
@@ -4945,10 +6494,21 @@
         "angle_agreement_error_deg": 7.815970093361102e-14,
         "clear_vertical_gap_mm": 28.557
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 72,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 29.154402820890624,
+        "crank_coupler_frame_depth": 31.528471272979075
+      }
     },
     {
       "angle_deg": 60,
@@ -4968,28 +6528,132 @@
         "angle_agreement_error_deg": 1.0658141036401503e-13,
         "clear_vertical_gap_mm": 26.038
       },
-      "pairwise_checks": 741,
+      "pairwise_checks": 1022,
       "brep_evaluations": 72,
       "max_intersection_mm3": 0.0,
-      "nonzero_intersections": []
+      "nonzero_intersections": [],
+      "clearances_mm": {
+        "slat_support_axial": 2.0,
+        "shaft_support_radial": 0.19999999999999996,
+        "pin_coupler_radial": 0.19999999999999996,
+        "pin_washer_radial": 0.10000000000000009,
+        "support_crank_axial": 1.0,
+        "crank_coupler_axial": 0.5,
+        "coupler_washer_axial": 0.5,
+        "slat_frame_depth": 31.267949192431118,
+        "crank_coupler_frame_depth": 33.0
+      }
     }
   ],
   "sample_count": 13,
-  "pairwise_checks_per_sample": 741,
-  "total_pairwise_checks": 9633,
-  "total_brep_evaluations": 939,
+  "pairwise_checks_per_sample": 1022,
+  "static_pairwise_checks": 253,
+  "total_pairwise_checks": 13539,
+  "total_brep_evaluations": 963,
   "global_max_intersection_mm3": 0.0,
-  "intended_flush_contacts_count": 13,
-  "clearances": {
-    "slat_to_support_axial_mm": 2.0,
-    "shaft_support_radial_mm": 0.2,
-    "pin_coupler_radial_mm": 0.2,
-    "pin_washer_radial_mm": 0.1,
-    "support_to_crank_axial_mm": 1.0,
-    "moving_plate_axial_mm": 0.5,
-    "hard_stop_nominal_mm": 0.2,
-    "slat_to_exterior_frame_y_mm": 18.0,
-    "crank_to_exterior_frame_y_mm": 23.0
+  "intended_flush_contacts_count": 15,
+  "clearances_mm": {
+    "sample_minima": {
+      "slat_support_axial": 2.0,
+      "shaft_support_radial": 0.19999999999999996,
+      "pin_coupler_radial": 0.19999999999999996,
+      "pin_washer_radial": 0.10000000000000009,
+      "support_crank_axial": 1.0,
+      "crank_coupler_axial": 0.5,
+      "coupler_washer_axial": 0.5,
+      "slat_frame_depth": 17.93984757175231,
+      "crank_coupler_frame_depth": 23.0
+    },
+    "stops": {
+      "shade.stop_000": 0.20000000000004547,
+      "shade.stop_060": 0.19999999999998863
+    },
+    "mounting": {
+      "shade.mount_left_01": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_left_02": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_left_03": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_left_04": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_left_05": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_left_06": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_right_01": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_right_02": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_right_03": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_right_04": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_right_05": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      },
+      "shade.mount_right_06": {
+        "flange_radial": 0.20000000000000018,
+        "frame_radial": 0.04999999999999982,
+        "bore_engagement": 12.0,
+        "bore_tip": 2.0,
+        "head_seat": 0.0
+      }
+    }
   },
   "alternative_configs": [
     {
@@ -5002,13 +6666,14 @@
         780.0,
         760.0
       ],
-      "part_count": 31,
+      "part_count": 43,
+      "mount_count": 12,
       "sample_angles_deg": [
         0,
         25,
         60
       ],
-      "brep_evaluations": 167,
+      "brep_evaluations": 191,
       "max_intersection_mm3": 0.0,
       "passed": true
     },
@@ -5022,13 +6687,14 @@
         1280.0,
         1220.0
       ],
-      "part_count": 43,
+      "part_count": 55,
+      "mount_count": 12,
       "sample_angles_deg": [
         0,
         25,
         60
       ],
-      "brep_evaluations": 257,
+      "brep_evaluations": 281,
       "max_intersection_mm3": 0.0,
       "passed": true
     }
@@ -5039,6 +6705,8 @@
     "overtravel_stop_000_intersection_mm3": 4.378183039351709,
     "overtravel_stop_060_intersection_mm3": 0.64887068176746,
     "tight_support_intersection_mm3": 3.644247478164525,
+    "narrow_support_rejected_clearance_mm": 0.10000000000000009,
+    "undrilled_jamb_screw_intersection_mm3": 339.29200658769753,
     "rejected_angles_deg": [
       -1,
       61,
@@ -5070,12 +6738,11 @@
   },
   "provenance": {
     "baseline_commit": "19d34b236501c0b1c54730a0ab90df3524f63bbb",
-    "head_at_generation": "19d34b236501c0b1c54730a0ab90df3524f63bbb",
-    "candidate": "WORKTREE_UNCOMMITTED",
-    "tracked_tree_clean": false,
+    "head_at_generation": "7d80de63c5f2731058e9d1233ed6f0effe2f4c17",
+    "tracked_tree_clean": true,
     "python": "3.12.12",
     "cadquery": "2.8.0",
     "ocp": "7.9.3.1"
   },
-  "elapsed_seconds": 13.143752458039671
+  "elapsed_seconds": 17.3804189999355
 }

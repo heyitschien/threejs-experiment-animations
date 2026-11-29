@@ -7,10 +7,13 @@
     {
       "profile": "desktop",
       "passed": true,
-      "components": 39,
+      "components": 51,
       "all_13_slats_synchronized": true,
       "coupler_handle_synchronized": true,
       "explode_reassemble_exact": true,
+      "exploded_bounds_in_view": true,
+      "reassembled_camera_restored": true,
+      "mount_inspection": true,
       "camera_presets": true,
       "part_selection": true,
       "sun_shadow_control": true,
@@ -22,10 +25,13 @@
     {
       "profile": "mobile-emulation",
       "passed": true,
-      "components": 39,
+      "components": 51,
       "all_13_slats_synchronized": true,
       "coupler_handle_synchronized": true,
       "explode_reassemble_exact": true,
+      "exploded_bounds_in_view": true,
+      "reassembled_camera_restored": true,
+      "mount_inspection": true,
       "camera_presets": true,
       "part_selection": true,
       "sun_shadow_control": true,
@@ -37,9 +43,9 @@
   ],
   "preview_package": {
     "file_count": 16,
-    "total_bytes": 13194346,
+    "total_bytes": 14424496,
     "max_file": "assets/shade_full.glb",
-    "max_file_bytes": 2756236,
+    "max_file_bytes": 3391372,
     "cloudflare_25mib_limit_ok": true,
     "clean_dir_served": true,
     "subpath_mount_verified": "/lw-shade-002/"
@@ -51,7 +57,15 @@
       "http_status": 404
     },
     {
-      "name": "stale geometry receipt",
+      "name": "same-ID PASS receipt with false metrics",
+      "passed": true
+    },
+    {
+      "name": "changed GLB bytes with same part IDs",
+      "passed": true
+    },
+    {
+      "name": "changed manifest bytes",
       "passed": true
     },
     {

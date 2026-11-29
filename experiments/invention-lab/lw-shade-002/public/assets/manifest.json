@@ -1,9 +1,11 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "LW-SHADE-002",
+  "revision": 2,
   "passed": true,
   "baseline_commit": "19d34b236501c0b1c54730a0ab90df3524f63bbb",
   "provenance": {
+    "source_commit": "7d80de63c5f2731058e9d1233ed6f0effe2f4c17",
     "cad": "CadQuery 2.8.0 / OCP 7.9.3.1",
     "glb_and_renders": "Blender 4.4.0",
     "viewer": "Three.js 0.187.0 / Vite 7.3.8",
@@ -15,17 +17,17 @@
     "glb_units": "m"
   },
   "files": {
-    "blender.json": "2bd78604993356fe0172ce2226f3e3dcbaed8634fc5e2f2b1039152e15686b77",
-    "cad.json": "ad9a0e16a98ec407871caeb82926efa14817756b18c16e12ec589c3b932956ad",
-    "closeup.png": "dde7a56aa830411675a8db410b0685ce35ad0664d4ad18fac7cb5dc4e9484883",
-    "drawing.svg": "5705c5586c0cee912cab45b1b26d94513c09e4b6217e5c49bff442bccf15f779",
-    "exploded.png": "a9abf7ea4e9ce43c231340f7e0d3d73d6414fdb9fc5b95734f8f5ccdbdae355e",
-    "geometry.json": "eef2d2ff59dc8e65f21220b8d6353d0ecb8893f03bac89f173c450c49208f1a9",
-    "hero.png": "70d6b125553b75095f8682cf41d8343fdf21cdad64a3fd394f0c42fd3966b05c",
-    "nominal_025.step": "9720753022756cf919349330c2924d081c3b9fdb4f3d6232c5469b0943540a62",
-    "pose_000.step": "70e7165bb6cd0c7e7ff4a926c531d577f8fafa694a4bdaac1d3fac9793cd63cc",
-    "pose_060.step": "70a62ec490ff199641d1a7fa6e23f8785040354388ba675622f0e06d1cd09c42",
-    "shade_full.glb": "a4dd1a03d3fbedbf88f84b3cdfe30c9e19e0c6ad6888f586436f5e2314980415",
-    "spec.json": "2300678d6273f5a4597c54b6b914d0942685b0ea60a670bf0f225234b195326f"
+    "blender.json": "7192bebe7b5997271d5183ae7e43883bdbb3e0a687474e51a006f327d95f0f94",
+    "cad.json": "88cffa9bad2659dcb3ebe1a8290ed8f37e60e6e3ec813c2adb077be4041fc475",
+    "closeup.png": "ebea7d57d97b44a836246c789cb57b9ba6046416408c75e9b186062af11c638b",
+    "drawing.svg": "6669e23bd56edbe128a0f562b533bbe03d7d7fad815e7812bfaff83ccce40199",
+    "exploded.png": "597415174a493310124634d24ffd40cd78eaf37221555948a02bd38a12002784",
+    "geometry.json": "b23115b6d689322687a9a404e3424a803ee794b3894595161ee6dd9e2a6311ea",
+    "hero.png": "e7b4a901a2641ba749f000e55741c909c977daed7a16df58196a9aeeffbcc4d9",
+    "nominal_025.step": "3edc70ff428277844b7dafda050af087f9732d8bfc0e8e0657d389f6470dc499",
+    "pose_000.step": "59a9d30231ac870574faec2535c55cc7f7aa0e4a6e12063c9a1198a8a22e8c62",
+    "pose_060.step": "603a580b526a2349c9a8e618c77ae344650a5de96d54a0c9864586ccbf8e5be4",
+    "shade_full.glb": "35ade8f96658194da73e0feeb15bdc965d0b34c527546013e43f4f5d9a53b86f",
+    "spec.json": "f77981fbd8ecc4da8ab254ff2e63371d03313ae4feb885f8a9ba6fafdc4193f2"
   }
 }

@@ -4,6 +4,16 @@
   "passed": true,
   "cases": [
     {
+      "name": "invalid measured clearance with internally consistent receipt hashes",
+      "passed": true,
+      "error": "5° CAD sample: invalid shaft_support_radial clearance (0.1 mm)"
+    },
+    {
+      "name": "reference STEP bytes substituted",
+      "passed": true,
+      "error": "nominal_025: STEP hash mismatch"
+    },
+    {
       "name": "incorrect loop closure in cad.json",
       "passed": true,
       "error": "CAD sample failed"
