@@ -1,9 +1,10 @@
-# Invention Lab v1.0 — Private Cloudflare Preview Runbook
+# Invention Lab — Private Cloudflare Preview Portal Runbook
 
-Repeatable static packaging, local verification, and private Cloudflare **Workers Static Assets** deployment guide for the frozen **Invention Lab v1.0** baseline (`b1a2d6c79b5a74db34a0f0212d9888db55037448`).
+Repeatable static packaging, local verification, and private Cloudflare **Workers Static Assets** deployment guide for the frozen **Invention Lab v1.0** baseline (`b1a2d6c79b5a74db34a0f0212d9888db55037448`) and completed follow-up experiments (including **M1 `LW-LIGHT-001`** from PR #49).
 
+- **Separate permanent experiences:** `/lw-shade-002/` (clean mechanical 51-part Living Window) and `/lw-light-001/` (direct-beam scientific optics study sharing the frozen CAD/GLB source by provenance) are permanently preserved as distinct routes and viewers — neither replaces the other, and the frozen `invention-lab-v1.0` tag is never mutated.
 - **Zero new frameworks or npm dependencies** — uses existing staged `vite` and `playwright` via `LAB_NODE`.
-- **Zero CAD regeneration or engineering source edits** — packages exact tracked CAD-derived bytes and verifies every SHA-256 against `manifest.json` and `src/assets/blender-tentacle.glb`.
+- **Zero CAD regeneration or engineering source edits** — packages exact tracked CAD-derived bytes and verifies every SHA-256 against each experiment's `manifest.json` and `src/assets/blender-tentacle.glb`.
 - **No generated `dist/` or credentials committed** — default output (`dist/private-preview/`) is gitignored.
 
 ---
@@ -36,15 +37,36 @@ From the repository root using the approved `LAB_NODE` runtime:
 "$LAB_NODE" scripts/package-private-preview.mjs --serve --port 4180
 ```
 
-### Packaged Routes & Verified v1.0 Baseline Hashes
+### Reproducible Standalone Local Launch Commands (All Completed Experiments)
 
-| Route | Files | Total Size | Largest File (`< 25 MiB` limit) | Verified Key SHA-256 |
-| --- | ---: | ---: | --- | --- |
-| `/` (portal + `_headers`) | 2 | `7.3 KB` | `index.html` (`7.1 KB`) | `X-Robots-Tag: noindex, nofollow` |
-| `/octo/` | 5 | `914.1 KB` | `octo/assets/index-*.js` (`662.0 KB`) | `blender-tentacle-*.glb`: `cd0eaaeedac44f0ff6ed273b14a9be3b7ebc29209214ec134cd8b65d27d8d305` |
-| `/lw-shade-001/` | 20 | `3.15 MB` | `lw-shade-001/assets/hero.png` (`1.36 MB`) | `manifest.json`: `0860ea8bbed52ede9a86180058c5e873017b65d56f91c7f6acac6533fbd80aaa` (16/16 assets exact) |
-| `/lw-shade-002/` | 16 | `14.42 MB` | `lw-shade-002/assets/shade_full.glb` (`3.39 MB`) | `manifest.json`: `67c5c08922d874c30acd82d5492451cd5bdbec26966eac65560195e7942503db` (12/12 assets exact) |
-| **Total** | **43** | **18.50 MB** | `shade_full.glb` (**3.39 MB**) | `cloudflare_25mib_limit_ok: true`, `hygiene_ok: true` |
+```sh
+# 1. OCTO Studio v1.0
+npm run dev                                        # http://127.0.0.1:5173/
+
+# 2. LW-SHADE-001 (2-slat mechanical coupon)
+npm run lw-shade:build
+node -e "import('./experiments/invention-lab/lw-shade-001/browser.mjs').then(async ({ serve }) => { const s = await serve('experiments/invention-lab/lw-shade-001/dist'); console.log('LW-SHADE-001:', s.url); })"
+
+# 3. LW-SHADE-002 (Full 51-part mechanical Living Window — preserved untouched)
+npm run lw-shade-002:build && npm run lw-shade-002:serve   # http://127.0.0.1:4177/
+
+# 4. LW-LIGHT-001 (Direct-beam geometric optics — PR #49, separate viewer)
+npm run lw-light-001:build && npm run lw-light-001:serve   # http://127.0.0.1:4182/
+
+# 5. Unified 4-Route Private Portal (auto-includes /lw-light-001/ when present)
+node scripts/package-private-preview.mjs --verify --serve --port 4180   # http://127.0.0.1:4180/
+```
+
+### Packaged Routes & Verified Asset Integrity
+
+| Route | Purpose | Files | Total Size | Largest File (`< 25 MiB` limit) | Verified Integrity |
+| --- | --- | ---: | ---: | --- | --- |
+| `/` (portal + `_headers` + `favicon.ico`) | Unified navigation portal | 3 | `~8 KB` | `index.html` (`~7.8 KB`) | `X-Robots-Tag: noindex, nofollow` |
+| `/octo/` | OCTO Studio v1.0 (+ `?tentacle=blender`) | 5 | `914.1 KB` | `octo/assets/index-*.js` (`662.0 KB`) | `blender-tentacle-*.glb`: `cd0eaaee...` |
+| `/lw-shade-001/` | 2-slat mechanical coupon (6 parts) | 20 | `3.15 MB` | `lw-shade-001/assets/hero.png` (`1.36 MB`) | `manifest.json` (`0860ea8b...`, 16/16 exact) |
+| `/lw-shade-002/` | Full Living Window mechanical (51 parts) | 16 | `14.42 MB` | `lw-shade-002/assets/shade_full.glb` (`3.39 MB`) | `manifest.json` (`67c5c089...`, 12/12 exact) |
+| `/lw-light-001/` *(auto-included when PR #49 present)* | Direct-beam geometric optics (78 cases) | 12 | `4.29 MB` | `lw-light-001/frozen/shade_full.glb` (`3.39 MB`) | `data/manifest.json` (`27592102...`, 5/5 exact) + frozen GLB byte-identical to `LW-SHADE-002` |
+| **Total (v1.0 + M1)** | **All 4 experiments** | **56** | **22.79 MB** | `shade_full.glb` (**3.39 MB**) | `cloudflare_25mib_limit_ok: true`, `hygiene_ok: true` |
 
 Notes:
 - `--verify` runs Playwright Chromium (`PLAYWRIGHT_BROWSERS_PATH=0`) in both desktop (`1440×900`) and mobile-emulation (`390×844`, touch orbit via CDP) profiles. Mobile QA is browser emulation, not physical iPhone QA.
@@ -59,7 +81,8 @@ Before uploading any static engineering assets, verify ALL of the following:
 1. **Unauthenticated edge requests redirect to Cloudflare Access login** (not bare `200`, not unauthenticated placeholder `403`):
    ```sh
    for p in / /octo /octo/ /lw-shade-001 /lw-shade-001/ /lw-shade-002 /lw-shade-002/ \
-     /lw-shade-001/assets/shade.glb /lw-shade-002/assets/shade_full.glb \
+     /lw-light-001 /lw-light-001/ /lw-shade-001/assets/shade.glb \
+     /lw-shade-002/assets/shade_full.glb /lw-light-001/data/results.json \
      /octo/assets/blender-tentacle-DISq_GSQ.glb; do
      echo "=== $p ==="
      curl -sSI --max-time 10 "https://invention-lab-preview.heyitschien.workers.dev${p}" \

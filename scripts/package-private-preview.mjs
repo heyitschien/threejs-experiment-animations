@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
 import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, relative, resolve } from 'node:path';
@@ -13,9 +14,11 @@ const MIME_TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
   '.glb': 'model/gltf-binary',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.step': 'application/step',
 };
 
@@ -96,7 +99,28 @@ function runViteBuild(args) {
   }
 }
 
-function renderPortalHtml() {
+function hasLwLight001Source() {
+  return existsSync(resolve(repoRoot, 'experiments/invention-lab/lw-light-001/vite.config.mjs'));
+}
+
+function renderPortalHtml({ includeLwLight001 = false } = {}) {
+  const badgeText = includeLwLight001
+    ? 'Private Preview · Invention Lab (v1.0 + M1 Optics)'
+    : 'Private Preview · Frozen v1.0';
+  const lwLightCard = includeLwLight001
+    ? `
+        <article class="card">
+          <div>
+            <div class="card-kicker">Route /lw-light-001/</div>
+            <h2>LW-LIGHT-001 (Direct-Beam Optics)</h2>
+            <p>Quantitative direct-sunlight study built on the frozen 51-part CAD window with solar elevation/azimuth controls, 3D &amp; cross-section ray overlays, aperture footprint map, and periodic vs. finite-CAD readouts.</p>
+            <div class="meta">OCP / VTK / Three.js · 78 verified cases · Separate from LW-SHADE-002</div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="./lw-light-001/" data-route="lw-light-001">Open LW-LIGHT-001</a>
+          </div>
+        </article>`
+    : '';
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -260,11 +284,11 @@ function renderPortalHtml() {
   <body>
     <main>
       <header>
-        <span class="badge">Private Preview · Frozen v1.0</span>
+        <span class="badge">${badgeText}</span>
         <h1>Invention Lab Static Viewers</h1>
         <p class="subtitle">
-          Owner-only interactive Three.js builds packaged directly from the frozen v1.0 baseline using
-          exact CAD-derived assets. All routes use self-contained relative static bundles.
+          Owner-only interactive Three.js builds packaged directly from tracked CAD-derived assets.
+          Each experiment has its own independent route and viewer — mechanical and scientific studies never replace each other.
         </p>
       </header>
 
@@ -298,13 +322,13 @@ function renderPortalHtml() {
           <div>
             <div class="card-kicker">Route /lw-shade-002/</div>
             <h2>LW-SHADE-002 (Full Living Window)</h2>
-            <p>Full-size 13-slat synchronized shade assembly (51 CAD parts) with angle slider, camera presets, part inspector, explode/reassemble, and browser SHA-256 verification.</p>
+            <p>Clean mechanical 13-slat synchronized shade assembly (51 CAD parts) with angle slider, camera presets, part inspector, explode/reassemble, and browser SHA-256 verification.</p>
             <div class="meta">CadQuery / Blender / Three.js · 51 parts · 13 slats · 0&deg;&ndash;60&deg;</div>
           </div>
           <div class="actions">
             <a class="btn btn-primary" href="./lw-shade-002/" data-route="lw-shade-002">Open LW-SHADE-002</a>
           </div>
-        </article>
+        </article>${lwLightCard}
       </nav>
 
       <footer>
@@ -351,7 +375,7 @@ async function listFiles(rootDir) {
   return files;
 }
 
-async function auditPackage(outDir) {
+async function auditPackage(outDir, { includeLwLight001 = false } = {}) {
   const files = await listFiles(outDir);
   demand(files.length > 0, 'Packaged output directory is empty');
 
@@ -373,7 +397,14 @@ async function auditPackage(outDir) {
   }
 
   // 2. HTML relative subpath check
-  for (const htmlRel of ['index.html', 'octo/index.html', 'lw-shade-001/index.html', 'lw-shade-002/index.html']) {
+  const htmlFiles = [
+    'index.html',
+    'octo/index.html',
+    'lw-shade-001/index.html',
+    'lw-shade-002/index.html',
+    ...(includeLwLight001 ? ['lw-light-001/index.html'] : []),
+  ];
+  for (const htmlRel of htmlFiles) {
     const html = await readFile(join(outDir, htmlRel), 'utf8');
     demand(
       !/\b(?:src|href)=["']\/(?!\/)/i.test(html),
@@ -418,6 +449,38 @@ async function auditPackage(outDir) {
     resolve(repoRoot, 'experiments/invention-lab/lw-shade-002/public/assets'),
   );
 
+  if (includeLwLight001) {
+    const srcDataDir = resolve(repoRoot, 'experiments/invention-lab/lw-light-001/public/data');
+    const srcManifestBytes = await readFile(join(srcDataDir, 'manifest.json'));
+    const pkgManifestBytes = await readFile(join(outDir, 'lw-light-001/data/manifest.json'));
+    const srcManifestSha = sha256Buffer(srcManifestBytes);
+    const pkgManifestSha = sha256Buffer(pkgManifestBytes);
+    demand(srcManifestSha === pkgManifestSha, 'lw-light-001: data/manifest.json byte mismatch');
+    const manifest = JSON.parse(srcManifestBytes.toString('utf8'));
+    const verifiedData = {};
+    for (const [name, expectedSha] of Object.entries(manifest.files)) {
+      const srcSha = await sha256File(join(srcDataDir, name));
+      const pkgSha = await sha256File(join(outDir, 'lw-light-001/data', name));
+      demand(srcSha === expectedSha, `lw-light-001: source data/${name} differs from manifest.json`);
+      demand(pkgSha === expectedSha, `lw-light-001: packaged data/${name} differs from manifest.json`);
+      verifiedData[name] = pkgSha;
+    }
+    const frozenGlbSrc = resolve(repoRoot, 'experiments/invention-lab/lw-shade-002/public/assets/shade_full.glb');
+    const frozenGlbPkg = join(outDir, 'lw-light-001/frozen/shade_full.glb');
+    const frozenGlbSrcSha = await sha256File(frozenGlbSrc);
+    const frozenGlbPkgSha = await sha256File(frozenGlbPkg);
+    demand(
+      frozenGlbSrcSha === frozenGlbPkgSha,
+      'lw-light-001: frozen/shade_full.glb differs from frozen LW-SHADE-002 source GLB',
+    );
+    hashes['lw-light-001'] = {
+      manifest_sha256: pkgManifestSha,
+      verified_data_count: Object.keys(verifiedData).length,
+      frozen_shade_full_glb_sha256: frozenGlbPkgSha,
+      files: verifiedData,
+    };
+  }
+
   // Verify OCTO Blender GLB bytes match src/assets/blender-tentacle.glb
   const octoSrcGlb = resolve(repoRoot, 'src/assets/blender-tentacle.glb');
   const octoSrcSha = await sha256File(octoSrcGlb);
@@ -431,8 +494,9 @@ async function auditPackage(outDir) {
   };
 
   // Per-route size breakdown (relative paths only; no host paths)
+  const routePrefixes = ['octo', 'lw-shade-001', 'lw-shade-002', ...(includeLwLight001 ? ['lw-light-001'] : [])];
   const routes = {};
-  for (const prefix of ['octo', 'lw-shade-001', 'lw-shade-002']) {
+  for (const prefix of routePrefixes) {
     const subset = files.filter((f) => f.path.startsWith(`${prefix}/`));
     const best = subset.reduce((acc, f) => (f.bytes > acc.bytes ? f : acc), { path: null, bytes: 0 });
     routes[`/${prefix}/`] = {
@@ -449,6 +513,7 @@ async function auditPackage(outDir) {
     cloudflare_25mib_limit_ok: largest.bytes < CLOUDFLARE_MAX_FILE_BYTES,
     hygiene_ok: true,
     relative_subpaths_ok: true,
+    lw_light_001_included: includeLwLight001,
     routes,
     asset_integrity: hashes,
   };
@@ -465,7 +530,8 @@ export async function resolveStaticResponse(rootDir, method, rawPathname) {
   }
 
   // Mimic Cloudflare Workers Static Assets html_handling: "auto-trailing-slash"
-  if (pathname === '/octo' || pathname === '/lw-shade-001' || pathname === '/lw-shade-002') {
+  const bareRouteDirs = ['/octo', '/lw-shade-001', '/lw-shade-002', '/lw-light-001'];
+  if (bareRouteDirs.includes(pathname) && existsSync(join(base, pathname.slice(1), 'index.html'))) {
     return {
       status: 307,
       headers: {
@@ -557,7 +623,7 @@ async function performCanvasOrbit(page, canvasLocator, isMobile) {
   }
 }
 
-async function verifyPackagedSite(outDir) {
+async function verifyPackagedSite(outDir, { includeLwLight001 = false } = {}) {
   process.env.PLAYWRIGHT_BROWSERS_PATH = '0';
   const { chromium } = await import('playwright');
   const cleanCopy = await mkdtemp(join(tmpdir(), 'invention-lab-preview-'));
@@ -588,7 +654,8 @@ async function verifyPackagedSite(outDir) {
   try {
     // Verify trailing-slash redirects and _headers exclusion
     const redirectChecks = {};
-    for (const bare of ['/octo', '/lw-shade-001', '/lw-shade-002']) {
+    const bareRoutes = ['/octo', '/lw-shade-001', '/lw-shade-002', ...(includeLwLight001 ? ['/lw-light-001'] : [])];
+    for (const bare of bareRoutes) {
       const reply = transport === 'http-loopback'
         ? await fetch(`${baseUrl}${bare}`, { redirect: 'manual' }).then((r) => ({
           status: r.status,
@@ -658,8 +725,9 @@ async function verifyPackagedSite(outDir) {
         }));
         return { overflow, links };
       });
+      const expectedLinkCount = includeLwLight001 ? 5 : 4;
       demand(!portalCheck.overflow, `${profile.name}: root portal has horizontal overflow`);
-      demand(portalCheck.links.length === 4, `${profile.name}: expected 4 root portal links`);
+      demand(portalCheck.links.length === expectedLinkCount, `${profile.name}: expected ${expectedLinkCount} root portal links, got ${portalCheck.links.length}`);
       demand(portalCheck.links.every((l) => l.height >= 44), `${profile.name}: tap target below 44px`);
 
       // 2. OCTO via root portal navigation (+ bare-subpath redirect check on http-loopback)
@@ -749,6 +817,45 @@ async function verifyPackagedSite(outDir) {
       const reset2 = await page.evaluate(() => window.__LW_SHADE_002__.state());
       demand(reset2.angle === 25 && reset2.exploded === false && reset2.activeView === 'hero', `${profile.name}: LW-SHADE-002 reset failed`);
 
+      // 5. LW-LIGHT-001 via root portal navigation (when present alongside LW-SHADE-002)
+      let lwLightOk = null;
+      if (includeLwLight001) {
+        await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+        await page.locator('a[data-route="lw-light-001"]').click();
+        await page.waitForURL('**/lw-light-001/');
+        await page.locator('#app[data-state="ready"]').waitFor({ timeout: 20_000 });
+        const initLight = await page.evaluate(() => window.__LW_LIGHT_001__.state());
+        demand(initLight.components === 51 && initLight.syncMode === 'verified', `${profile.name}: LW-LIGHT-001 initial state failed`);
+        await page.locator('[data-theta="0"]').click();
+        await page.locator('[data-alpha="60"]').click();
+        const bypassLight = await page.evaluate(() => window.__LW_LIGHT_001__.state());
+        demand(
+          bypassLight.syncMode === 'verified' &&
+            bypassLight.periodicBlockedText === '100.00%' &&
+            bypassLight.finiteSlatsBlockedText === '85.64%' &&
+            bypassLight.finiteFullBlockedText === '91.76%',
+          `${profile.name}: LW-LIGHT-001 t0/a60 bypass check failed`,
+        );
+        await page.locator('[data-theta="60"]').click();
+        await page.locator('[data-alpha="45"]').click();
+        await page.locator('[data-gamma="45"]').click();
+        const obliqueLight = await page.evaluate(() => window.__LW_LIGHT_001__.state());
+        demand(obliqueLight.syncMode === 'verified' && obliqueLight.gammaDeg === 45, `${profile.name}: LW-LIGHT-001 oblique check failed`);
+        await page.locator('[data-edge="night"]').click();
+        const nightLight = await page.evaluate(() => window.__LW_LIGHT_001__.state());
+        demand(nightLight.syncMode === 'non-incident' && nightLight.periodicBlockedText === 'n/a', `${profile.name}: LW-LIGHT-001 night control failed`);
+        await page.locator('#reset-btn').click();
+        const resetLight = await page.evaluate(() => window.__LW_LIGHT_001__.state());
+        demand(
+          resetLight.syncMode === 'verified' &&
+            resetLight.thetaDeg === 25 &&
+            resetLight.alphaDeg === 45 &&
+            resetLight.gammaDeg === 0,
+          `${profile.name}: LW-LIGHT-001 reset failed`,
+        );
+        lwLightOk = true;
+      }
+
       demand(
         errors.length === 0 && consoleErrors.length === 0 && failedRequests.length === 0 && httpErrors.length === 0,
         `${profile.name}: browser errors ${JSON.stringify({ errors, consoleErrors, failedRequests, httpErrors })}`,
@@ -762,6 +869,7 @@ async function verifyPackagedSite(outDir) {
         octo_blender_glb_ok: true,
         lw_shade_001_ok: true,
         lw_shade_002_ok: true,
+        ...(includeLwLight001 ? { lw_light_001_ok: lwLightOk } : {}),
         browser_errors: 0,
       });
       await context.close();
@@ -787,6 +895,7 @@ async function verifyPackagedSite(outDir) {
 
 export async function packagePrivatePreview(outDir) {
   await access(resolve(repoRoot, 'node_modules/vite/bin/vite.js'));
+  const includeLwLight001 = hasLwLight001Source();
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
 
@@ -801,11 +910,24 @@ export async function packagePrivatePreview(outDir) {
     '--outDir', join(outDir, 'lw-shade-002'),
     '--emptyOutDir',
   ]);
+  if (includeLwLight001) {
+    runViteBuild([
+      '--config', resolve(repoRoot, 'experiments/invention-lab/lw-light-001/vite.config.mjs'),
+      '--outDir', join(outDir, 'lw-light-001'),
+      '--emptyOutDir',
+    ]);
+  }
 
-  await writeFile(join(outDir, 'index.html'), renderPortalHtml(), 'utf8');
+  await writeFile(join(outDir, 'index.html'), renderPortalHtml({ includeLwLight001 }), 'utf8');
   await writeFile(join(outDir, '_headers'), renderHeadersFile(), 'utf8');
+  // Provide a minimal valid 1x1 transparent ICO at root so routes without <link rel="icon"> never trigger /favicon.ico 404s
+  const emptyIco = Buffer.from(
+    '00000100010001010000010018003000000016000000280000000100000002000000010018000000000000000000000000000000000000000000000000000000000080000000',
+    'hex',
+  );
+  await writeFile(join(outDir, 'favicon.ico'), emptyIco);
 
-  return auditPackage(outDir);
+  return auditPackage(outDir, { includeLwLight001 });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -815,7 +937,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     schema: 1,
     output_dir: relative(repoRoot, opts.out) || opts.out,
     audit,
-    browser_qa: opts.verify ? await verifyPackagedSite(opts.out) : null,
+    browser_qa: opts.verify
+      ? await verifyPackagedSite(opts.out, { includeLwLight001: audit.lw_light_001_included })
+      : null,
   };
 
   if (opts.report) {
