@@ -285,11 +285,12 @@ def calibrate_ladybug_solar() -> dict[str, Any]:
         "solar_cases": solar_results,
         "north_rotation_cases": north_checks,
         "ephemeris_note": (
-            "Ladybug Sunpath implements NOAA/Meeus (default year 2017 + atmospheric refraction) and "
-            "agrees with the independent NOAA analytical reference to < 0.05 deg on all 5 cases. "
-            "Yearless Spencer (1971) and 1-harmonic Radiance gensky agree tightly near solstice "
-            "(~0.01-0.15 deg) and diverge by ~0.5-1.6 deg near vernal equinox due to calendar-epoch "
-            "declination slope, confirming East/West sign and timezone conventions are exact."
+            "Ladybug Sunpath implements NOAA/Meeus equations (default year 2017 + atmospheric refraction); "
+            "the < 0.05 deg match against noaa_solar_position() verifies same-algorithm software consistency "
+            "(timezone, longitude, north-angle, and sign conventions), not independent astronomical ground "
+            "truth such as JPL Horizons or USNO. Yearless Spencer (1971) and 1-harmonic Radiance gensky "
+            "agree tightly near solstice (~0.01-0.15 deg) and diverge by ~0.5-1.6 deg near vernal equinox "
+            "due to calendar-epoch declination slope."
         ),
     }
 

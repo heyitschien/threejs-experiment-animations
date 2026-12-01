@@ -12,8 +12,8 @@ Companion preflight document: [INVENTION-LAB-M2-OPTICS-PREFLIGHT.md](INVENTION-L
 ### What We Installed (and Where It Lives)
 - We installed a small, self-contained **optical physics toolkit** on this Mac without touching your existing CAD (`CadQuery`), `Blender`, `Node.js`, or global Python setup:
   - **Radiance 6.0.3 (Apple Silicon native):** the industry-standard daylight ray-tracing engine (`22 MB` installed under `$HOME/.local/share/invention-lab/radiance-6.0.3-arm64/`).
-  - **Ladybug + Honeybee Python 3.12 environment:** 16 locked Python packages for sun angles, building geometry, and Radiance orchestration (`14 MB` installed under `$HOME/.local/share/invention-lab/optics-venv-py312/`).
-- Total footprint is **36 MB** (vs **19 GiB** free space).
+  - **Ladybug + Honeybee Python 3.12 environment:** 16 locked Python packages for sun angles, building geometry, and Radiance orchestration (`14 MB` initial install, `19 MB` post-import with `.pyc` caches under `$HOME/.local/share/invention-lab/optics-venv-py312/`).
+- Total footprint is **`36 MB` initial / `41 MB` post-import** (vs **19 GiB** free space).
 - Your private machine-local lab env file (`$HOME/.config/invention-lab/env`, mode `0600`, backed up before editing) now exports exact absolute paths for `LAB_OPTICS_PYTHON`, `LAB_RADIANCE_BIN`, `LAB_RADIANCE_LIB`, and `RAYPATH` so tools never depend on shell `~` expansion.
 
 ### How to Run the Scientific Tools Anytime
@@ -59,7 +59,7 @@ Full SHA-256 lock and package metadata are recorded in:
 | Component | Source / Version | Native Architecture & Linking | Installed Size |
 |---|---|---|---:|
 | LBNL Radiance | Stable tag `rad6R0P3` (`Radiance 6.0.3`, `2026-11-20`, asset `Radiance_84f888ec_OSX_arm64.zip`, SHA-256 verified; internal banner `RADIANCE 6.1a 2026-11-20 LBNL (6.1.84f888ec65)`) | `Mach-O 64-bit executable arm64`, links only `/usr/lib/libSystem.B.dylib`; includes `lib/rayinit.cal`, `skybright.cal`, `perezlum.cal`, `tregsamp.dat` | `22 MB` |
-| Python Optics Venv | CPython `3.12.12`, 16 hash-verified wheels (`ladybug-core==0.45.5`, `honeybee-core==1.64.90`, `honeybee-radiance==1.66.311` + 13 transitive deps) | Pure `none-any` wheels + native `pydantic_core-2.50.5-cp312-macosx_11_0_arm64.whl` | `14 MB` |
+| Python Optics Venv | CPython `3.12.12`, 16 hash-verified wheels (`ladybug-core==0.45.5`, `honeybee-core==1.64.90`, `honeybee-radiance==1.66.311` + 13 transitive deps) | Pure `none-any` wheels + native `pydantic_core-2.50.5-cp312-macosx_11_0_arm64.whl` | `14 MB` initial / `19 MB` post-import |
 | Existing Tools Verified Untouched | `CADQUERY_PYTHON` (`CadQuery 2.8.0`, `NumPy 2.5.5`), `BLENDER_BIN` (`Blender 4.4.0`), `invention-lab-v1.0` | Verified intact post-install | Unchanged |
 
 ---
@@ -69,7 +69,7 @@ Full SHA-256 lock and package metadata are recorded in:
 All measurements below are **actual offline solver outputs** from native arm64 Radiance 6.0.3, Ladybug Core `0.45.5`, and Honeybee Radiance `1.66.311` (`0.201 s` total wall time; distinct from analytical references and mocked unit tests).
 
 ### 1. Ladybug `Sunpath` Solar Position Calibration
-- **Independent NOAA/Meeus (2017 + atmospheric refraction) analytical comparison** (tolerance `<= 0.05°`):
+- **Same-algorithm NOAA/Meeus (2017 + atmospheric refraction) software cross-check** (tolerance `<= 0.05°`; note: this confirms exact software implementation of timezone, longitude, north-angle, and sign conventions rather than independent astronomical ground truth such as JPL Horizons / USNO):
   - `sf_vernal_equinox_noon` (`37.7749, -122.4194, UTC-8`): **`0.000000°`**
   - `sf_summer_solstice_noon`: **`0.000000°`**
   - `sf_summer_0900`: **`0.000249°`**
@@ -113,7 +113,9 @@ All measurements below are **actual offline solver outputs** from native arm64 R
 
 ## Reusable Python-to-Radiance Integration Demo (`slat_aperture_demo.py`)
 
-Demonstrated end-to-end Python geometry → Honeybee `Model` (`Plastic` modifiers + `Shade` slats + `SensorGrid`) → isolated `oconv`/`rtrace` → structured JSON + CSV outputs (`207` workplane sensors at `Z = 0.80 m`, `1.08 × 1.06 m` aperture matching `LW-SHADE-002` glazing opening, `10` louver slats `0.095 m` chord, `30°` South sun, `DNI = 800 W/m²`, `-ab 0`):
+> **Scope & rotation notice:** This simplified 10-slat (`0.095 m` chord) coupon is an M2 solver-bridge demo only. Its tilt sign tilts the exterior edge downward (opposite to `LW-SHADE-002`'s authoritative CAD `-theta` rotation about `+X` with 13 slats, `60 × 4 mm`, `80 mm` pitch) and is **not** design authority for M3 (`LW-DAYLIGHT-001`).
+
+Demonstrated end-to-end Python geometry → Honeybee `Model` (`Plastic` modifiers + `Shade` slats + `SensorGrid`) → isolated `oconv`/`rtrace` → structured JSON + CSV outputs (`207` workplane sensors at `Z = 0.80 m`, `Y ∈ [0.15, 1.85] m` @ `0.025 m`, `X ∈ {-0.30, 0.0, +0.30} m`; `1.08 × 1.06 m` aperture matching `LW-SHADE-002` glazing opening, `10` louver slats `0.095 m` chord, `30°` South sun, `DNI = 800 W/m²`, `-ab 0`):
 
 | Slat Tilt Pose | Lit Sensors (`> 1 lux`) | Lit Fraction | Mean Illuminance | Max Illuminance | Mean Irradiance | Wall Time |
 |---:|---:|---:|---:|---:|---:|---:|

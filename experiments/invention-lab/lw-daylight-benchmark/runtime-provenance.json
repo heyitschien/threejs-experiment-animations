@@ -7,7 +7,9 @@
     "python_version": "3.12.12",
     "uv_version": "0.6.9"
   },
-  "total_installed_footprint_mb": 36,
+  "total_installed_footprint_mb_initial": 36,
+  "total_installed_footprint_mb_post_import": 41,
+  "footprint_note": "36 MB immediately after installation (22 MB Radiance + 14 MB optics venv); 41 MB after first Python import generates __pycache__ .pyc bytecode files (22 MB Radiance + 19 MB optics venv).",
   "radiance": {
     "release_name": "Radiance 6.0.3 (2026-11-20)",
     "release_tag": "rad6R0P3",
@@ -47,7 +49,8 @@
     "lockfile": "experiments/invention-lab/lw-daylight-benchmark/requirements-optics-macos-arm64.lock",
     "package_count": 16,
     "compressed_wheels_bytes": 4144559,
-    "installed_footprint_mb": 14,
+    "installed_footprint_mb_initial": 14,
+    "installed_footprint_mb_post_import": 19,
     "sdist_allowed": false,
     "packages": [
       {

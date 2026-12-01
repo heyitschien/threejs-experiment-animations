@@ -9,11 +9,15 @@ through Honeybee-Radiance model export and isolated native arm64 Radiance
 Coordinate contract (+X East, +Y Indoors/North, -Y Outdoors/South, +Z Up):
 - Aperture envelope: 1.08 m wide (X in [-0.54, +0.54]) x 1.06 m tall (Z in [0.82, 1.88]),
   matching the LW-SHADE-002 glazing opening mounted with frame bottom at Z = 0.60 m.
-- Parametric opaque louver slats: 10 horizontal slats spanning the aperture,
-  tilted about +X by `slat_angle_deg` (0 deg = horizontal/open, positive tilts
-  exterior edge downward to shade high South sun).
-- Workplane sensors: upward (+Z) grid at Z = 0.80 m behind the aperture
-  (Y in [0.25, 2.25] m, X in [-0.40, +0.40] m).
+- Parametric opaque louver slats: 10 horizontal slats (0.095 m chord) spanning
+  the aperture, tilted about +X by `slat_angle_deg` (0 deg = horizontal/open,
+  positive tilts exterior edge downward to shade high South sun).
+  NOTE: This simplified M2 integration demo uses 10 slats (95 mm chord) and
+  tilts opposite to LW-SHADE-002's authoritative CAD rotation (-theta about +X,
+  13 slats, 60 x 4 mm, 80 mm pitch). It is a solver-bridge demo ONLY and is NOT
+  design authority for M3 Living Room studies.
+- Workplane sensors: 207 upward (+Z) sensors at Z = 0.80 m behind the aperture
+  (Y in [0.15, 1.85] m at 0.025 m spacing, X in {-0.30, 0.0, +0.30} m).
 
 This is a compact reusable geometry-to-solver bridge demo preparing M3
 (LW-DAYLIGHT-001); it is NOT the full furnished Living Room CAD simulation.
