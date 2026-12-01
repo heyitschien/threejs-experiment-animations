@@ -2,16 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LW-DAYLIGHT-001 | Living Room Daylight Laboratory</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23b58d63'/><rect x='7' y='9' width='18' height='3' fill='%23f7f2ea'/><rect x='7' y='15' width='18' height='3' fill='%23f7f2ea'/><rect x='7' y='21' width='18' height='3' fill='%23f7f2ea'/></svg>" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div id="app" data-mode="architectural" data-sky="la_equinox_noon_pst" data-state="nominal_025" data-layer="standard_total" data-ready="false">
+    <div id="app" data-mode="architectural" data-sky="la_equinox_noon_pst" data-state="nominal_025" data-layer="standard_total" data-units="metric" data-ready="false">
       <header class="topbar">
         <div class="brand">
-          <span class="eyebrow">Invention Lab · M3.3</span>
+          <span class="eyebrow">Invention Lab · M3.4</span>
           <h1>Living Room Daylight Laboratory</h1>
         </div>
 
@@ -28,6 +28,10 @@
         </div>
 
         <div class="status-pills">
+          <div class="unit-toggle" role="group" aria-label="Display measurement units">
+            <button type="button" class="unit-btn" data-units="metric" aria-pressed="true">Metric (SI)</button>
+            <button type="button" class="unit-btn" data-units="us" aria-pressed="false">US (ft·fc)</button>
+          </div>
           <span id="physics-badge" class="pill pill-visual">Visual Interior Preview</span>
           <span id="integrity-badge" class="pill pill-pending">Verifying SHA-256…</span>
         </div>
@@ -51,7 +55,7 @@
 
           <div id="unmatched-banner" class="stage-overlay top-center" hidden>
             <div class="unmatched-card" role="status">
-              <strong>Unmatched Configuration — Scientific Data Unavailable</strong>
+              <strong id="unmatched-title">Unmatched Configuration — Scientific Data Unavailable</strong>
               <span id="unmatched-reason">No precomputed Radiance dataset for this angle. Scientific readings are never interpolated.</span>
             </div>
           </div>
@@ -60,10 +64,10 @@
             <div class="legend-card">
               <div class="legend-header">
                 <span id="legend-title">Converged Illuminance (lux)</span>
-                <span class="legend-sub">Workplane Z = 0.80 m · 285 sensors</span>
+                <span id="legend-sub" class="legend-sub">Workplane Z = 0.80 m · 285 sensors</span>
               </div>
               <div class="legend-bar" aria-hidden="true"></div>
-              <div class="legend-ticks">
+              <div id="legend-ticks" class="legend-ticks">
                 <span>0</span>
                 <span>150</span>
                 <span>300</span>
@@ -86,7 +90,10 @@
 
         <aside class="inspector" aria-label="Experiment controls and scientific telemetry">
           <section class="panel-section">
-            <h2>Verified Solar Scenario</h2>
+            <div class="section-head-row">
+              <h2>Verified Solar Scenario</h2>
+              <span id="sky-source-pill" class="mini-tag tag-science">Radiance Verified</span>
+            </div>
             <p class="section-hint">Los Angeles, CA (34.05° N, 118.24° W · UTC-8 PST · Single CIE clear-sky sun)</p>
             <div class="btn-grid cols-2" role="group" aria-label="Calculated seasonal scenarios">
               <button type="button" class="choice-btn" data-sky="la_equinox_noon_pst" aria-pressed="true">
@@ -110,15 +117,15 @@
               </button>
               <button type="button" class="choice-btn" data-state="pose_000" aria-pressed="false">
                 <span class="choice-title">0° Horizontal</span>
-                <span class="choice-meta">76 mm clear gap</span>
+                <span class="choice-meta" data-gap-mm="76">76 mm clear gap</span>
               </button>
               <button type="button" class="choice-btn" data-state="nominal_025" aria-pressed="true">
                 <span class="choice-title">25° Nominal</span>
-                <span class="choice-meta">51 mm clear gap</span>
+                <span class="choice-meta" data-gap-mm="51">51 mm clear gap</span>
               </button>
               <button type="button" class="choice-btn" data-state="pose_060" aria-pressed="false">
                 <span class="choice-title">60° Steep</span>
-                <span class="choice-meta">26 mm clear gap</span>
+                <span class="choice-meta" data-gap-mm="26">26 mm clear gap</span>
               </button>
             </div>
           </section>
@@ -127,7 +134,7 @@
           <div id="panel-architectural" role="tabpanel" aria-labelledby="tab-architectural">
             <div class="panel-inner">
               <section class="panel-section">
-                <h2>Architectural Controls</h2>
+                <h2>Architectural &amp; Shadow Controls</h2>
                 <div class="toggle-row">
                   <label for="toggle-lamp">Washi Floor Lamp (visual-only)</label>
                   <button type="button" id="toggle-lamp" class="toggle-btn" aria-pressed="true">On</button>
@@ -137,12 +144,24 @@
                   <button type="button" id="toggle-sun-preview" class="toggle-btn" aria-pressed="true">On</button>
                 </div>
                 <div class="toggle-row">
+                  <label for="toggle-direct-only">Direct Sun Only (Isolate Fill)</label>
+                  <button type="button" id="toggle-direct-only" class="toggle-btn" aria-pressed="false">Off</button>
+                </div>
+                <div class="toggle-row">
+                  <label for="toggle-opaque-window">Opaque Window Shutter (Neg. Control)</label>
+                  <button type="button" id="toggle-opaque-window" class="toggle-btn" aria-pressed="false">Off</button>
+                </div>
+                <div class="toggle-row">
+                  <label for="toggle-analytical-3d">3D Analytical Footprint &amp; Rays</label>
+                  <button type="button" id="toggle-analytical-3d" class="toggle-btn" aria-pressed="false">Off</button>
+                </div>
+                <div class="toggle-row">
                   <label for="toggle-arch-overlay">Preview Workplane Grid</label>
                   <button type="button" id="toggle-arch-overlay" class="toggle-btn" aria-pressed="false">Off</button>
                 </div>
-                <p class="disclaimer-box">
+                <p id="arch-disclaimer" class="disclaimer-box">
                   Warm white oak, limewash plaster, linen furnishings, and real-time shadows are
-                  <strong>visual-only</strong>. Radiance physics uses bare diffuse surfaces (0.80 / 0.50 / 0.20).
+                  <strong>visual-only</strong> (not photometric lux). Opaque room walls &amp; ceiling always block direct sun, even in cutaway Plan view.
                 </p>
               </section>
             </div>
@@ -169,9 +188,9 @@
                   <button type="button" id="toggle-axes" class="toggle-btn" aria-pressed="true">On</button>
                 </div>
                 <dl class="kv-list">
-                  <div><dt>Frame Mount</dt><dd>Bottom Z = 0.60 m (centered Y = 0)</dd></div>
-                  <div><dt>Glazing Cutout</dt><dd>1.08 × 1.06 m (Z 0.82–1.88 m)</dd></div>
-                  <div><dt>Slats</dt><dd>13 × (60 × 4 mm), 80 mm pitch</dd></div>
+                  <div><dt>Frame Mount</dt><dd id="eng-spec-mount">Bottom Z = 0.60 m (centered Y = 0)</dd></div>
+                  <div><dt>Glazing Cutout</dt><dd id="eng-spec-aperture">1.08 × 1.06 m (Z 0.82–1.88 m)</dd></div>
+                  <div><dt>Slats</dt><dd id="eng-spec-slats">13 × (60 × 4 mm), 80 mm pitch</dd></div>
                   <div><dt>Slats Removed</dt><dd>Hides 13 rotors; keeps 35 opaque parts</dd></div>
                 </dl>
               </section>
@@ -196,10 +215,25 @@
                     <span class="choice-meta">Total−Dir</span>
                   </button>
                 </div>
+                <div class="toggle-row">
+                  <label for="toggle-sci-direct-only">Direct Sun Only (Isolate Fill)</label>
+                  <button type="button" id="toggle-sci-direct-only" class="toggle-btn" aria-pressed="false">Off</button>
+                </div>
+                <div class="toggle-row">
+                  <label for="toggle-sci-opaque">Opaque Window Shutter (Neg. Control)</label>
+                  <button type="button" id="toggle-sci-opaque" class="toggle-btn" aria-pressed="false">Off</button>
+                </div>
+                <div class="toggle-row">
+                  <label for="toggle-sci-analytical-3d">3D Analytical Footprint &amp; Rays</label>
+                  <button type="button" id="toggle-sci-analytical-3d" class="toggle-btn" aria-pressed="false">Off</button>
+                </div>
               </section>
 
               <section class="panel-section">
-                <h2>Calculated Workplane Metrics</h2>
+                <div class="section-head-row">
+                  <h2>Calculated Workplane Metrics</h2>
+                  <span id="sci-unit-note" class="mini-tag tag-science">SI · lux</span>
+                </div>
                 <div class="metric-cards" aria-live="polite">
                   <div class="metric-card">
                     <span class="metric-label">Mean</span>
@@ -214,7 +248,7 @@
                     <strong id="metric-max">—</strong>
                   </div>
                   <div class="metric-card">
-                    <span class="metric-label">&ge; 300 lux</span>
+                    <span id="metric-gt300-label" class="metric-label">&ge; 300 lux</span>
                     <strong id="metric-gt300">—</strong>
                   </div>
                 </div>
@@ -224,26 +258,26 @@
                   <dl class="kv-list">
                     <div><dt>Baseline Mean</dt><dd id="cmp-base-mean">—</dd></div>
                     <div><dt>Selected Ratio</dt><dd id="cmp-ratio">—</dd></div>
-                    <div><dt>Delta (lux)</dt><dd id="cmp-delta">—</dd></div>
+                    <div><dt id="cmp-delta-label">Delta (lux)</dt><dd id="cmp-delta">—</dd></div>
                     <div><dt>Direct vs. Total</dt><dd id="cmp-direct-share">—</dd></div>
                   </dl>
                 </div>
 
                 <table class="mini-table">
-                  <caption>All 4 verified states (current sky, converged total)</caption>
+                  <caption id="comparison-table-caption">All 4 verified states (current sky, converged total, lux)</caption>
                   <thead>
                     <tr>
                       <th scope="col">State</th>
-                      <th scope="col">Mean</th>
-                      <th scope="col">Median</th>
+                      <th scope="col" id="th-mean">Mean</th>
+                      <th scope="col" id="th-median">Median</th>
                       <th scope="col">vs Base</th>
                     </tr>
                   </thead>
                   <tbody id="comparison-table-body"></tbody>
                 </table>
 
-                <p class="disclaimer-box">
-                  <strong>Modeling assumptions:</strong> Bare 4 × 5 × 2.7 m room; assumed matte reflectances
+                <p id="sci-disclaimer" class="disclaimer-box">
+                  <strong>Modeling assumptions:</strong> Bare 4.0 × 5.0 × 2.7 m room; assumed matte reflectances
                   0.80 / 0.50 / 0.20 / 0.20 / 0.50; glazing T<sub>vis</sub> = 0.70. Point-in-time CIE clear-sky
                   illuminance only — does not evaluate DGP glare, thermal gain, or annual metrics.
                 </p>
@@ -251,13 +285,110 @@
             </div>
           </div>
 
+          <!-- Interactive Educational Sunlight Reach Panel (shared across modes) -->
+          <section class="panel-section sunlight-edu-section" aria-labelledby="sunlight-edu-heading">
+            <div class="section-head-row">
+              <h2 id="sunlight-edu-heading">Analytical Sunlight Reach</h2>
+              <span id="edu-model-badge" class="mini-tag tag-analytical">Idealized Geometry</span>
+            </div>
+            <p class="section-hint">
+              1:1 side-section geometry derived from canonical SI aperture &amp; room dimensions. Compare idealized no-slat rays against CAD shadows and Radiance sensors.
+            </p>
+
+            <div class="btn-grid cols-2" role="group" aria-label="Analytical projection plane">
+              <button type="button" class="choice-btn compact" data-plane="floor" aria-pressed="true">
+                <span class="choice-title">Floor Plane</span>
+                <span id="plane-floor-meta" class="choice-meta">Z = 0.00 m</span>
+              </button>
+              <button type="button" class="choice-btn compact" data-plane="workplane" aria-pressed="false">
+                <span class="choice-title">Sensor Plane</span>
+                <span id="plane-work-meta" class="choice-meta">Z = 0.80 m</span>
+              </button>
+            </div>
+
+            <figure class="diagram-figure">
+              <svg id="sunlight-diagram-svg" class="sunlight-svg" viewBox="0 0 360 198" role="img" aria-label="Side-section sunlight geometry diagram"></svg>
+              <figcaption id="diagram-caption" class="diagram-caption">
+                1:1 room section (5.0 m deep × 2.7 m tall). Solid rays = verified Ladybug vector; dashed = custom analytical angle.
+              </figcaption>
+            </figure>
+
+            <div class="equation-box" aria-live="polite">
+              <div class="eq-title">Ray Reach Formula</div>
+              <code id="edu-eq-formula" class="eq-line">d = (z − z_p) / tan(α)</code>
+              <code id="edu-eq-sub" class="eq-sub">—</code>
+            </div>
+
+            <dl class="kv-list">
+              <div><dt>Solar Alt / Az</dt><dd id="edu-solar-angles">—</dd></div>
+              <div><dt>Glazing Aperture</dt><dd id="edu-aperture-dims">—</dd></div>
+              <div><dt>Near → Far Reach</dt><dd id="edu-reach-range">—</dd></div>
+              <div><dt>Sunlit Depth Span</dt><dd id="edu-reach-span">—</dd></div>
+              <div><dt>East/West Shift</dt><dd id="edu-x-shift">—</dd></div>
+              <div><dt>Room Bounds Status</dt><dd id="edu-wall-status">—</dd></div>
+            </dl>
+
+            <div class="trace-box">
+              <h3>Analytical vs. Radiance Direct (−ab 0, Z = <span id="trace-plane-z">0.80 m</span>)</h3>
+              <dl class="kv-list">
+                <div><dt>Ideal No-Slat Sensors</dt><dd id="trace-ideal-sensors">—</dd></div>
+                <div><dt>Radiance Direct Lit</dt><dd id="trace-rad-sensors">—</dd></div>
+                <div><dt>Grid Spatial Tolerance</dt><dd id="trace-tolerance">±0.125 m (0.25 m pitch)</dd></div>
+                <div><dt>Comparison Note</dt><dd id="trace-note">—</dd></div>
+              </dl>
+            </div>
+
+            <details id="custom-solar-details" class="sub-disclosure">
+              <summary>Explore Custom Sun Angle (Idealized Model Only)</summary>
+              <div class="sub-disclosure-body">
+                <p class="section-hint">
+                  Drag to explore how solar altitude &amp; azimuth shift sunlight reach. Off verified Los Angeles noons, Radiance data is marked <strong>Unavailable</strong> (never interpolated; expanded seasonal runs tracked in Issue #45).
+                </p>
+                <div class="slider-block">
+                  <div class="slider-head">
+                    <label for="analytical-alt-slider">Solar Altitude (α)</label>
+                    <output id="analytical-alt-output" for="analytical-alt-slider">56.5°</output>
+                  </div>
+                  <input id="analytical-alt-slider" type="range" min="10" max="80" step="0.5" value="56.5" />
+                </div>
+                <div class="slider-block">
+                  <div class="slider-head">
+                    <label for="analytical-az-slider">Solar Azimuth (ψ, 180° = South)</label>
+                    <output id="analytical-az-output" for="analytical-az-slider">180.0°</output>
+                  </div>
+                  <input id="analytical-az-slider" type="range" min="105" max="255" step="1" value="180" />
+                </div>
+                <div class="preset-chip-row" role="group" aria-label="Analytical angle presets">
+                  <button type="button" class="chip-btn" data-sun-preset="equinox">Equinox 56.5° ✓</button>
+                  <button type="button" class="chip-btn" data-sun-preset="winter">Winter 32.5° ✓</button>
+                  <button type="button" class="chip-btn" data-sun-preset="summer">Summer 79.4° (ideal)</button>
+                  <button type="button" class="chip-btn" data-sun-preset="low">Low 20° (ideal)</button>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Seven-Lesson Plain-English Owner Walkthrough (Native <details> Accordion) -->
+          <section class="panel-section lessons-section" aria-labelledby="lessons-heading">
+            <div class="section-head-row">
+              <h2 id="lessons-heading">7-Lesson Science Walkthrough</h2>
+              <span class="mini-tag tag-guide">Plain English</span>
+            </div>
+            <p class="section-hint">
+              Step through the room geometry, astronomy, optics, materials, data, engineering tradeoffs, and verification gates. Full linked reference in <code>docs/INVENTION-LAB-LW-DAYLIGHT-001-GUIDE.md</code>.
+            </p>
+            <div id="lessons-accordion" class="lessons-accordion"></div>
+          </section>
+
           <section class="panel-section provenance-section">
             <h2>Provenance &amp; Verification</h2>
             <dl class="kv-list">
               <div><dt>Bundle ID</dt><dd id="prov-bundle">—</dd></div>
               <div><dt>Solver</dt><dd id="prov-solver">—</dd></div>
+              <div><dt>Sun Vector Error</dt><dd id="prov-sun-err">—</dd></div>
               <div><dt>M1 Parity Gate</dt><dd id="prov-m1">—</dd></div>
               <div><dt>Convergence (&lt;5%)</dt><dd id="prov-conv">—</dd></div>
+              <div><dt>Radiance Shutter Ctrl</dt><dd id="prov-shutter">—</dd></div>
               <div><dt>Frozen GLB SHA</dt><dd id="prov-glb">—</dd></div>
             </dl>
           </section>

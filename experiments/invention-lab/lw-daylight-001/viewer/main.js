@@ -6,7 +6,32 @@ import {
   REQUIRED_SKY_CASES,
   REQUIRED_WINDOW_STATES,
 } from './evidence.js';
-import { buildJapandiLivingRoom, buildScientificBareRoom } from './japandi.js';
+import {
+  buildJapandiLivingRoom,
+  buildPhysicalShadowEnclosure,
+  buildScientificBareRoom,
+} from './japandi.js';
+import {
+  computeAnalyticalFootprint,
+  compareFootprintToRadianceSensors,
+  computeDirectionalLightPosition,
+  DEFAULT_APERTURE_OPTICAL,
+  DEFAULT_ROOM_BOUNDS_OPTICAL,
+  ROOM_CENTER_THREEJS,
+  sunVectorFromAltAz,
+  verifyDirectionalLightAlignment,
+} from './sunlight-math.js';
+import {
+  formatIlluminance,
+  formatLength,
+  formatRoomDimensions,
+  formatSmallLength,
+  illuminanceUnitLabel,
+  LUX_PER_FOOTCANDLE,
+  UNIT_SYSTEMS,
+} from './units.js';
+import { renderSunlightDiagram } from './sunlight-panel.js';
+import { SEVEN_LESSONS } from './lessons.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -23,7 +48,6 @@ const LUX_STOPS = [
 
 function luxToColor(lux) {
   const clamped = Math.max(0, Number(lux) || 0);
-  // Log mapping emphasizes 50..2000 lux indoor architectural range while distinguishing direct sun peaks
   const t = Math.min(1, Math.log1p(clamped / 45) / Math.log1p(2500 / 45));
   for (let i = 0; i < LUX_STOPS.length - 1; i += 1) {
     const [t0, c0] = LUX_STOPS[i];
@@ -34,11 +58,6 @@ function luxToColor(lux) {
     }
   }
   return LUX_STOPS[LUX_STOPS.length - 1][1].clone();
-}
-
-function fmtLux(val) {
-  if (val === null || val === undefined || !Number.isFinite(val)) return '—';
-  return `${Math.round(val).toLocaleString('en-US')} lux`;
 }
 
 // --- Three.js Renderer, Scene & Camera ---
@@ -60,25 +79,27 @@ controls.dampingFactor = 0.08;
 controls.maxDistance = 14;
 controls.minDistance = 0.35;
 
-// --- Architectural & Engineering Lighting (Visual-Only) ---
-const hemiLight = new THREE.HemisphereLight(0xf8f3eb, 0x7c6e5c, 1.05);
+// --- Architectural & Engineering Lighting (Visual-Only, Direction Grounded to Ladybug Vector) ---
+const hemiLight = new THREE.HemisphereLight(0xf8f3eb, 0x7c6e5c, 1.02);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.8);
+const SUN_LIGHT_DISTANCE_M = 10.0;
+const sunLight = new THREE.DirectionalLight(0xfff1d6, 3.6);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
-sunLight.shadow.camera.near = 0.5;
-sunLight.shadow.camera.far = 18;
-sunLight.shadow.camera.left = -4.0;
-sunLight.shadow.camera.right = 4.0;
-sunLight.shadow.camera.top = 3.5;
-sunLight.shadow.camera.bottom = -3.0;
-sunLight.shadow.bias = -0.0005;
-sunLight.target.position.set(0, 0.8, -1.8);
+sunLight.shadow.camera.near = 2.0;
+sunLight.shadow.camera.far = 20.0;
+sunLight.shadow.camera.left = -4.4;
+sunLight.shadow.camera.right = 4.4;
+sunLight.shadow.camera.top = 4.4;
+sunLight.shadow.camera.bottom = -4.4;
+sunLight.shadow.bias = -0.0003;
+sunLight.shadow.normalBias = 0.008;
+sunLight.target.position.set(...ROOM_CENTER_THREEJS);
 scene.add(sunLight);
 scene.add(sunLight.target);
 
-const bounceFill = new THREE.DirectionalLight(0xf3e8d8, 0.55);
+const bounceFill = new THREE.DirectionalLight(0xf3e8d8, 0.48);
 bounceFill.position.set(-2.5, 2.2, -3.5);
 scene.add(bounceFill);
 
@@ -90,6 +111,10 @@ scene.add(japandi.furnishings);
 const sciRoom = buildScientificBareRoom();
 sciRoom.group.visible = false;
 scene.add(sciRoom.group);
+
+// Watertight cutaway-independent shadow enclosure + opaque shutter (populated from room_geometry.json)
+let shadowEnclosure = null;
+let opaqueShutter = null;
 
 // Engineering coordinate axes helper (Three.js [X, Z_up, -Y_in])
 const engAxes = new THREE.AxesHelper(0.95);
@@ -108,6 +133,12 @@ workplaneGroup.name = 'scientific_workplane_overlay';
 workplaneGroup.visible = false;
 scene.add(workplaneGroup);
 
+// --- 3D Analytical Aperture Footprint & Ray Paths Group ---
+const analyticalGroup = new THREE.Group();
+analyticalGroup.name = 'analytical_footprint_overlay';
+analyticalGroup.visible = false;
+scene.add(analyticalGroup);
+
 const CAMERA_PRESETS = {
   living: { pos: [1.62, 1.56, -4.55], target: [-0.22, 0.88, -1.65] },
   window: { pos: [1.35, 1.46, 2.08], target: [0.0, 1.35, 0.0] },
@@ -115,7 +146,7 @@ const CAMERA_PRESETS = {
   plan: { pos: [2.75, 3.45, -5.45], target: [0.0, 0.92, -1.85] },
 };
 
-// --- Application State ---
+// --- Application State (canonical SI values always preserved in bundle) ---
 let bundle = null;
 let cadNodes = new Map();
 let originalCadMaterials = new Map();
@@ -123,6 +154,9 @@ let heatmapMesh = null;
 let sensorPointsMesh = null;
 let sensorMetaList = [];
 let slatsRemovedHiddenSet = new Set();
+let lastInspectedSensorIdx = null;
+let lastFootprint = null;
+let lastSunAlignment = null;
 
 const state = {
   mode: 'architectural',
@@ -130,12 +164,18 @@ const state = {
   windowState: 'nominal_025',
   layer: 'standard_total',
   camera: 'living',
+  unitSystem: 'metric', // 'metric' | 'us' (display-only; SI canonical)
+  planeMode: 'floor', // 'floor' (0.00 m) | 'workplane' (0.80 m)
   lampOn: true,
   sunShadowsOn: true,
+  directOnlyVisual: false,
+  opaqueWindowOn: false,
+  analyticalOverlayOn: false,
   archOverlayOn: false,
   exploded: false,
   axesOn: true,
-  freeAngleDeg: null, // non-null only when Engineering slider moves off verified poses
+  freeAngleDeg: null, // non-null when Engineering slider moves off verified poses
+  customSolar: null, // null when verified sky active; { altitudeDeg, azimuthDeg } during idealized exploration
 };
 
 // Neutral diffuse materials matching Radiance simulation assumptions for Scientific mode
@@ -148,6 +188,49 @@ const SCI_MAT_GLASS = new THREE.MeshStandardMaterial({
   roughness: 0.15,
   metalness: 0.0,
 });
+
+function getRoomBoundsOptical() {
+  return bundle?.roomGeometry?.room_bounds_optical_m ?? DEFAULT_ROOM_BOUNDS_OPTICAL;
+}
+
+function getApertureOptical() {
+  return bundle?.roomGeometry?.window_mount?.glazing_aperture_optical_m ?? DEFAULT_APERTURE_OPTICAL;
+}
+
+function getWorkplaneZM() {
+  return bundle?.roomGeometry?.sensor_grid?.z_optical_m ?? 0.8;
+}
+
+function getActivePlaneZM() {
+  return state.planeMode === 'workplane' ? getWorkplaneZM() : 0.0;
+}
+
+function getActiveSolarSpec() {
+  if (state.customSolar) {
+    const { altitudeDeg, azimuthDeg } = state.customSolar;
+    return {
+      isVerified: false,
+      altitudeDeg,
+      azimuthDeg,
+      sunVectorOptical: sunVectorFromAltAz(altitudeDeg, azimuthDeg),
+    };
+  }
+  const skyData = bundle?.results?.sky_cases?.[state.sky];
+  if (!skyData) {
+    return {
+      isVerified: false,
+      altitudeDeg: 56.5119,
+      azimuthDeg: 180.0165,
+      sunVectorOptical: sunVectorFromAltAz(56.5119, 180.0165),
+    };
+  }
+  return {
+    isVerified: true,
+    altitudeDeg: skyData.sun.altitude_deg,
+    azimuthDeg: skyData.sun.azimuth_deg,
+    sunVectorOptical: skyData.sun.sun_vector_toward_sun,
+  };
+}
 
 function showFatalError(title, message) {
   $('error-title').textContent = title;
@@ -172,7 +255,8 @@ function setCameraPreset(name) {
   controls.enableDamping = true;
   camera.updateMatrixWorld();
 
-  // Hide ceilings in overhead plan view so room interior and sensor grid are clearly visible
+  // Hide visible ceilings in overhead plan view so room interior and sensor grid are clearly visible.
+  // NOTE: shadowEnclosure remains active independently so physical occlusion is preserved in cutaway!
   const isPlan = name === 'plan';
   japandi.archCeiling.visible = !isPlan;
   japandi.archBeams.visible = !isPlan;
@@ -187,6 +271,8 @@ function setCameraPreset(name) {
 function isMatchedScientificConfig() {
   if (!bundle) return false;
   if (state.freeAngleDeg !== null) return false;
+  if (state.customSolar !== null) return false;
+  if (state.opaqueWindowOn) return false;
   if (!REQUIRED_SKY_CASES.includes(state.sky)) return false;
   if (!REQUIRED_WINDOW_STATES.includes(state.windowState)) return false;
   return Boolean(bundle.results.sky_cases?.[state.sky]?.states?.[state.windowState]);
@@ -216,11 +302,8 @@ function applyCadWindowState() {
     const mesh = cadNodes.get(part.id);
     if (!mesh) continue;
 
-    // Exact simulation parity: in slats_removed, hide ONLY the 13 shade.slat_rotor_01..13 parts.
-    // All 35 non-slat opaque solids (frame, trim, vents, supports, mounts, stops, coupler, handle, washers) remain!
     mesh.visible = !(hideSlats && slatsRemovedHiddenSet.has(part.id));
 
-    // Material parity: Scientific mode uses neutral assumed diffuse optics; Arch/Eng use realistic GLB finishes
     if (isScientific) {
       if (part.role === 'glass' || part.role === 'gasket') mesh.material = SCI_MAT_GLASS;
       else if (part.role === 'rotor') mesh.material = SCI_MAT_SLAT;
@@ -261,11 +344,14 @@ function applyCadWindowState() {
           z = -0.04;
           y = part.id.includes('lower') ? -0.1 : 0.1;
         } else if (part.id === 'shade.support_left') {
-          x = -0.12; z = 0.07;
+          x = -0.12;
+          z = 0.07;
         } else if (part.id === 'shade.support_right') {
-          x = 0.05; z = 0.07;
+          x = 0.05;
+          z = 0.07;
         } else if (part.role === 'stop') {
-          x = 0.08; z = 0.07;
+          x = 0.08;
+          z = 0.07;
         } else if (part.role === 'mount') {
           x = part.side === 'left' ? -0.12 : 0.05;
           z = 0.17;
@@ -279,17 +365,121 @@ function applyCadWindowState() {
 
 function updateVisualSunlight() {
   if (!bundle) return;
-  const skyData = bundle.results.sky_cases[state.sky];
-  if (!skyData) return;
-  // Ladybug sun_vector_toward_sun is in optical [X_east, Y_north_in, Z_up];
-  // map to Three.js [X, Z_up, -Y_in] so real-time visual sun matches exact Ladybug direction.
-  const [sx, sy, sz] = skyData.sun.sun_vector_toward_sun;
-  const dist = 9.0;
-  sunLight.position.set(sx * dist, sz * dist, -sy * dist);
-  sunLight.castShadow = state.mode === 'architectural' ? state.sunShadowsOn : state.mode === 'engineering';
-  sunLight.intensity = state.mode === 'scientific' ? 1.15 : 3.6;
-  hemiLight.intensity = state.mode === 'scientific' ? 1.45 : 1.02;
-  japandi.lampLight.visible = state.mode === 'architectural' && state.lampOn;
+  const solar = getActiveSolarSpec();
+  const targetArr = sunLight.target.position.toArray();
+  const lightPos = computeDirectionalLightPosition(targetArr, solar.sunVectorOptical, SUN_LIGHT_DISTANCE_M);
+  sunLight.position.set(lightPos[0], lightPos[1], lightPos[2]);
+  sunLight.target.updateMatrixWorld();
+  sunLight.updateMatrixWorld();
+
+  lastSunAlignment = verifyDirectionalLightAlignment(
+    sunLight.position.toArray(),
+    sunLight.target.position.toArray(),
+    solar.sunVectorOptical,
+  );
+  $('prov-sun-err').textContent = `${lastSunAlignment.angularErrorDeg.toFixed(4)}° (${solar.isVerified ? 'Ladybug' : 'Custom'})`;
+
+  const isArch = state.mode === 'architectural';
+  const isSci = state.mode === 'scientific';
+  const isEng = state.mode === 'engineering';
+
+  // Physical shadow enclosure is active whenever the room exists (Arch & Scientific), independent of cutaway ceiling visibility
+  if (shadowEnclosure) {
+    shadowEnclosure.visible = !isEng;
+  }
+  if (opaqueShutter) {
+    opaqueShutter.visible = !isEng && state.opaqueWindowOn;
+  }
+
+  const directIso = state.directOnlyVisual && !isEng;
+  if (directIso) {
+    sunLight.castShadow = true;
+    sunLight.intensity = 4.2;
+    hemiLight.visible = false;
+    bounceFill.visible = false;
+    japandi.lampLight.visible = false;
+    japandi.washiMat.emissiveIntensity = 0.0;
+    scene.background = new THREE.Color('#1d1b18');
+  } else {
+    hemiLight.visible = true;
+    bounceFill.visible = true;
+    sunLight.castShadow = isArch ? state.sunShadowsOn : true;
+    sunLight.intensity = isSci ? 1.85 : 3.6;
+    hemiLight.intensity = isSci ? 1.35 : 1.02;
+    bounceFill.intensity = isSci ? 0.32 : 0.48;
+    const lampActive = isArch && state.lampOn;
+    japandi.lampLight.visible = lampActive;
+    japandi.washiMat.emissiveIntensity = lampActive ? 0.58 : 0.0;
+    scene.background = new THREE.Color(isArch ? '#e6dfd5' : isEng ? '#ebe8e2' : '#dfe4e8');
+  }
+
+  app.dataset.directOnly = String(directIso);
+  app.dataset.opaqueWindow = String(state.opaqueWindowOn);
+  app.dataset.customSolar = String(state.customSolar !== null);
+}
+
+function rebuildAnalytical3DOverlay(footprint) {
+  while (analyticalGroup.children.length > 0) {
+    const child = analyticalGroup.children.pop();
+    if (child.geometry) child.geometry.dispose();
+    if (child.material) child.material.dispose();
+  }
+
+  const show3D = state.analyticalOverlayOn && state.mode !== 'engineering' && !state.opaqueWindowOn;
+  analyticalGroup.visible = show3D;
+  if (!show3D || !footprint || !footprint.entersSouthAperture) return;
+
+  const yLift = 0.015; // crisp separation above floor or workplane heatmap
+  const corners = footprint.clippedCornersThreejs;
+  if (corners.length >= 3) {
+    // Translucent ideal-beam footprint polygon
+    const shapePts = [];
+    for (let i = 1; i < corners.length - 1; i += 1) {
+      shapePts.push(
+        corners[0][0], corners[0][1] + yLift, corners[0][2],
+        corners[i][0], corners[i][1] + yLift, corners[i][2],
+        corners[i + 1][0], corners[i + 1][1] + yLift, corners[i + 1][2],
+      );
+    }
+    const fillGeom = new THREE.BufferGeometry();
+    fillGeom.setAttribute('position', new THREE.Float32BufferAttribute(shapePts, 3));
+    const fillMat = new THREE.MeshBasicMaterial({
+      color: 0xe69f24,
+      transparent: true,
+      opacity: 0.24,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const fillMesh = new THREE.Mesh(fillGeom, fillMat);
+    fillMesh.name = 'analytical_footprint_fill';
+    analyticalGroup.add(fillMesh);
+
+    // Crisp outline loop
+    const loopPts = corners.map(([x, y, z]) => new THREE.Vector3(x, y + yLift + 0.004, z));
+    const outlineGeom = new THREE.BufferGeometry().setFromPoints(loopPts);
+    const outlineMat = new THREE.LineBasicMaterial({ color: 0xb85d00 });
+    const outline = new THREE.LineLoop(outlineGeom, outlineMat);
+    outline.name = 'analytical_footprint_outline';
+    analyticalGroup.add(outline);
+  }
+
+  // 4 corner ray paths from glazing aperture to active plane / north wall
+  const rayVerts = [];
+  for (const seg of footprint.raySegmentsThreejs) {
+    rayVerts.push(...seg.startThreejs, ...seg.endThreejs);
+  }
+  if (rayVerts.length) {
+    const rayGeom = new THREE.BufferGeometry();
+    rayGeom.setAttribute('position', new THREE.Float32BufferAttribute(rayVerts, 3));
+    const rayMat = new THREE.LineBasicMaterial({
+      color: 0xd4861e,
+      transparent: true,
+      opacity: 0.72,
+    });
+    const rayLines = new THREE.LineSegments(rayGeom, rayMat);
+    rayLines.name = 'analytical_ray_guides';
+    analyticalGroup.add(rayLines);
+  }
 }
 
 function buildWorkplaneOverlay(roomGeometry) {
@@ -298,7 +488,6 @@ function buildWorkplaneOverlay(roomGeometry) {
   const ny = grid.y_count;
   sensorMetaList = grid.sensors;
 
-  // 1. Continuous quad mesh across the 15 x 19 sensor vertices with per-vertex colors
   const positions = new Float32Array(nx * ny * 3);
   const colors = new Float32Array(nx * ny * 3);
   for (let i = 0; i < sensorMetaList.length; i += 1) {
@@ -331,13 +520,12 @@ function buildWorkplaneOverlay(roomGeometry) {
       vertexColors: true,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.9,
     }),
   );
   heatmapMesh.name = 'workplane_heatmap_mesh';
   workplaneGroup.add(heatmapMesh);
 
-  // 2. Crisp instanced sensor discs slightly above heatmap for interactive hover/click inspection
   const discGeom = new THREE.CylinderGeometry(0.028, 0.028, 0.008, 12);
   const discMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   sensorPointsMesh = new THREE.InstancedMesh(discGeom, discMat, sensorMetaList.length);
@@ -358,15 +546,247 @@ function getActiveLuxArray() {
   const st = bundle.results.sky_cases[state.sky].states[state.windowState];
   if (state.layer === 'direct_only') return st.direct_only.sensor_lux;
   if (state.layer === 'standard_total') return st.standard_total.sensor_lux;
-  // Diffuse + reflected derived strictly as max(0, total - direct) from verified arrays
   const tot = st.standard_total.sensor_lux;
   const dir = st.direct_only.sensor_lux;
   return tot.map((v, idx) => Math.max(0, v - dir[idx]));
 }
 
+function updateSensorReadoutText(idx) {
+  const unit = state.unitSystem;
+  if (idx === null || !isMatchedScientificConfig() || !sensorMetaList[idx]) {
+    $('sensor-readout').textContent = `Click or hover any workplane sensor to inspect exact ${illuminanceUnitLabel(unit)}.`;
+    return;
+  }
+  const meta = sensorMetaList[idx];
+  const st = bundle.results.sky_cases[state.sky].states[state.windowState];
+  const tot = st.standard_total.sensor_lux[idx];
+  const dir = st.direct_only.sensor_lux[idx];
+  const diff = Math.max(0, tot - dir);
+  const [rx, ry, rz] = meta.position_room_m;
+  $('sensor-readout').textContent =
+    `${meta.sensor_id} (X=${formatLength(rx, unit, { decimals: 2 })}, Y=${formatLength(ry, unit, { decimals: 2 })}, Z=${formatLength(rz, unit, { decimals: 2 })}): ` +
+    `Total ${formatIlluminance(tot, unit)} · Direct ${formatIlluminance(dir, unit)} · Diff+Refl ${formatIlluminance(diff, unit)}`;
+}
+
+function updateUnitSensitiveStaticLabels() {
+  const u = state.unitSystem;
+  const rb = getRoomBoundsOptical();
+  const ap = getApertureOptical();
+  const wpZ = getWorkplaneZM();
+
+  // Slat gap meta labels
+  document.querySelectorAll('[data-gap-mm]').forEach((el) => {
+    const mm = Number(el.dataset.gapMm);
+    el.textContent = `${formatSmallLength(mm, u)} clear gap`;
+  });
+
+  // Plane selector meta labels
+  $('plane-floor-meta').textContent = `Z = ${formatLength(0, u, { decimals: 2 })}`;
+  $('plane-work-meta').textContent = `Z = ${formatLength(wpZ, u, { decimals: 2 })}`;
+  $('trace-plane-z').textContent = formatLength(wpZ, u, { decimals: 2 });
+  $('trace-tolerance').textContent = `±${formatLength(0.125, u, { decimals: 3 })} (${formatLength(0.25, u, { decimals: 2 })} pitch)`;
+
+  // Legend workplane subtitle & ticks
+  $('legend-sub').textContent = `Workplane Z = ${formatLength(wpZ, u, { decimals: 2 })} · 285 sensors`;
+  const tickLux = [0, 150, 300, 750, 2000];
+  const tickSpans = $('legend-ticks').querySelectorAll('span');
+  tickLux.forEach((lx, i) => {
+    if (!tickSpans[i]) return;
+    if (u === 'us') {
+      const fc = lx / LUX_PER_FOOTCANDLE;
+      tickSpans[i].textContent = lx === 0 ? '0' : `${Math.round(fc)}${lx === 2000 ? '+' : ''}`;
+    } else {
+      tickSpans[i].textContent = lx === 2000 ? '2,000+' : lx.toLocaleString('en-US');
+    }
+  });
+
+  // Scientific unit badge & labels
+  $('sci-unit-note').textContent = u === 'us' ? 'US · fc (1 fc = 10.764 lux)' : 'SI · lux';
+  $('metric-gt300-label').textContent = u === 'us' ? '≥ 27.9 fc (300 lux)' : '≥ 300 lux';
+  $('cmp-delta-label').textContent = `Delta (${illuminanceUnitLabel(u)})`;
+  $('comparison-table-caption').textContent = `All 4 verified states (current sky, converged total, ${illuminanceUnitLabel(u)})`;
+  $('th-mean').textContent = `Mean (${illuminanceUnitLabel(u)})`;
+  $('th-median').textContent = `Median (${illuminanceUnitLabel(u)})`;
+
+  // Engineering CAD dimension readouts
+  $('eng-spec-mount').textContent = `Bottom Z = ${formatLength(0.6, u, { showFeetInches: true })} (centered Y = 0)`;
+  $('eng-spec-aperture').textContent =
+    `${formatLength(ap.width_m, u)} × ${formatLength(ap.height_m, u)} (Z ${formatLength(ap.z_range_m[0], u)}–${formatLength(ap.z_range_m[1], u)})`;
+  $('eng-spec-slats').textContent =
+    `13 × (${formatSmallLength(60, u)} × ${formatSmallLength(4, u)}), ${formatSmallLength(80, u)} pitch`;
+
+  // Room dimensions in scientific disclaimer
+  const roomDimStr = formatRoomDimensions(
+    rb.x[1] - rb.x[0],
+    rb.y[1] - rb.y[0],
+    rb.z[1] - rb.z[0],
+    u,
+  );
+  $('sci-disclaimer').innerHTML =
+    `<strong>Modeling assumptions:</strong> Bare ${roomDimStr} room; assumed matte reflectances ` +
+    '0.80 / 0.50 / 0.20 / 0.20 / 0.50; glazing T<sub>vis</sub> = 0.70. Point-in-time CIE clear-sky ' +
+    'illuminance only — does not evaluate DGP glare, thermal gain, or annual metrics.';
+}
+
+function updateEducationalSunlightPanel() {
+  if (!bundle) return;
+  const u = state.unitSystem;
+  const solar = getActiveSolarSpec();
+  const aperture = getApertureOptical();
+  const roomBounds = getRoomBoundsOptical();
+  const planeZ = getActivePlaneZM();
+
+  const fp = computeAnalyticalFootprint({
+    altitudeDeg: solar.altitudeDeg,
+    azimuthDeg: solar.azimuthDeg,
+    sunVectorOptical: solar.sunVectorOptical,
+    aperture,
+    roomBounds,
+    planeZ_m: planeZ,
+  });
+  lastFootprint = fp;
+
+  // Render 1:1 SVG diagram
+  renderSunlightDiagram($('sunlight-diagram-svg'), {
+    footprint: fp,
+    aperture,
+    roomBounds,
+    unitSystem: u,
+    opaqueWindowOn: state.opaqueWindowOn,
+    isVerifiedSky: solar.isVerified,
+  });
+
+  // Update 3D analytical footprint overlay if enabled
+  rebuildAnalytical3DOverlay(fp);
+
+  // Caption & source badges
+  const depthStr = formatLength(roomBounds.y[1] - roomBounds.y[0], u, { decimals: 1 });
+  const heightStr = formatLength(roomBounds.z[1] - roomBounds.z[0], u, { decimals: 1 });
+  $('diagram-caption').textContent =
+    `1:1 room section (${depthStr} deep × ${heightStr} tall). ` +
+    (solar.isVerified
+      ? 'Solid rays = verified Ladybug vector (idealized no-slat geometry).'
+      : 'Dashed rays = custom idealized angle (no Radiance dataset).');
+
+  $('edu-model-badge').textContent = solar.isVerified ? 'Idealized Geometry · Verified Sun' : 'Idealized Model Only';
+  $('sky-source-pill').textContent = solar.isVerified ? 'Radiance Verified' : 'Custom Angle (No Radiance)';
+  $('sky-source-pill').className = solar.isVerified ? 'mini-tag tag-science' : 'mini-tag tag-analytical';
+
+  // Sync sliders with active solar angles
+  $('analytical-alt-slider').value = String(Math.min(80, Math.max(10, Number(solar.altitudeDeg.toFixed(1)))));
+  $('analytical-alt-output').textContent = `${solar.altitudeDeg.toFixed(1)}°`;
+  $('analytical-az-slider').value = String(Math.min(255, Math.max(105, Math.round(solar.azimuthDeg))));
+  $('analytical-az-output').textContent = `${solar.azimuthDeg.toFixed(1)}°`;
+
+  // Equation breakdown
+  const nearDueSouth = Math.abs(solar.azimuthDeg - 180) < 0.25;
+  if (state.opaqueWindowOn) {
+    $('edu-eq-formula').textContent = 'Opaque Shutter Closed → Direct Beam = 0';
+    $('edu-eq-sub').textContent = 'All direct rays blocked at Y = 0; Radiance negative control verified ≤ 0.002 lux.';
+  } else if (!fp.entersSouthAperture) {
+    $('edu-eq-formula').textContent = 'No Direct Entry (Sun Behind South Wall)';
+    $('edu-eq-sub').textContent = `ψ = ${solar.azimuthDeg.toFixed(1)}° → −cos(ψ) ≤ 0`;
+  } else {
+    const zSillDisp = formatLength(fp.zBottom_m, u, { decimals: 2 });
+    const zHeadDisp = formatLength(fp.zHead_m, u, { decimals: 2 });
+    const zPlaneDisp = formatLength(planeZ, u, { decimals: 2 });
+    const nearDisp = formatLength(fp.nearY_m, u, { decimals: 2 });
+    const farDisp = formatLength(fp.farY_m, u, { decimals: 2 });
+    if (nearDueSouth) {
+      $('edu-eq-formula').textContent = 'y = (z − z_p) / tan(α)   [due South]';
+      $('edu-eq-sub').textContent =
+        `Near: (${zSillDisp} − ${zPlaneDisp}) / tan(${solar.altitudeDeg.toFixed(1)}°) = ${nearDisp} · ` +
+        `Far: (${zHeadDisp} − ${zPlaneDisp}) / tan(${solar.altitudeDeg.toFixed(1)}°) = ${farDisp}`;
+    } else {
+      $('edu-eq-formula').textContent = 'y = (z − z_p)·(−cos ψ) / tan(α),  Δx = −(z − z_p)·(sin ψ) / tan(α)';
+      $('edu-eq-sub').textContent =
+        `−cos(${solar.azimuthDeg.toFixed(1)}°) = ${fp.southCosine.toFixed(3)} · ` +
+        `Near = ${nearDisp} · Far = ${farDisp}`;
+    }
+  }
+
+  // Quantitative geometry readouts
+  $('edu-solar-angles').textContent = `α = ${solar.altitudeDeg.toFixed(2)}° · ψ = ${solar.azimuthDeg.toFixed(2)}°`;
+  $('edu-aperture-dims').textContent =
+    `${formatLength(aperture.width_m, u)} × ${formatLength(aperture.height_m, u)} ` +
+    `(Z ${formatLength(aperture.z_range_m[0], u)}–${formatLength(aperture.z_range_m[1], u)})`;
+
+  if (state.opaqueWindowOn) {
+    $('edu-reach-range').textContent = 'Blocked (shutter closed)';
+    $('edu-reach-span').textContent = formatLength(0, u);
+    $('edu-x-shift').textContent = '—';
+    $('edu-wall-status').textContent = 'Negative control active';
+  } else if (!fp.entersSouthAperture) {
+    $('edu-reach-range').textContent = 'No direct beam';
+    $('edu-reach-span').textContent = formatLength(0, u);
+    $('edu-x-shift').textContent = '—';
+    $('edu-wall-status').textContent = 'Outside south hemisphere';
+  } else {
+    $('edu-reach-range').textContent =
+      `${formatLength(fp.nearY_m, u, { showFeetInches: u === 'us' })} → ${formatLength(fp.farY_m, u, { showFeetInches: u === 'us' })}`;
+    $('edu-reach-span').textContent = formatLength(fp.depthSpan_m, u, { showFeetInches: u === 'us' });
+    $('edu-x-shift').textContent =
+      `${formatLength(fp.xShiftNear_m, u, { signed: true })} → ${formatLength(fp.xShiftFar_m, u, { signed: true })}`;
+    if (fp.hitsNorthWall) {
+      $('edu-wall-status').textContent =
+        `Hits North wall up to Z = ${formatLength(fp.northWallHeadHitZ_m, u)}`;
+    } else if (fp.hitsSideWall) {
+      $('edu-wall-status').textContent = 'Partially clips East/West wall';
+    } else {
+      $('edu-wall-status').textContent = 'Fully inside room bounds';
+    }
+  }
+
+  // 3-Way Traceability Comparison on the 0.80 m sensor workplane
+  const sensors = bundle.roomGeometry.sensor_grid.sensors;
+  const matched = isMatchedScientificConfig();
+  if (state.opaqueWindowOn) {
+    const shutterMax = bundle.results.negative_controls.opaque_shuttered_aperture.max_lux;
+    $('trace-ideal-sensors').textContent = '0 / 285 (shuttered)';
+    $('trace-rad-sensors').textContent = `0 / 285 (max ${shutterMax.toFixed(4)} lux)`;
+    $('trace-note').textContent = 'Verified Radiance shutter control passes (≤ 0.2 lux).';
+  } else if (!matched) {
+    // Still show ideal no-slat analytical sensor count on Z = 0.80 m, but Radiance = Unavailable
+    const idealCmp = compareFootprintToRadianceSensors({
+      sunVectorOptical: solar.sunVectorOptical,
+      aperture,
+      sensors,
+      directLuxArray: new Array(sensors.length).fill(0),
+    });
+    $('trace-ideal-sensors').textContent = `${idealCmp.analyticalLitCount} / ${idealCmp.totalSensors} (ideal no-slat)`;
+    $('trace-rad-sensors').textContent = 'Unavailable (unmatched)';
+    $('trace-note').textContent =
+      state.customSolar
+        ? 'Custom sun angle has no Radiance run (never interpolated).'
+        : 'Free CAD angle has no Radiance run (never interpolated).';
+  } else {
+    const stData = bundle.results.sky_cases[state.sky].states[state.windowState];
+    const cmp = compareFootprintToRadianceSensors({
+      sunVectorOptical: solar.sunVectorOptical,
+      aperture,
+      sensors,
+      directLuxArray: stData.direct_only.sensor_lux,
+    });
+    const ySpanStr = cmp.radianceYRangeM
+      ? `Y ${formatLength(cmp.radianceYRangeM[0], u)}–${formatLength(cmp.radianceYRangeM[1], u)}`
+      : '0 direct hits';
+    $('trace-ideal-sensors').textContent = `${cmp.analyticalLitCount} / ${cmp.totalSensors} (no-slat)`;
+    $('trace-rad-sensors').textContent = `${cmp.radianceLitCount} / ${cmp.totalSensors} (${ySpanStr})`;
+    if (state.windowState === 'slats_removed' && cmp.exactMatch) {
+      $('trace-note').textContent = 'Exact 285/285 agreement with ideal aperture (0 leaks outside beam).';
+    } else if (cmp.radianceOutsideAnalyticalCount === 0) {
+      $('trace-note').textContent =
+        `${cmp.analyticalOnlyCount} ideal-beam sensor(s) shaded by CAD slats; 0 leaks outside aperture.`;
+    } else {
+      $('trace-note').textContent = `${cmp.radianceOutsideAnalyticalCount} residual sensor(s) at edge.`;
+    }
+  }
+}
+
 function updateScientificOverlayAndReadouts() {
   const matched = isMatchedScientificConfig();
   const showOverlay = matched && (state.mode === 'scientific' || (state.mode === 'architectural' && state.archOverlayOn));
+  const u = state.unitSystem;
   workplaneGroup.visible = showOverlay;
   $('lux-legend').hidden = !showOverlay;
   $('unmatched-banner').hidden = matched;
@@ -378,13 +798,27 @@ function updateScientificOverlayAndReadouts() {
     $('metric-max').textContent = 'Unavailable';
     $('metric-gt300').textContent = 'Unavailable';
     $('cmp-base-mean').textContent = '—';
-    $('cmp-ratio').textContent = 'Unmatched pose';
+    $('cmp-ratio').textContent = state.opaqueWindowOn ? 'Shutter closed' : 'Unmatched config';
     $('cmp-delta').textContent = '—';
     $('cmp-direct-share').textContent = '—';
-    $('unmatched-reason').textContent =
-      state.freeAngleDeg !== null
-        ? `Free CAD inspection at ${state.freeAngleDeg.toFixed(1)}° has no precomputed Radiance dataset. Select Slats Removed, 0°, 25°, or 60° for calculated lux (never interpolated).`
-        : 'Selected configuration has no precomputed Radiance dataset (never interpolated).';
+
+    if (state.opaqueWindowOn) {
+      const shutterMax = bundle?.results?.negative_controls?.opaque_shuttered_aperture?.max_lux ?? 0.0017;
+      $('unmatched-title').textContent = 'Opaque Window Shutter Active (Negative Control)';
+      $('unmatched-reason').textContent =
+        `Direct sun blocked at glazing plane. Verified Radiance shutter negative control: max ${shutterMax.toFixed(4)} lux (≤ 0.2 lux gate PASS). Open-window 285-sensor grid hidden.`;
+    } else if (state.customSolar !== null) {
+      $('unmatched-title').textContent = 'Idealized Analytical Sun Angle — Radiance Data Unavailable';
+      $('unmatched-reason').textContent =
+        `Custom solar angle (α=${state.customSolar.altitudeDeg.toFixed(1)}°, ψ=${state.customSolar.azimuthDeg.toFixed(1)}°) is an idealized geometric model with no precomputed Radiance dataset (never interpolated). Click Equinox Noon or Winter Noon to return to verified data.`;
+    } else if (state.freeAngleDeg !== null) {
+      $('unmatched-title').textContent = 'Unmatched CAD Pose — Scientific Data Unavailable';
+      $('unmatched-reason').textContent =
+        `Free CAD inspection at ${state.freeAngleDeg.toFixed(1)}° has no precomputed Radiance dataset. Select Slats Removed, 0°, 25°, or 60° for calculated ${illuminanceUnitLabel(u)} (never interpolated).`;
+    } else {
+      $('unmatched-title').textContent = 'Unmatched Configuration — Scientific Data Unavailable';
+      $('unmatched-reason').textContent = 'Selected configuration has no precomputed Radiance dataset (never interpolated).';
+    }
     return;
   }
 
@@ -409,17 +843,18 @@ function updateScientificOverlayAndReadouts() {
         ? stData.diffuse_plus_reflected_component.summary
         : stData.standard_total.summary;
 
+  const unitLbl = illuminanceUnitLabel(u);
   const layerLabel =
     state.layer === 'direct_only'
-      ? 'Direct-Only Illuminance (-ab 0, lux)'
+      ? `Direct-Only Illuminance (-ab 0, ${unitLbl})`
       : state.layer === 'diffuse_reflected'
-        ? 'Diffuse + Reflected Illuminance (lux)'
-        : 'Converged Total Illuminance (-ab 7, lux)';
+        ? `Diffuse + Reflected Illuminance (${unitLbl})`
+        : `Converged Total Illuminance (-ab 7, ${unitLbl})`;
   $('legend-title').textContent = layerLabel;
 
-  $('metric-mean').textContent = fmtLux(summary.mean_lux);
-  $('metric-median').textContent = fmtLux(summary.median_lux);
-  $('metric-max').textContent = fmtLux(summary.max_lux);
+  $('metric-mean').textContent = formatIlluminance(summary.mean_lux, u);
+  $('metric-median').textContent = formatIlluminance(summary.median_lux, u);
+  $('metric-max').textContent = formatIlluminance(summary.max_lux, u);
   $('metric-gt300').textContent = `${summary.sensors_gt_300lux} / ${summary.sensor_count}`;
 
   const baseSummary =
@@ -436,12 +871,11 @@ function updateScientificOverlayAndReadouts() {
       ? (stData.direct_only.summary.mean_lux / stData.standard_total.summary.mean_lux) * 100
       : 0;
 
-  $('cmp-base-mean').textContent = fmtLux(baseSummary.mean_lux);
+  $('cmp-base-mean').textContent = formatIlluminance(baseSummary.mean_lux, u);
   $('cmp-ratio').textContent = `${(ratio * 100).toFixed(1)}% of baseline`;
-  $('cmp-delta').textContent = `${delta >= 0 ? '+' : ''}${Math.round(delta).toLocaleString('en-US')} lux`;
+  $('cmp-delta').textContent = formatIlluminance(delta, u, { signed: true });
   $('cmp-direct-share').textContent = `${directShare.toFixed(1)}% direct`;
 
-  // Populate comparison table across all 4 verified states
   const tbody = $('comparison-table-body');
   tbody.innerHTML = '';
   const labels = {
@@ -455,8 +889,34 @@ function updateScientificOverlayAndReadouts() {
     const tr = document.createElement('tr');
     if (sid === state.windowState) tr.className = 'active-row';
     const pct = `${((rowData.vs_slats_removed.standard_mean_ratio ?? 0) * 100).toFixed(1)}%`;
-    tr.innerHTML = `<td>${labels[sid]}</td><td>${Math.round(rowData.standard_total.summary.mean_lux).toLocaleString('en-US')}</td><td>${Math.round(rowData.standard_total.summary.median_lux).toLocaleString('en-US')}</td><td>${pct}</td>`;
+    const meanStr = formatIlluminance(rowData.standard_total.summary.mean_lux, u, { showUnit: false });
+    const medStr = formatIlluminance(rowData.standard_total.summary.median_lux, u, { showUnit: false });
+    tr.innerHTML = `<td>${labels[sid]}</td><td>${meanStr}</td><td>${medStr}</td><td>${pct}</td>`;
     tbody.appendChild(tr);
+  }
+
+  updateSensorReadoutText(lastInspectedSensorIdx);
+}
+
+function syncDiagnosticToggleButtons() {
+  const pairs = [
+    ['toggle-direct-only', state.directOnlyVisual],
+    ['toggle-sci-direct-only', state.directOnlyVisual],
+    ['toggle-opaque-window', state.opaqueWindowOn],
+    ['toggle-sci-opaque', state.opaqueWindowOn],
+    ['toggle-analytical-3d', state.analyticalOverlayOn],
+    ['toggle-sci-analytical-3d', state.analyticalOverlayOn],
+    ['toggle-lamp', state.lampOn],
+    ['toggle-sun-preview', state.sunShadowsOn],
+    ['toggle-arch-overlay', state.archOverlayOn],
+    ['toggle-exploded', state.exploded],
+    ['toggle-axes', state.axesOn],
+  ];
+  for (const [id, active] of pairs) {
+    const btn = $(id);
+    if (!btn) continue;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.textContent = active ? 'On' : 'Off';
   }
 }
 
@@ -470,16 +930,14 @@ function syncModeSceneVisibility() {
   sciRoom.group.visible = isSci;
   engAxes.visible = isEng && state.axesOn;
 
-  scene.background = new THREE.Color(isArch ? '#e6dfd5' : isEng ? '#ebe8e2' : '#dfe4e8');
-
   const badge = $('physics-badge');
   const disc = $('mode-disclosure');
   if (isArch) {
-    badge.textContent = 'Visual Interior Preview';
+    badge.textContent = state.directOnlyVisual ? 'Direct-Sun Diagnostic' : 'Visual Interior Preview';
     badge.className = 'pill pill-visual';
     disc.innerHTML =
       '<strong>Architectural Preview (Visual-Only)</strong>' +
-      '<span>Japandi oak, linen furnishings &amp; real-time Three.js shadows are visual-only. Switch to <em>Scientific</em> for calculated Radiance lux.</span>';
+      '<span>Japandi finishes &amp; real-time Three.js shadows illustrate ray geometry (not photometric lux). Switch to <em>Scientific</em> for calculated Radiance data.</span>';
   } else if (isEng) {
     badge.textContent = 'CAD Mechanism Inspection';
     badge.className = 'pill pill-visual';
@@ -489,12 +947,13 @@ function syncModeSceneVisibility() {
   } else {
     badge.textContent = 'Calculated Radiance Data';
     badge.className = 'pill pill-science';
+    const rb = getRoomBoundsOptical();
+    const dimStr = formatRoomDimensions(rb.x[1] - rb.x[0], rb.y[1] - rb.y[0], rb.z[1] - rb.z[0], state.unitSystem);
     disc.innerHTML =
       '<strong>Scientific Bare-Room Physics (285 Sensors)</strong>' +
-      '<span>Exact bare 4 × 5 × 2.7 m Honeybee room (0.80 / 0.50 / 0.20 diffuse; glass T<sub>vis</sub> = 0.70). Furnishings omitted to match Radiance octree.</span>';
+      `<span>Exact bare ${dimStr} Honeybee room (0.80 / 0.50 / 0.20 diffuse; glass T<sub>vis</sub> = 0.70). Furnishings omitted to match Radiance octree.</span>`;
   }
 
-  // Update tabs and tabpanels per WAI-ARIA tabs pattern
   document.querySelectorAll('.mode-tabs [role="tab"]').forEach((tab) => {
     const selected = tab.dataset.mode === state.mode;
     tab.setAttribute('aria-selected', String(selected));
@@ -506,15 +965,16 @@ function syncModeSceneVisibility() {
     else panel.setAttribute('hidden', 'until-found');
   }
   app.dataset.mode = state.mode;
+  syncDiagnosticToggleButtons();
   applyCadWindowState();
   updateVisualSunlight();
   updateScientificOverlayAndReadouts();
+  updateEducationalSunlightPanel();
 }
 
 function setMode(nextMode) {
   if (!['architectural', 'engineering', 'scientific'].includes(nextMode)) return;
   state.mode = nextMode;
-  // Leaving Engineering returns cleanly to verified pose if user had moved free slider
   if (nextMode !== 'engineering' && state.freeAngleDeg !== null) {
     state.freeAngleDeg = null;
     syncWindowStateButtons();
@@ -536,16 +996,35 @@ function syncWindowStateButtons() {
   app.dataset.state = state.freeAngleDeg !== null ? `unmatched_${state.freeAngleDeg}` : state.windowState;
 }
 
+function syncSkyButtons() {
+  document.querySelectorAll('[data-sky]').forEach((b) => {
+    const active = state.customSolar === null && b.dataset.sky === state.sky;
+    b.setAttribute('aria-pressed', String(active));
+  });
+  app.dataset.sky = state.customSolar ? 'custom_analytical' : state.sky;
+}
+
 function selectSky(skyId) {
   if (!REQUIRED_SKY_CASES.includes(skyId)) {
     showFatalError('Invalid Scenario Selection', `Unknown solar scenario "${skyId}". Supported: ${REQUIRED_SKY_CASES.join(', ')}.`);
     return;
   }
   state.sky = skyId;
-  app.dataset.sky = skyId;
-  document.querySelectorAll('[data-sky]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sky === skyId)));
+  state.customSolar = null;
+  syncSkyButtons();
   updateVisualSunlight();
   updateScientificOverlayAndReadouts();
+  updateEducationalSunlightPanel();
+}
+
+function setCustomSolarAngle(altitudeDeg, azimuthDeg) {
+  const alt = Math.max(5, Math.min(85, Number(altitudeDeg)));
+  const az = Math.max(95, Math.min(265, Number(azimuthDeg)));
+  state.customSolar = { altitudeDeg: alt, azimuthDeg: az };
+  syncSkyButtons();
+  updateVisualSunlight();
+  updateScientificOverlayAndReadouts();
+  updateEducationalSunlightPanel();
 }
 
 function selectWindowState(stateId) {
@@ -558,6 +1037,7 @@ function selectWindowState(stateId) {
   syncWindowStateButtons();
   applyCadWindowState();
   updateScientificOverlayAndReadouts();
+  updateEducationalSunlightPanel();
 }
 
 function selectLayer(layerId) {
@@ -566,6 +1046,102 @@ function selectLayer(layerId) {
   app.dataset.layer = layerId;
   document.querySelectorAll('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === layerId)));
   updateScientificOverlayAndReadouts();
+}
+
+function setUnitSystem(unitSystem) {
+  if (!UNIT_SYSTEMS.includes(unitSystem)) return;
+  state.unitSystem = unitSystem;
+  app.dataset.units = unitSystem;
+  document.querySelectorAll('[data-units]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.units === unitSystem));
+  });
+  updateUnitSensitiveStaticLabels();
+  syncModeSceneVisibility();
+}
+
+function setAnalyticalPlane(planeMode) {
+  if (!['floor', 'workplane'].includes(planeMode)) return;
+  state.planeMode = planeMode;
+  app.dataset.plane = planeMode;
+  document.querySelectorAll('[data-plane]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.plane === planeMode));
+  });
+  updateEducationalSunlightPanel();
+}
+
+function setDirectOnlyVisual(enabled) {
+  state.directOnlyVisual = Boolean(enabled);
+  syncDiagnosticToggleButtons();
+  syncModeSceneVisibility();
+}
+
+function setOpaqueWindow(enabled) {
+  state.opaqueWindowOn = Boolean(enabled);
+  syncDiagnosticToggleButtons();
+  updateVisualSunlight();
+  updateScientificOverlayAndReadouts();
+  updateEducationalSunlightPanel();
+}
+
+function setAnalyticalOverlay(enabled) {
+  state.analyticalOverlayOn = Boolean(enabled);
+  syncDiagnosticToggleButtons();
+  updateEducationalSunlightPanel();
+}
+
+// --- Build 7-Lesson Interactive Accordion (Native <details>/<summary>, no headings inside <summary>) ---
+function buildLessonsAccordion() {
+  const container = $('lessons-accordion');
+  container.innerHTML = '';
+  for (const lesson of SEVEN_LESSONS) {
+    const details = document.createElement('details');
+    details.className = 'lesson-item';
+    details.id = lesson.id;
+
+    const summary = document.createElement('summary');
+    const badge = document.createElement('span');
+    badge.className = 'lesson-num';
+    badge.textContent = String(lesson.number);
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = lesson.title;
+    summary.append(badge, titleSpan);
+
+    const body = document.createElement('div');
+    body.className = 'lesson-body';
+    const p = document.createElement('p');
+    p.textContent = lesson.summary;
+    const takeaway = document.createElement('div');
+    takeaway.className = 'lesson-takeaway';
+    takeaway.textContent = lesson.takeaway;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lesson-try-btn';
+    btn.textContent = lesson.actionLabel;
+    btn.addEventListener('click', () => {
+      const a = lesson.action;
+      state.customSolar = null;
+      state.freeAngleDeg = null;
+      if (a.sky) state.sky = a.sky;
+      if (a.windowState) state.windowState = a.windowState;
+      if (a.layer) state.layer = a.layer;
+      if (a.opaqueWindow !== undefined) state.opaqueWindowOn = a.opaqueWindow;
+      if (a.directOnly !== undefined) state.directOnlyVisual = a.directOnly;
+      if (a.analyticalOverlay !== undefined) state.analyticalOverlayOn = a.analyticalOverlay;
+      if (a.planeZ !== undefined) state.planeMode = a.planeZ > 0.01 ? 'workplane' : 'floor';
+      if (a.mode) state.mode = a.mode;
+      syncSkyButtons();
+      syncWindowStateButtons();
+      document.querySelectorAll('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer)));
+      document.querySelectorAll('[data-plane]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plane === state.planeMode)));
+      syncModeSceneVisibility();
+      if (a.camera) setCameraPreset(a.camera);
+    });
+
+    body.append(p, takeaway, btn);
+    details.append(summary, body);
+    container.appendChild(details);
+  }
 }
 
 // --- Raycast Sensor Hover / Click Readout ---
@@ -582,14 +1158,8 @@ function inspectSensorAtEvent(ev) {
   if (!hits.length) return;
   const idx = hits[0].instanceId;
   if (idx === undefined || idx < 0 || idx >= sensorMetaList.length) return;
-  const meta = sensorMetaList[idx];
-  const st = bundle.results.sky_cases[state.sky].states[state.windowState];
-  const tot = st.standard_total.sensor_lux[idx];
-  const dir = st.direct_only.sensor_lux[idx];
-  const diff = Math.max(0, tot - dir);
-  const [rx, ry, rz] = meta.position_room_m;
-  $('sensor-readout').textContent =
-    `${meta.sensor_id} (X=${rx.toFixed(2)} m, Y=${ry.toFixed(2)} m, Z=${rz.toFixed(2)} m): Total ${Math.round(tot)} lux · Direct ${Math.round(dir)} lux · Diff+Refl ${Math.round(diff)} lux`;
+  lastInspectedSensorIdx = idx;
+  updateSensorReadoutText(idx);
 }
 
 canvas.addEventListener('pointermove', inspectSensorAtEvent);
@@ -609,49 +1179,54 @@ tabButtons.forEach((tab, idx) => {
   });
 });
 
+document.querySelectorAll('[data-units]').forEach((b) => b.addEventListener('click', () => setUnitSystem(b.dataset.units)));
 document.querySelectorAll('[data-sky]').forEach((b) => b.addEventListener('click', () => selectSky(b.dataset.sky)));
 document.querySelectorAll('[data-state]').forEach((b) => b.addEventListener('click', () => selectWindowState(b.dataset.state)));
 document.querySelectorAll('[data-layer]').forEach((b) => b.addEventListener('click', () => selectLayer(b.dataset.layer)));
+document.querySelectorAll('[data-plane]').forEach((b) => b.addEventListener('click', () => setAnalyticalPlane(b.dataset.plane)));
 document.querySelectorAll('.cam-btn').forEach((b) => b.addEventListener('click', () => setCameraPreset(b.dataset.cam)));
 
-$('toggle-lamp').addEventListener('click', (e) => {
+$('toggle-lamp').addEventListener('click', () => {
   state.lampOn = !state.lampOn;
-  e.currentTarget.setAttribute('aria-pressed', String(state.lampOn));
-  e.currentTarget.textContent = state.lampOn ? 'On' : 'Off';
+  syncDiagnosticToggleButtons();
   updateVisualSunlight();
 });
 
-$('toggle-sun-preview').addEventListener('click', (e) => {
+$('toggle-sun-preview').addEventListener('click', () => {
   state.sunShadowsOn = !state.sunShadowsOn;
-  e.currentTarget.setAttribute('aria-pressed', String(state.sunShadowsOn));
-  e.currentTarget.textContent = state.sunShadowsOn ? 'On' : 'Off';
+  syncDiagnosticToggleButtons();
   updateVisualSunlight();
 });
 
-$('toggle-arch-overlay').addEventListener('click', (e) => {
+$('toggle-direct-only').addEventListener('click', () => setDirectOnlyVisual(!state.directOnlyVisual));
+$('toggle-sci-direct-only').addEventListener('click', () => setDirectOnlyVisual(!state.directOnlyVisual));
+
+$('toggle-opaque-window').addEventListener('click', () => setOpaqueWindow(!state.opaqueWindowOn));
+$('toggle-sci-opaque').addEventListener('click', () => setOpaqueWindow(!state.opaqueWindowOn));
+
+$('toggle-analytical-3d').addEventListener('click', () => setAnalyticalOverlay(!state.analyticalOverlayOn));
+$('toggle-sci-analytical-3d').addEventListener('click', () => setAnalyticalOverlay(!state.analyticalOverlayOn));
+
+$('toggle-arch-overlay').addEventListener('click', () => {
   state.archOverlayOn = !state.archOverlayOn;
-  e.currentTarget.setAttribute('aria-pressed', String(state.archOverlayOn));
-  e.currentTarget.textContent = state.archOverlayOn ? 'On' : 'Off';
+  syncDiagnosticToggleButtons();
   updateScientificOverlayAndReadouts();
 });
 
-$('toggle-exploded').addEventListener('click', (e) => {
+$('toggle-exploded').addEventListener('click', () => {
   state.exploded = !state.exploded;
-  e.currentTarget.setAttribute('aria-pressed', String(state.exploded));
-  e.currentTarget.textContent = state.exploded ? 'On' : 'Off';
+  syncDiagnosticToggleButtons();
   applyCadWindowState();
 });
 
-$('toggle-axes').addEventListener('click', (e) => {
+$('toggle-axes').addEventListener('click', () => {
   state.axesOn = !state.axesOn;
-  e.currentTarget.setAttribute('aria-pressed', String(state.axesOn));
-  e.currentTarget.textContent = state.axesOn ? 'On' : 'Off';
+  syncDiagnosticToggleButtons();
   engAxes.visible = state.mode === 'engineering' && state.axesOn;
 });
 
 $('free-angle-slider').addEventListener('input', (e) => {
   const val = Number(e.target.value);
-  // Only match calculated datasets if user explicitly clicks a verified pose button or lands exactly on {0, 25, 60}
   if (val === 0) selectWindowState('pose_000');
   else if (val === 25) selectWindowState('nominal_025');
   else if (val === 60) selectWindowState('pose_060');
@@ -660,7 +1235,30 @@ $('free-angle-slider').addEventListener('input', (e) => {
     syncWindowStateButtons();
     applyCadWindowState();
     updateScientificOverlayAndReadouts();
+    updateEducationalSunlightPanel();
   }
+});
+
+$('analytical-alt-slider').addEventListener('input', (e) => {
+  const alt = Number(e.target.value);
+  const az = Number($('analytical-az-slider').value);
+  setCustomSolarAngle(alt, az);
+});
+
+$('analytical-az-slider').addEventListener('input', (e) => {
+  const alt = Number($('analytical-alt-slider').value);
+  const az = Number(e.target.value);
+  setCustomSolarAngle(alt, az);
+});
+
+document.querySelectorAll('[data-sun-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const p = btn.dataset.sunPreset;
+    if (p === 'equinox') selectSky('la_equinox_noon_pst');
+    else if (p === 'winter') selectSky('la_winter_noon_pst');
+    else if (p === 'summer') setCustomSolarAngle(79.4, 180.0);
+    else if (p === 'low') setCustomSolarAngle(20.0, 180.0);
+  });
 });
 
 // --- Resize & Render Loop ---
@@ -690,6 +1288,16 @@ async function init() {
     const { manifest, roomGeometry, results, glbBytes, verifiedHashes } = bundle;
 
     slatsRemovedHiddenSet = new Set(roomGeometry.simulation_component_contract.slats_removed_hidden_part_ids);
+
+    // Build cutaway-independent physical shadow enclosure & opaque shutter from canonical room_geometry.json
+    const shadowRig = buildPhysicalShadowEnclosure({
+      roomBoundsOptical: roomGeometry.room_bounds_optical_m,
+      apertureOptical: roomGeometry.window_mount.glazing_aperture_optical_m,
+    });
+    shadowEnclosure = shadowRig.enclosure;
+    opaqueShutter = shadowRig.opaqueShutter;
+    scene.add(shadowEnclosure);
+    scene.add(opaqueShutter);
 
     // Mount frozen CAD GLB at exact room_geometry.json transform [-0.60, +0.60, 0.0]
     const [gx, gy, gz] = roomGeometry.window_mount.glb_position_threejs_m;
@@ -726,12 +1334,12 @@ async function init() {
     });
     windowMount.add(gltf.scene);
 
-    // Verify all 51 named CAD solids are present in the loaded GLB
     if (cadNodes.size !== 51) {
       throw new Error(`Expected 51 named CAD parts in shade_full.glb, loaded ${cadNodes.size}`);
     }
 
     buildWorkplaneOverlay(roomGeometry);
+    buildLessonsAccordion();
 
     // Populate Provenance panel
     $('prov-bundle').textContent = manifest.bundle_id;
@@ -740,6 +1348,8 @@ async function init() {
     $('prov-m1').textContent = `PASS (max ${maxM1Diff.toFixed(2)} pp ≤ 1.0)`;
     const maxConv = Math.max(...results.convergence_audit.checks.map((c) => Math.max(c.mean_rel_delta, c.median_rel_delta)));
     $('prov-conv').textContent = `PASS (max ${(maxConv * 100).toFixed(2)}% < 5%)`;
+    const shutterMax = results.negative_controls.opaque_shuttered_aperture.max_lux;
+    $('prov-shutter').textContent = `PASS (${shutterMax.toFixed(4)} ≤ 0.2 lux)`;
     $('prov-glb').textContent = `${verifiedHashes.glb.slice(0, 14)}…`;
 
     $('integrity-badge').textContent = 'SHA-256 Verified';
@@ -750,6 +1360,7 @@ async function init() {
     const qMode = params.get('mode');
     const qSky = params.get('sky');
     const qState = params.get('state');
+    const qUnits = params.get('units');
     if (qSky) {
       if (!REQUIRED_SKY_CASES.includes(qSky)) {
         throw new Error(`Invalid URL sky parameter: "${qSky}"`);
@@ -768,14 +1379,21 @@ async function init() {
       }
       state.mode = qMode;
     }
+    if (qUnits) {
+      if (!UNIT_SYSTEMS.includes(qUnits)) {
+        throw new Error(`Invalid URL units parameter: "${qUnits}"`);
+      }
+      state.unitSystem = qUnits;
+    }
 
+    setUnitSystem(state.unitSystem);
     selectSky(state.sky);
     syncWindowStateButtons();
     syncModeSceneVisibility();
     setCameraPreset(state.mode === 'engineering' ? 'window' : state.mode === 'scientific' ? 'plan' : 'living');
     app.dataset.ready = 'true';
 
-    // Expose read-only inspection API for Playwright QA
+    // Expose read-only + controlled inspection API for Playwright QA
     window.__lwDaylight = {
       getState: () => ({ ...state, matched: isMatchedScientificConfig(), cadPartCount: cadNodes.size }),
       setMode,
@@ -783,6 +1401,12 @@ async function init() {
       selectWindowState,
       selectLayer,
       setCameraPreset,
+      setUnitSystem,
+      setAnalyticalPlane,
+      setDirectOnlyVisual,
+      setOpaqueWindow,
+      setAnalyticalOverlay,
+      setCustomSolarAngle,
       setFreeAngle: (deg) => {
         state.mode = 'engineering';
         state.freeAngleDeg = deg;
@@ -791,6 +1415,18 @@ async function init() {
       },
       getVisibleCadParts: () => Array.from(cadNodes.entries()).filter(([, m]) => m.visible).map(([id]) => id),
       getWindowMountPosition: () => windowMount.position.toArray(),
+      getSunVectorDiagnostics: () => ({
+        lightPosition: sunLight.position.toArray(),
+        targetPosition: sunLight.target.position.toArray(),
+        solar: getActiveSolarSpec(),
+        alignment: lastSunAlignment,
+      }),
+      getAnalyticalFootprint: () => lastFootprint,
+      getShadowEnclosureStatus: () => ({
+        enclosureVisible: Boolean(shadowEnclosure?.visible),
+        shutterVisible: Boolean(opaqueShutter?.visible),
+        occluderCount: shadowEnclosure?.children?.length ?? 0,
+      }),
     };
   } catch (err) {
     showFatalError('Dataset or CAD Verification Failed', err instanceof Error ? err.message : String(err));

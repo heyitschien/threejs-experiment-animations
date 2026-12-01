@@ -434,7 +434,15 @@ export function buildJapandiLivingRoom() {
   }
   furnishings.add(plant);
 
-  return { archShell, furnishings, lampLight, archCeiling: ceiling, archBeams: beamsGroup };
+  // Every interior mesh must receive shadows so no decorative object ignores opaque walls/ceiling
+  archShell.traverse((obj) => {
+    if (obj.isMesh) obj.receiveShadow = true;
+  });
+  furnishings.traverse((obj) => {
+    if (obj.isMesh) obj.receiveShadow = true;
+  });
+
+  return { archShell, furnishings, lampLight, washiMat, archCeiling: ceiling, archBeams: beamsGroup };
 }
 
 /**
@@ -461,21 +469,25 @@ export function buildScientificBareRoom() {
   const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 5.0), ceilMat);
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, 2.7, -2.5);
+  ceiling.receiveShadow = true;
   ceiling.name = 'sci_ceiling_plane';
   group.add(ceiling);
 
   const backWall = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.7), wallMat);
   backWall.position.set(0, 1.35, -5.0);
+  backWall.receiveShadow = true;
   group.add(backWall);
 
   const westWall = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 2.7), wallMat);
   westWall.rotation.y = Math.PI / 2;
   westWall.position.set(-2.0, 1.35, -2.5);
+  westWall.receiveShadow = true;
   group.add(westWall);
 
   const eastWall = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 2.7), wallMat);
   eastWall.rotation.y = -Math.PI / 2;
   eastWall.position.set(2.0, 1.35, -2.5);
+  eastWall.receiveShadow = true;
   group.add(eastWall);
 
   // Exact Honeybee south-wall aperture cutout at Z = 0: X in [-0.54, +0.54], Y in [0.82, 1.88]
@@ -488,6 +500,7 @@ export function buildScientificBareRoom() {
   for (const [w, h, px, py] of southPanels) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), southMat);
     p.position.set(px, py, 0.0);
+    p.receiveShadow = true;
     group.add(p);
   }
 
@@ -500,4 +513,93 @@ export function buildScientificBareRoom() {
   group.add(edges);
 
   return { group, sciCeiling: ceiling };
+}
+
+/**
+ * Build a watertight, camera-invisible physical shadow-occluder enclosure derived from
+ * canonical SI room_geometry.json bounds and glazing aperture.
+ *
+ * Uses colorWrite:false + depthWrite:false so orbiting cameras and overhead cutaway
+ * (Plan) views remain completely unobstructed while WebGLShadowMap still renders the
+ * full opaque ceiling, walls, and south wall with the exact 1.08 x 1.06 m glazing cutout.
+ * Also builds a toggleable opaque window shutter for negative-control validation.
+ */
+export function buildPhysicalShadowEnclosure({
+  roomBoundsOptical = { x: [-2.0, 2.0], y: [0.0, 5.0], z: [0.0, 2.7] },
+  apertureOptical = { x_range_m: [-0.54, 0.54], z_range_m: [0.82, 1.88] },
+} = {}) {
+  const enclosure = new THREE.Group();
+  enclosure.name = 'physical_shadow_enclosure';
+
+  const occluderMat = new THREE.MeshBasicMaterial({
+    colorWrite: false,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    shadowSide: THREE.DoubleSide,
+  });
+
+  const [xMin, xMax] = roomBoundsOptical.x;
+  const [, depth] = roomBoundsOptical.y;
+  const [, height] = roomBoundsOptical.z;
+  const width = xMax - xMin;
+  const [ax0, ax1] = apertureOptical.x_range_m;
+  const [ay0, ay1] = apertureOptical.z_range_m;
+
+  const t = 0.06; // 60 mm solid shadow barrier thickness (zero grazing-angle seam leaks)
+  const st = 0.035; // south wall shadow barrier sits strictly within Z in [-0.035, 0.0]
+
+  const addOccluder = (name, w, h, d, x, y, z) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), occluderMat);
+    mesh.name = name;
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = false;
+    enclosure.add(mesh);
+    return mesh;
+  };
+
+  // Ceiling slab (flush with south wall at Z = 0 so it never casts a false exterior overhang)
+  addOccluder('shadow_ceiling', width + 2 * t, t, depth + t, (xMin + xMax) / 2, height + t / 2, -depth / 2 - t / 2);
+  // Floor slab
+  addOccluder('shadow_floor', width + 2 * t, t, depth + t, (xMin + xMax) / 2, -t / 2, -depth / 2 - t / 2);
+  // North back wall (Z = -depth)
+  addOccluder('shadow_north_wall', width + 2 * t, height + 2 * t, t, (xMin + xMax) / 2, height / 2, -depth - t / 2);
+  // West wall (X = xMin)
+  addOccluder('shadow_west_wall', t, height + 2 * t, depth + t, xMin - t / 2, height / 2, -depth / 2 - t / 2);
+  // East wall (X = xMax)
+  addOccluder('shadow_east_wall', t, height + 2 * t, depth + t, xMax + t / 2, height / 2, -depth / 2 - t / 2);
+
+  // South wall (Z in [-0.035, 0.0]) with exact Honeybee glazing aperture cutout [ax0..ax1] x [ay0..ay1]
+  const belowH = ay0 + t;
+  addOccluder('shadow_south_below', width + 2 * t, belowH, st, (xMin + xMax) / 2, ay0 - belowH / 2, -st / 2);
+
+  const aboveH = height + t - ay1;
+  addOccluder('shadow_south_above', width + 2 * t, aboveH, st, (xMin + xMax) / 2, ay1 + aboveH / 2, -st / 2);
+
+  const westW = ax0 - (xMin - t);
+  const sideH = ay1 - ay0 + 0.02; // 10 mm vertical overlap into top/bottom slabs to seal corners
+  addOccluder('shadow_south_west', westW, sideH, st, xMin - t + westW / 2, (ay0 + ay1) / 2, -st / 2);
+
+  const eastW = xMax + t - ax1;
+  addOccluder('shadow_south_east', eastW, sideH, st, ax1 + eastW / 2, (ay0 + ay1) / 2, -st / 2);
+
+  // Toggleable visible + shadow-casting opaque window shutter for negative-control validation
+  const shutterMat = new THREE.MeshStandardMaterial({
+    color: 0x202428,
+    roughness: 0.96,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+    shadowSide: THREE.DoubleSide,
+  });
+  const opaqueShutter = new THREE.Mesh(
+    new THREE.BoxGeometry(ax1 - ax0 + 0.06, ay1 - ay0 + 0.06, 0.026),
+    shutterMat,
+  );
+  opaqueShutter.name = 'opaque_window_shutter';
+  opaqueShutter.position.set((ax0 + ax1) / 2, (ay0 + ay1) / 2, -0.016);
+  opaqueShutter.castShadow = true;
+  opaqueShutter.receiveShadow = true;
+  opaqueShutter.visible = false;
+
+  return { enclosure, opaqueShutter };
 }

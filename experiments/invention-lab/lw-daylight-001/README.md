@@ -1,9 +1,10 @@
-# LW-DAYLIGHT-001 — Living Room Daylight Laboratory (M3.1 + M3.2)
+# LW-DAYLIGHT-001 — Living Room Daylight Laboratory (M3.1–M3.4)
 
-Reproducible CAD-derived Living Room daylight experiment mounting the frozen 51-component **Living Window (`LW-SHADE-002`)** onto a **4.0 × 5.0 × 2.7 m** reference room using **Honeybee**, **Ladybug**, and calibrated native arm64 **Radiance 6.0.3**.
+Reproducible CAD-derived Living Room daylight experiment mounting the frozen 51-component **Living Window (`LW-SHADE-002`)** onto a **4.0 × 5.0 × 2.7 m** reference room using **Honeybee**, **Ladybug**, and calibrated native arm64 **RADIANCE 6.1a (LBNL)**.
 
-Full scientific report, convergence analysis, and M3.3 viewer handoff contract:
+Full scientific report, convergence analysis, and seven-lesson owner science walkthrough:
 - [docs/INVENTION-LAB-LW-DAYLIGHT-001-M3.md](../../../docs/INVENTION-LAB-LW-DAYLIGHT-001-M3.md)
+- [docs/INVENTION-LAB-LW-DAYLIGHT-001-GUIDE.md](../../../docs/INVENTION-LAB-LW-DAYLIGHT-001-GUIDE.md)
 
 ## Two-Process Architecture (Zero Environment Mixing)
 

@@ -1,27 +1,87 @@
 {
   "id": "LW-DAYLIGHT-001",
+  "milestone": "M3.4",
   "passed": true,
   "desktop_console_errors": 0,
   "mobile_console_errors": 0,
   "mobile_overflow_px": 0,
   "cad_parts_loaded": 51,
   "slats_removed_visible_parts": 38,
+  "lessons_count": 7,
   "subpath_mount_verified": true,
   "preview_package": {
     "file_count": 10,
-    "total_bytes": 4519287,
+    "total_bytes": 4567174,
     "max_file": "frozen/shade_full.glb",
     "max_file_bytes": 3391372,
     "cloudflare_25mib_limit_ok": true
   },
+  "physics_visual_checks": {
+    "equinox_sun_alignment_deg": 0,
+    "winter_sun_alignment_deg": 0,
+    "open_equinox_plan_luma": {
+      "meanLuma": 15.69,
+      "maxLuma": 203.93,
+      "brightPixelFraction": 0.1096
+    },
+    "open_winter_plan_luma": {
+      "meanLuma": 18.92,
+      "maxLuma": 197.89,
+      "brightPixelFraction": 0.1395
+    },
+    "opaque_shutter_plan_cutaway_luma": {
+      "meanLuma": 0,
+      "maxLuma": 0,
+      "brightPixelFraction": 0
+    },
+    "opaque_shutter_living_luma": {
+      "meanLuma": 0,
+      "maxLuma": 0,
+      "brightPixelFraction": 0
+    },
+    "us_customary_conversion": {
+      "unitsAttr": "us",
+      "mean": "94.9 fc",
+      "reach": "1.78 ft (1' 9\") → 4.08 ft (4' 1\")",
+      "legendSub": "Workplane Z = 2.62 ft · 285 sensors",
+      "siFarYAfter": 1.243784239290154
+    }
+  },
   "screenshots": [
     "desktop-architectural.png",
+    "desktop-direct-footprint-equinox.png",
+    "desktop-direct-footprint-winter.png",
+    "desktop-opaque-negative-control.png",
     "desktop-engineering.png",
     "desktop-scientific.png",
     "desktop-scientific-winter.png",
+    "desktop-educational-panel.png",
     "mobile-emulation.png"
   ],
   "negative_tests": {
+    "opaque_window_cutaway_visual_isolation": {
+      "passed": true,
+      "plan_cutaway_luma": {
+        "meanLuma": 0,
+        "maxLuma": 0,
+        "brightPixelFraction": 0
+      },
+      "living_view_luma": {
+        "meanLuma": 0,
+        "maxLuma": 0,
+        "brightPixelFraction": 0
+      }
+    },
+    "unmatched_custom_solar_angle_lockout": {
+      "passed": true,
+      "observed": {
+        "matched": "false",
+        "meanText": "Unavailable",
+        "radTrace": "Unavailable (unmatched)",
+        "hitsNorthWall": true,
+        "bannerHidden": false
+      }
+    },
     "unmatched_free_angle_lockout": {
       "passed": true,
       "observed": {
