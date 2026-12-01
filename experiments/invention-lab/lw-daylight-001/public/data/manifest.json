@@ -1,17 +1,18 @@
 {
+  "bundle_id": "lw-daylight-001-0d6c7a24871a1269",
   "id": "LW-DAYLIGHT-001",
   "outputs": {
     "illuminance_grid.csv": {
-      "bytes": 173127,
-      "sha256": "49f7f18ae61951c1d6e538656aa0b6991ab2feff7e0ea1192bbea52adb4f9cfe"
+      "bytes": 170765,
+      "sha256": "ea53d639111207570d6ed8310fbecb452e584e0f9bfc4b155766cfb657e105f9"
     },
     "illuminance_results.json": {
-      "bytes": 123211,
-      "sha256": "f442db976539b16ea87d32d589d1c24dce0f4ebc8b1acc039a94a782e4371901"
+      "bytes": 123318,
+      "sha256": "5ec7304a9b2c04c94e655990fbf22606dfa352a3a251e1203acb9054d5644d3b"
     },
     "room_geometry.json": {
-      "bytes": 98615,
-      "sha256": "1980924dec5fdb7f15b2b0964f19f251bc06ea037d6b16ebea0e023f900d68c1"
+      "bytes": 99712,
+      "sha256": "94bb3c03fe17f9fdf4f9906deaa195925a3483756e596711b7e2aecced42b1d7"
     }
   },
   "radiance_version": "RADIANCE 6.1a 2026-11-20 LBNL (6.1.84f888ec65)",

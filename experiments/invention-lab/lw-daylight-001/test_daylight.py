@@ -68,8 +68,18 @@ class ScenarioAndDatasetContractTests(unittest.TestCase):
             self.assertTrue(p.is_file(), f"Missing frozen CAD source: {rel_path}")
             self.assertEqual(_sha256(p), expected_sha)
 
-        # Verify scientific gates in illuminance_results.json
+        # Verify cross-file bundle_id and scenario_sha256 binding (rejects mixed-version bundles)
+        room_geom = json.loads((DATA_DIR / "room_geometry.json").read_text(encoding="utf-8"))
         results = json.loads((DATA_DIR / "illuminance_results.json").read_text(encoding="utf-8"))
+        self.assertTrue(manifest.get("bundle_id", "").startswith("lw-daylight-001-"))
+        self.assertEqual(room_geom["bundle_id"], manifest["bundle_id"])
+        self.assertEqual(results["bundle_id"], manifest["bundle_id"])
+        self.assertEqual(room_geom["scenario_sha256"], manifest["scenario_sha256"])
+        self.assertEqual(results["scenario_sha256"], manifest["scenario_sha256"])
+        self.assertEqual(len(room_geom["simulation_component_contract"]["slats_removed_hidden_part_ids"]), 13)
+        self.assertEqual(room_geom["simulation_component_contract"]["slats_removed_retained_opaque_count"], 35)
+
+        # Verify scientific gates in illuminance_results.json
         self.assertEqual(results["status"], "PASS")
         self.assertTrue(results["m1_direct_crosscheck"]["passed"])
         self.assertTrue(results["convergence_audit"]["passed"])

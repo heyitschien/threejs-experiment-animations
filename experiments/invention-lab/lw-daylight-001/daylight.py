@@ -462,10 +462,68 @@ def run_m1_direct_crosscheck(
     }
 
 
-def ensure_cad_extracted(cad_dir: Path, scenario_path: Path = SCENARIO_PATH) -> dict[str, Any]:
+def _atomic_write_bytes(target: Path, payload: bytes) -> None:
+    """Write bytes atomically via temp file + fsync + os.replace so readers never see partial files."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target.parent / f".{target.name}.tmp.{os.getpid()}.{time.time_ns()}"
+    try:
+        with tmp_path.open("wb") as fh:
+            fh.write(payload)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, target)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _verify_cached_cad_manifest(cad_dir: Path, scenario: dict[str, Any]) -> dict[str, Any] | None:
+    """Verify pinned frozen CAD source hashes AND all cached .rad artifact hashes before reusing cache."""
+    # Always verify pinned frozen CAD source files in repo (fail-closed on tampering)
+    expected_sources = scenario["cad_source"]["pinned_hashes"]
+    for rel_path, expected_sha in sorted(expected_sources.items()):
+        src_path = REPO_ROOT / rel_path
+        require(src_path.is_file(), f"Missing frozen CAD source file: {rel_path}")
+        actual_sha = sha256_file(src_path)
+        require(actual_sha == expected_sha, f"Frozen CAD source hash mismatch for {rel_path}")
+
     manifest_path = cad_dir / "cad_extraction_manifest.json"
-    if manifest_path.is_file():
-        return json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not manifest_path.is_file():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+    if manifest.get("verified_source_hashes") != expected_sources:
+        return None
+    poses = manifest.get("poses")
+    if not isinstance(poses, dict):
+        return None
+    for pose_id in ("pose_000", "nominal_025", "pose_060"):
+        pinfo = poses.get(pose_id)
+        if not isinstance(pinfo, dict):
+            return None
+        for rad_key, sha_key in (
+            ("frame_hardware_rad", "frame_hardware_sha256"),
+            ("slats_rad", "slats_sha256"),
+        ):
+            rad_name = pinfo.get(rad_key)
+            exp_sha = pinfo.get(sha_key)
+            if not rad_name or not exp_sha:
+                return None
+            rad_path = cad_dir / rad_name
+            if not rad_path.is_file() or sha256_file(rad_path) != exp_sha:
+                return None
+    return manifest
+
+
+def ensure_cad_extracted(cad_dir: Path, scenario_path: Path = SCENARIO_PATH) -> dict[str, Any]:
+    scenario = load_scenario(scenario_path)
+    verified = _verify_cached_cad_manifest(cad_dir, scenario)
+    if verified is not None:
+        return verified
     cad_py = os.environ.get("CADQUERY_PYTHON", "").strip()
     require(bool(cad_py), "CADQUERY_PYTHON must be exported to extract frozen CAD STEP poses")
     proc = subprocess.run(
@@ -477,7 +535,9 @@ def ensure_cad_extracted(cad_dir: Path, scenario_path: Path = SCENARIO_PATH) -> 
     )
     if proc.returncode != 0:
         raise RuntimeError(f"CAD extraction failed: {proc.stderr}")
-    return json.loads(manifest_path.read_text(encoding="utf-8"))
+    verified_after = _verify_cached_cad_manifest(cad_dir, scenario)
+    require(verified_after is not None, "Extracted CAD manifest failed post-extraction hash verification")
+    return verified_after
 
 
 def run_doctor(scenario_path: Path = SCENARIO_PATH) -> dict[str, Any]:
@@ -809,12 +869,29 @@ def run_study(data_out: Path, work_dir: Path, cad_dir: Path | None = None) -> di
         "invalid_slat_state_rejected": {"passed": invalid_state_rejected},
     }
 
-    # Emit viewer-ready room_geometry.json (optical + Three.js [X, Z, -Y] mapping)
+    # Emit viewer-ready room_geometry.json, illuminance_grid.csv, illuminance_results.json,
+    # and manifest.json atomically with a shared content-addressed bundle_id + scenario_sha256
+    # so incomplete or mixed-version datasets are rejected fail-closed by the viewer.
+    scenario_sha = sha256_file(SCENARIO_PATH)
+    bundle_seed = {
+        "scenario_sha256": scenario_sha,
+        "verified_cad_source_hashes": cad_manifest["verified_source_hashes"],
+        "radiance_version": rad_ver,
+        "octree_hashes": {
+            cid: {sid: sky_results[cid]["states"][sid]["octree_sha256"] for sid in sorted(sky_results[cid]["states"])}
+            for cid in sorted(sky_results)
+        },
+    }
+    bundle_id = "lw-daylight-001-" + sha256_bytes(json.dumps(bundle_seed, sort_keys=True).encode("utf-8"))[:16]
+
     rm = scenario["room"]
     ap = rm["glazing_aperture_m"]
+    slat_ids = [f"shade.slat_rotor_{i:02d}" for i in range(1, int(scenario["cad_source"]["expected_slat_count"]) + 1)]
     room_geometry = {
         "schema_version": 1,
         "id": scenario["id"],
+        "bundle_id": bundle_id,
+        "scenario_sha256": scenario_sha,
         "coordinate_contract": scenario["coordinate_contract"],
         "room_bounds_optical_m": {
             "x": rm["x_range_m"],
@@ -838,6 +915,17 @@ def run_study(data_out: Path, work_dir: Path, cad_dir: Path | None = None) -> di
                 "shade_full_glb_position_threejs_m"
             ],
         },
+        "simulation_component_contract": {
+            "total_cad_solids": int(scenario["cad_source"]["expected_part_count"]),
+            "excluded_glazing_parts": list(scenario["cad_source"]["excluded_glazing_parts"]),
+            "slats_removed_hidden_part_ids": slat_ids,
+            "slats_removed_retained_opaque_count": 35,
+            "note": (
+                "In slats_removed, ONLY the 13 shade.slat_rotor_01..13 solids are omitted from the "
+                "Radiance octree; all 35 non-slat opaque CAD solids (frame, timber trim, vents, supports, "
+                "mounts, stops, coupler, handle, washers) remain present alongside the single T_vis=0.70 glass aperture."
+            ),
+        },
         "material_assumptions": scenario["material_assumptions"],
         "sensor_grid": {
             "z_optical_m": scenario["workplane_sensor_grid"]["z_m"],
@@ -848,21 +936,23 @@ def run_study(data_out: Path, work_dir: Path, cad_dir: Path | None = None) -> di
             "sensors": sensors,
         },
     }
-    room_geom_path = data_out / "room_geometry.json"
-    room_geom_path.write_text(json.dumps(room_geometry, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    room_geom_bytes = (json.dumps(room_geometry, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
-    # Emit tidy illuminance_grid.csv
-    csv_path = data_out / "illuminance_grid.csv"
-    with csv_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(csv_rows)
+    # Serialize tidy illuminance_grid.csv in memory for atomic write
+    import io
+    csv_buf = io.StringIO()
+    writer = csv.DictWriter(csv_buf, fieldnames=list(csv_rows[0].keys()), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(csv_rows)
+    csv_bytes = csv_buf.getvalue().encode("utf-8")
 
     # Emit consolidated illuminance_results.json
     overall_passed = bool(m1_check["passed"] and conv_passed and neg_controls["passed"])
     results_payload = {
         "schema_version": 1,
         "id": scenario["id"],
+        "bundle_id": bundle_id,
+        "scenario_sha256": scenario_sha,
         "status": "PASS" if overall_passed else "FAIL",
         "elapsed_sec": round(time.monotonic() - t0, 3),
         "radiance_version": rad_ver,
@@ -890,26 +980,34 @@ def run_study(data_out: Path, work_dir: Path, cad_dir: Path | None = None) -> di
         "negative_controls": neg_controls,
         "claims": scenario["claims"],
     }
-    results_path = data_out / "illuminance_results.json"
-    results_path.write_text(json.dumps(results_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    results_bytes = (json.dumps(results_payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
-    # Emit atomic provenance manifest.json
+    # Publish data artifacts atomically first, then publish manifest.json LAST atomically
+    room_geom_path = data_out / "room_geometry.json"
+    results_path = data_out / "illuminance_results.json"
+    csv_path = data_out / "illuminance_grid.csv"
+    manifest_path = data_out / "manifest.json"
+
+    _atomic_write_bytes(room_geom_path, room_geom_bytes)
+    _atomic_write_bytes(results_path, results_bytes)
+    _atomic_write_bytes(csv_path, csv_bytes)
+
     manifest_payload = {
         "schema_version": 1,
         "id": scenario["id"],
+        "bundle_id": bundle_id,
         "status": results_payload["status"],
         "radiance_version": rad_ver,
-        "scenario_sha256": sha256_file(SCENARIO_PATH),
+        "scenario_sha256": scenario_sha,
         "verified_cad_source_hashes": cad_manifest["verified_source_hashes"],
         "outputs": {
-            "room_geometry.json": {"bytes": room_geom_path.stat().st_size, "sha256": sha256_file(room_geom_path)},
-            "illuminance_results.json": {"bytes": results_path.stat().st_size, "sha256": sha256_file(results_path)},
-            "illuminance_grid.csv": {"bytes": csv_path.stat().st_size, "sha256": sha256_file(csv_path)},
+            "room_geometry.json": {"bytes": len(room_geom_bytes), "sha256": sha256_bytes(room_geom_bytes)},
+            "illuminance_results.json": {"bytes": len(results_bytes), "sha256": sha256_bytes(results_bytes)},
+            "illuminance_grid.csv": {"bytes": len(csv_bytes), "sha256": sha256_bytes(csv_bytes)},
         },
     }
-    (data_out / "manifest.json").write_text(
-        json.dumps(manifest_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    manifest_bytes = (json.dumps(manifest_payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    _atomic_write_bytes(manifest_path, manifest_bytes)
     return results_payload
 
 

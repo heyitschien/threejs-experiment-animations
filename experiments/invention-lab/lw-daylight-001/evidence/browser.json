@@ -1,0 +1,55 @@
+{
+  "id": "LW-DAYLIGHT-001",
+  "passed": true,
+  "desktop_console_errors": 0,
+  "mobile_console_errors": 0,
+  "mobile_overflow_px": 0,
+  "cad_parts_loaded": 51,
+  "slats_removed_visible_parts": 38,
+  "subpath_mount_verified": true,
+  "preview_package": {
+    "file_count": 10,
+    "total_bytes": 4519287,
+    "max_file": "frozen/shade_full.glb",
+    "max_file_bytes": 3391372,
+    "cloudflare_25mib_limit_ok": true
+  },
+  "screenshots": [
+    "desktop-architectural.png",
+    "desktop-engineering.png",
+    "desktop-scientific.png",
+    "desktop-scientific-winter.png",
+    "mobile-emulation.png"
+  ],
+  "negative_tests": {
+    "unmatched_free_angle_lockout": {
+      "passed": true,
+      "observed": {
+        "matched": "false",
+        "bannerHidden": false,
+        "meanText": "Unavailable"
+      }
+    },
+    "invalid_url_selection": {
+      "passed": true,
+      "observed": {
+        "bannerHidden": false,
+        "msg": "Invalid URL window state parameter: \"pose_090\""
+      }
+    },
+    "missing_asset_404": {
+      "passed": true,
+      "observed": {
+        "bannerHidden": false,
+        "msg": "./data/illuminance_results.json: HTTP 404"
+      }
+    },
+    "stale_manifest_hash": {
+      "passed": true,
+      "observed": {
+        "bannerHidden": false,
+        "msg": "Stale or tampered data/manifest.json (expected 533b6f0f0a13, got 7190a9bcbe50)"
+      }
+    }
+  }
+}

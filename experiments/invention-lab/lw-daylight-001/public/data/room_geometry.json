@@ -1,4 +1,5 @@
 {
+  "bundle_id": "lw-daylight-001-0d6c7a24871a1269",
   "coordinate_contract": {
     "cad_to_room_transform": {
       "formula": "[X_cad*0.001 - 0.60, Y_cad*0.001, Z_cad*0.001 + 0.60]",
@@ -65,6 +66,7 @@
       -0.0
     ]
   },
+  "scenario_sha256": "47f42189f7a713fe5ff66652e314ecc52460e386575c81784f10b537f5447cae",
   "schema_version": 1,
   "sensor_grid": {
     "sensors": [
@@ -5774,6 +5776,31 @@
     "y_count": 19,
     "y_threejs_m": 0.8,
     "z_optical_m": 0.8
+  },
+  "simulation_component_contract": {
+    "excluded_glazing_parts": [
+      "window.glazing_outer",
+      "window.glazing_inner",
+      "window.glazing_spacer"
+    ],
+    "note": "In slats_removed, ONLY the 13 shade.slat_rotor_01..13 solids are omitted from the Radiance octree; all 35 non-slat opaque CAD solids (frame, timber trim, vents, supports, mounts, stops, coupler, handle, washers) remain present alongside the single T_vis=0.70 glass aperture.",
+    "slats_removed_hidden_part_ids": [
+      "shade.slat_rotor_01",
+      "shade.slat_rotor_02",
+      "shade.slat_rotor_03",
+      "shade.slat_rotor_04",
+      "shade.slat_rotor_05",
+      "shade.slat_rotor_06",
+      "shade.slat_rotor_07",
+      "shade.slat_rotor_08",
+      "shade.slat_rotor_09",
+      "shade.slat_rotor_10",
+      "shade.slat_rotor_11",
+      "shade.slat_rotor_12",
+      "shade.slat_rotor_13"
+    ],
+    "slats_removed_retained_opaque_count": 35,
+    "total_cad_solids": 51
   },
   "window_mount": {
     "frame_bounds_optical_m": {

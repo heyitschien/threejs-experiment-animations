@@ -33,6 +33,14 @@ set +a
   --data-out experiments/invention-lab/lw-daylight-001/public/data \
   --work-dir /tmp/lw-daylight-001-work
 
-# 4. Run contract, manifest, and dataset integrity tests
+# 4. Run Python contract, manifest, and dataset integrity tests
 "$LAB_OPTICS_PYTHON" -m unittest -v experiments/invention-lab/lw-daylight-001/test_daylight.py
+
+# 5. Run M3.3 viewer unit tests, Vite build, and Playwright desktop/mobile/negative QA
+"$LAB_NODE" --test experiments/invention-lab/lw-daylight-001/spec.test.mjs
+"$LAB_NODE" node_modules/vite/bin/vite.js build --config experiments/invention-lab/lw-daylight-001/vite.config.mjs
+PLAYWRIGHT_BROWSERS_PATH=0 "$LAB_NODE" experiments/invention-lab/lw-daylight-001/browser.mjs
+
+# 6. Serve built interactive Living Room viewer locally on port 4183
+"$LAB_NODE" experiments/invention-lab/lw-daylight-001/serve.mjs
 ```
