@@ -22,6 +22,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import platform
 import shutil
 import subprocess
@@ -60,7 +61,9 @@ TOLERANCES: dict[str, float] = {
 
 RADIANCE_REQUIRED_BINARIES = ("oconv", "rtrace")
 RADIANCE_OPTIONAL_BINARIES = ("gensky", "gendaylit", "rpict", "rcalc", "rfluxmtx")
-LBT_PYTHON_PACKAGES = ("ladybug", "honeybee", "honeybee_radiance", "lbt_recipes")
+LBT_REQUIRED_PYTHON_PACKAGES = ("ladybug", "honeybee", "honeybee_radiance", "honeybee_radiance_command")
+LBT_OPTIONAL_PYTHON_PACKAGES = ("lbt_recipes",)
+LBT_PYTHON_PACKAGES = LBT_REQUIRED_PYTHON_PACKAGES + LBT_OPTIONAL_PYTHON_PACKAGES
 RADIANCE_COMMON_DIRS = (
     "/usr/local/radiance/bin",
     "/opt/radiance/bin",
@@ -801,24 +804,102 @@ def prepare_fixture(out_dir: Path) -> dict[str, Any]:
     return manifest
 
 
+def _resolve_lab_radiance_bin() -> Path | None:
+    raw = os.environ.get("LAB_RADIANCE_BIN", "").strip()
+    if not raw:
+        return None
+    if raw.startswith("~"):
+        raise ValueError("LAB_RADIANCE_BIN must be an absolute path without tilde expansion")
+    p = Path(raw).resolve()
+    return p if p.is_dir() else None
+
+
+def _resolve_raypath(rad_bin_dir: Path | None = None) -> str | None:
+    raw = os.environ.get("RAYPATH", "").strip()
+    if raw:
+        if any(seg.startswith("~") for seg in raw.split(":")):
+            raise ValueError("RAYPATH segments must be absolute paths (or '.') without tilde expansion")
+        return raw
+    rad_lib_raw = os.environ.get("LAB_RADIANCE_LIB", "").strip()
+    if rad_lib_raw:
+        if rad_lib_raw.startswith("~"):
+            raise ValueError("LAB_RADIANCE_LIB must be an absolute path without tilde expansion")
+        lib_dir = Path(rad_lib_raw).resolve()
+        if lib_dir.is_dir():
+            return f".:{lib_dir}"
+    if rad_bin_dir is not None:
+        sibling_lib = (rad_bin_dir.parent / "lib").resolve()
+        if sibling_lib.is_dir():
+            return f".:{sibling_lib}"
+    return None
+
+
+def build_radiance_env(oconv_bin: str | None = None) -> dict[str, str]:
+    """Construct explicit per-process environment for Radiance subprocesses (no shell expansion)."""
+    env = dict(os.environ)
+    rad_bin_dir = _resolve_lab_radiance_bin()
+    if rad_bin_dir is None and oconv_bin:
+        cand = Path(oconv_bin).resolve().parent
+        if cand.is_dir():
+            rad_bin_dir = cand
+    if rad_bin_dir is not None:
+        existing_path = env.get("PATH", "")
+        path_parts = [p for p in existing_path.split(":") if p]
+        if str(rad_bin_dir) not in path_parts:
+            env["PATH"] = f"{rad_bin_dir}:{existing_path}" if existing_path else str(rad_bin_dir)
+    raypath = _resolve_raypath(rad_bin_dir)
+    if raypath:
+        env["RAYPATH"] = raypath
+    return env
+
+
+def _find_binary(name: str) -> str | None:
+    rad_bin_dir = _resolve_lab_radiance_bin()
+    if rad_bin_dir is not None:
+        candidate = rad_bin_dir / name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    hit = shutil.which(name)
+    if hit:
+        return hit
+    for d in RADIANCE_COMMON_DIRS:
+        candidate = Path(d) / name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+def _find_lbt_cli(name: str) -> bool:
+    venv_bin = Path(sys.executable).resolve().parent / name
+    if venv_bin.is_file() and os.access(venv_bin, os.X_OK):
+        return True
+    return shutil.which(name) is not None
+
+
 def probe_environment() -> dict[str, Any]:
     """Non-invasive read-only probe for arm64, Python 3.12, Radiance, and LBT."""
-    radiance_bins: dict[str, bool] = {}
-    for name in RADIANCE_REQUIRED_BINARIES + RADIANCE_OPTIONAL_BINARIES:
-        found = shutil.which(name) is not None
-        if not found:
-            for d in RADIANCE_COMMON_DIRS:
-                if (Path(d) / name).is_file():
-                    found = True
-                    break
-        radiance_bins[name] = found
+    rad_bin_dir = _resolve_lab_radiance_bin()
+    raypath = _resolve_raypath(rad_bin_dir)
 
-    lbt_clis = {name: (shutil.which(name) is not None) for name in ("ladybug", "honeybee")}
+    radiance_bins: dict[str, bool] = {
+        name: (_find_binary(name) is not None)
+        for name in (RADIANCE_REQUIRED_BINARIES + RADIANCE_OPTIONAL_BINARIES)
+    }
+
+    lbt_clis = {name: _find_lbt_cli(name) for name in ("ladybug", "honeybee")}
     lbt_pkgs = {pkg: (importlib.util.find_spec(pkg) is not None) for pkg in LBT_PYTHON_PACKAGES}
 
     missing_required_bins = [b for b in RADIANCE_REQUIRED_BINARIES if not radiance_bins[b]]
     missing_optional_bins = [b for b in RADIANCE_OPTIONAL_BINARIES if not radiance_bins[b]]
-    missing_pkgs = [p for p in LBT_PYTHON_PACKAGES if not lbt_pkgs[p]]
+    missing_required_pkgs = [p for p in LBT_REQUIRED_PYTHON_PACKAGES if not lbt_pkgs[p]]
+    missing_optional_pkgs = [p for p in LBT_OPTIONAL_PYTHON_PACKAGES if not lbt_pkgs[p]]
+
+    rayinit_present = False
+    if raypath:
+        for seg in raypath.split(":"):
+            if seg and seg != "." and (Path(seg) / "rayinit.cal").is_file():
+                rayinit_present = True
+                break
 
     return {
         "benchmark_id": BENCHMARK_ID,
@@ -829,26 +910,21 @@ def probe_environment() -> dict[str, Any]:
             "python_version": platform.python_version(),
             "is_python_312": sys.version_info[:2] == (3, 12),
         },
+        "runtime_config": {
+            "lab_radiance_bin_set": rad_bin_dir is not None,
+            "raypath_configured": raypath is not None,
+            "rayinit_cal_present": rayinit_present,
+        },
         "radiance_binaries_present": radiance_bins,
         "lbt_cli_present": lbt_clis,
         "lbt_python_packages_present": lbt_pkgs,
         "radiance_ready_for_direct_smoke": len(missing_required_bins) == 0,
-        "honeybee_ready": len(missing_required_bins) == 0 and len(missing_pkgs) == 0,
+        "honeybee_ready": len(missing_required_bins) == 0 and len(missing_required_pkgs) == 0,
         "missing_required_binaries": missing_required_bins,
         "missing_optional_binaries": missing_optional_bins,
-        "missing_python_packages": missing_pkgs,
+        "missing_python_packages": missing_required_pkgs,
+        "missing_optional_python_packages": missing_optional_pkgs,
     }
-
-
-def _find_binary(name: str) -> str | None:
-    hit = shutil.which(name)
-    if hit:
-        return hit
-    for d in RADIANCE_COMMON_DIRS:
-        candidate = Path(d) / name
-        if candidate.is_file():
-            return str(candidate)
-    return None
 
 
 def _run_radiance_case(
@@ -861,10 +937,12 @@ def _run_radiance_case(
 ) -> dict[str, Any]:
     oct_path = out_dir / f"{case_name}.oct"
     pts_bytes = (out_dir / "sensors.pts").read_bytes()
+    rad_env = build_radiance_env(oconv_bin)
 
     oconv_proc = subprocess.run(
         [oconv_bin, *rad_files],
         cwd=out_dir,
+        env=rad_env,
         capture_output=True,
         check=False,
         timeout=30,
@@ -876,6 +954,7 @@ def _run_radiance_case(
     rtrace_proc = subprocess.run(
         [rtrace_bin, *RTRACE_DIRECT_ARGS, str(oct_path.name)],
         cwd=out_dir,
+        env=rad_env,
         input=pts_bytes,
         capture_output=True,
         check=False,
@@ -918,8 +997,9 @@ def run_smoke(out_dir: Path) -> dict[str, Any]:
         )
         return report
 
+    rad_env = build_radiance_env(oconv_bin)
     rtrace_ver_proc = subprocess.run(
-        [rtrace_bin, "-version"], capture_output=True, text=True, check=False, timeout=10
+        [rtrace_bin, "-version"], env=rad_env, capture_output=True, text=True, check=False, timeout=10
     )
     radiance_version = (rtrace_ver_proc.stdout or rtrace_ver_proc.stderr).strip()
 

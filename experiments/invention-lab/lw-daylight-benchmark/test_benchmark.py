@@ -227,6 +227,7 @@ class FixtureAndEvaluationTests(unittest.TestCase):
     def test_smoke_reports_not_run_when_radiance_absent(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             with (
+                mock.patch.dict(benchmark.os.environ, {"LAB_RADIANCE_BIN": ""}, clear=False),
                 mock.patch.object(benchmark.shutil, "which", return_value=None),
                 mock.patch.object(benchmark, "RADIANCE_COMMON_DIRS", ()),
             ):

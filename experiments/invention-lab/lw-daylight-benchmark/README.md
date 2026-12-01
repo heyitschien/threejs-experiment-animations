@@ -59,19 +59,35 @@ python3.12 experiments/invention-lab/lw-daylight-benchmark/benchmark.py prepare 
 python3.12 experiments/invention-lab/lw-daylight-benchmark/benchmark.py smoke --out /tmp/lw-m2-bench-smoke
 ```
 
-## Local UI Handoff & Post-Provisioning Verification Checklist
+## Post-Provisioning Calibration & Reusable Demo (M2 Completed)
 
-Ready for owner-approved local provisioning in a **separate isolated M2 optical venv** (do **not** touch the frozen CadQuery CAD venv or global config). Perform the following in local UI after owner approval:
+The isolated native arm64 optical stack (LBNL Radiance 6.0.3 `rad6R0P3` + 16 hash-locked Python 3.12 wheels in `requirements-optics-macos-arm64.lock`) is provisioned outside Git and calibrated. Full provenance, actual measurements, plain-English operating guide, rollback steps, and M2.3 scoped access proposal are recorded in:
+- [`docs/INVENTION-LAB-M2-OPTICS-CALIBRATION.md`](../../../docs/INVENTION-LAB-M2-OPTICS-CALIBRATION.md)
+- [`docs/INVENTION-LAB-M2-OPTICS-PREFLIGHT.md`](../../../docs/INVENTION-LAB-M2-OPTICS-PREFLIGHT.md)
+- [`runtime-provenance.json`](runtime-provenance.json)
 
-1. Recover the blocked M2 preflight plan separately per **Issue #53**.
-2. Install pinned arm64 Radiance (recording exact release/tag & SHA-256) and isolated Python 3.12 venv with pinned `ladybug-core`, `honeybee-core`, and `honeybee-radiance` (keeping `CADQUERY_PYTHON` untouched).
-3. Verify probe flips to ready:
-   ```bash
-   /path/to/.venv-m2-optical/bin/python experiments/invention-lab/lw-daylight-benchmark/benchmark.py probe
-   ```
-4. Execute strict Radiance analytical smoke into a fresh scratch directory and verify `status == "PASS"`:
-   ```bash
-   /path/to/.venv-m2-optical/bin/python experiments/invention-lab/lw-daylight-benchmark/benchmark.py smoke \
-     --out /tmp/lw-m2-smoke-verify --require-radiance
-   ```
-5. Build a small Honeybee parity script consuming the emitted `benchmark_spec.json` (identical `scene.blockers`, `opaque_black` modifier, `scene.sensors`, and `-I+ -h -ab 0 -dc 1 -dt 0 -dj 0`) and confirm `<= 1.0%` lit / `<= 1.0 lux` dark parity before starting Living Room M2 daylight runs.
+```bash
+# Source machine-local lab environment (outside Git; mode 0600)
+set -a
+source "$HOME/.config/invention-lab/env"
+set +a
+
+# 1. Verify runtime readiness (uses LAB_RADIANCE_BIN + RAYPATH without PATH edits)
+"$LAB_OPTICS_PYTHON" experiments/invention-lab/lw-daylight-benchmark/benchmark.py probe
+
+# 2. Run strict direct Radiance analytical smoke
+"$LAB_OPTICS_PYTHON" experiments/invention-lab/lw-daylight-benchmark/benchmark.py smoke \
+  --out /tmp/lw-m2-smoke-verify --require-radiance
+
+# 3. Run full Ladybug + Radiance + Uniform Sky + Honeybee parity calibration suite
+"$LAB_OPTICS_PYTHON" experiments/invention-lab/lw-daylight-benchmark/calibrate.py \
+  --out /tmp/lw-m2-calibration
+
+# 4. Run reusable Python -> Honeybee -> Radiance slat aperture numerical demo
+"$LAB_OPTICS_PYTHON" experiments/invention-lab/lw-daylight-benchmark/slat_aperture_demo.py \
+  --out /tmp/lw-m2-slat-demo --angles 0,25,60
+
+# 5. Run all 16 unit + live calibration tests
+"$LAB_OPTICS_PYTHON" -m unittest discover \
+  -s experiments/invention-lab/lw-daylight-benchmark -p "test_*.py" -v
+```
