@@ -1,0 +1,29 @@
+{
+  "id": "LW-DAYLIGHT-001",
+  "outputs": {
+    "illuminance_grid.csv": {
+      "bytes": 173127,
+      "sha256": "49f7f18ae61951c1d6e538656aa0b6991ab2feff7e0ea1192bbea52adb4f9cfe"
+    },
+    "illuminance_results.json": {
+      "bytes": 123211,
+      "sha256": "f442db976539b16ea87d32d589d1c24dce0f4ebc8b1acc039a94a782e4371901"
+    },
+    "room_geometry.json": {
+      "bytes": 98615,
+      "sha256": "1980924dec5fdb7f15b2b0964f19f251bc06ea037d6b16ebea0e023f900d68c1"
+    }
+  },
+  "radiance_version": "RADIANCE 6.1a 2026-11-20 LBNL (6.1.84f888ec65)",
+  "scenario_sha256": "47f42189f7a713fe5ff66652e314ecc52460e386575c81784f10b537f5447cae",
+  "schema_version": 1,
+  "status": "PASS",
+  "verified_cad_source_hashes": {
+    "experiments/invention-lab/lw-shade-002/public/assets/cad.json": "88cffa9bad2659dcb3ebe1a8290ed8f37e60e6e3ec813c2adb077be4041fc475",
+    "experiments/invention-lab/lw-shade-002/public/assets/nominal_025.step": "3edc70ff428277844b7dafda050af087f9732d8bfc0e8e0657d389f6470dc499",
+    "experiments/invention-lab/lw-shade-002/public/assets/pose_000.step": "59a9d30231ac870574faec2535c55cc7f7aa0e4a6e12063c9a1198a8a22e8c62",
+    "experiments/invention-lab/lw-shade-002/public/assets/pose_060.step": "603a580b526a2349c9a8e618c77ae344650a5de96d54a0c9864586ccbf8e5be4",
+    "experiments/invention-lab/lw-shade-002/public/assets/shade_full.glb": "35ade8f96658194da73e0feeb15bdc965d0b34c527546013e43f4f5d9a53b86f",
+    "experiments/invention-lab/lw-shade-002/public/assets/spec.json": "f77981fbd8ecc4da8ab254ff2e63371d03313ae4feb885f8a9ba6fafdc4193f2"
+  }
+}
