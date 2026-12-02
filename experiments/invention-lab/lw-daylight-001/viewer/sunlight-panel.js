@@ -282,13 +282,22 @@ export function renderSunlightDiagram(svgRoot, {
       }, 'Opaque Shutter Closed — 0 Direct Sun Inside'));
     }
   } else {
+    const belowHorizon = footprint.altitudeDeg <= 0;
     svgRoot.appendChild(el('text', {
       x: (originX + roomRightX) / 2,
-      y: (ceilY + floorY) / 2 + 3,
+      y: (ceilY + floorY) / 2 - 4,
       'text-anchor': 'middle',
       'font-size': 10,
+      'font-weight': '600',
       fill: '#5c554c',
-    }, 'Sun Behind South Wall — No Direct Entry'));
+    }, belowHorizon ? 'Sun Below Horizon (Night · PST)' : 'Sun North of South Wall (Non-Incident)'));
+    svgRoot.appendChild(el('text', {
+      x: (originX + roomRightX) / 2,
+      y: (ceilY + floorY) / 2 + 12,
+      'text-anchor': 'middle',
+      'font-size': 8.6,
+      fill: '#6e655b',
+    }, belowHorizon ? 'Direct sunlight off — 0 direct entry' : `Azimuth ${footprint.azimuthDeg.toFixed(1)}° — 0 direct entry through south aperture`));
   }
 
   // Opaque structural shell: Ceiling, Floor, North wall, South wall above/below glazing

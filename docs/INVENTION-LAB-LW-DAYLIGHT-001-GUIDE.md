@@ -169,3 +169,20 @@ Do **not** extrapolate this study beyond what was actually calculated:
 - **No ventilation / airflow (`CFD`)** — natural ventilation through the upper/lower window vents belongs to the next chapter (Issues [#46](https://github.com/heyitschien/threejs-experiment-animations/issues/46) and [#47](https://github.com/heyitschien/threejs-experiment-animations/issues/47)).
 
 **Hands-on experiment:** Click **Lesson 7 → Run Opaque-Window Negative Control** in the viewer (or turn on **Direct Sun Only** + **Opaque Window Shutter** in **Overhead Plan** cutaway view) to verify visually that opaque boundaries hold even when the ceiling is cut away for inspection.
+
+---
+
+## Observatory Companion Mini-Lesson (Lesson 8): Daily Solar Path, Time of Day & Moving Shadows
+
+Following our enduring [Scientific Visualization Principle](./INVENTION-LAB-ENGINEERING-ARCHITECTURE.md#2-one-authoritative-design-multiple-scientific-representations-traceable-evidence) (*"the visualization is an expression of the mathematical model, not an independent interpretation of it"*), the **Interactive Solar Observatory** (`M3.5`) renders a precomputed **Ladybug** solar ephemeris (`public/data/solar_ephemeris.json`, `ladybug-core 0.45.5`, 5-minute fixed `UTC-8 PST` samples across **Mar 21**, **Jun 21**, and **Dec 21**) directly around our `4 × 5 × 2.7 m` room:
+
+- **East → South → West daily sweep:** Because Earth rotates `15°` per hour, the morning sun rises in the **East (`+X`)**, driving indoor window shadows and floor patches **Westward**; at midday it passes near **South (`−Y` optical / `+Z` Three.js)**; in the afternoon it moves **West (`−X`)**, sweeping sunlight **Eastward** across the room.
+- **Why three seasonal paths stack vertically:**
+  - **Summer Solstice (`Jun 21`):** Rises in the **North-East** (`04:44 PST`, `az 61°`), climbs steeply to `79.3°` at noon (`12:00 PST`), and sets in the **North-West** (`19:06 PST`, `az 299°`). For `92` five-minute morning/evening samples, the sun is above the horizon yet **North of the south wall** — visible on the celestial path while sending **zero** direct rays through the south window.
+  - **Vernal Equinox (`Mar 21`):** Rises nearly due East (`05:56 PST`), peaks at `56.5°` (`12:00 PST`, verified Radiance case), and sets due West (`18:04 PST`).
+  - **Winter Solstice (`Dec 21`):** Rises South-East (`06:57 PST`, `az 119°`), stays low at `32.5°` (`12:00 PST`, verified Radiance case), and sets South-West (`16:46 PST`, `az 242°`) — driving the deepest floor sunlight penetration all day.
+- **Night & non-incident guardrails:** When solar altitude `α ≤ 0°`, the visible sun marker hides, direct sunlight switches off (`intensity = 0`), and the analytical footprint clears. The `5.6 m` celestial sphere and sun marker diameter are illustrative instrument scales (non-occluding, zero extra light sources), while their directional vector matches the Three.js directional sun and Ladybug vector to `< 0.0001°`.
+- **Calculated data boundary:** Only **Mar 21 `12:00 PST`** and **Dec 21 `12:00 PST`** match committed Radiance datasets. Every other time of day and all of **Jun 21** show Ladybug astronomy + analytical footprint + illustrative shadows only, with Radiance lux explicitly marked **`Unavailable`**.
+
+**Hands-on experiment:** Click the **Observatory** camera button → toggle **3D Analytical Footprint & Rays** → pick **Summer (Jun 21)** and scrub from **`06:00 PST`** (North-side sun: visible on arc, `0` direct entry) through **`12:00 PST`** (`79.3°` steep beam) to **`22:00 PST`** (Night: sun hidden, direct sun off), then click **Equinox Noon** to snap back to verified Radiance lux.
+

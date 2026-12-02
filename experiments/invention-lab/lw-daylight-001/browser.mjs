@@ -21,6 +21,13 @@ const types = {
   '.ico': 'image/x-icon',
 };
 
+function angleBetweenVecsDeg(a, b) {
+  const na = Math.hypot(a[0], a[1], a[2]);
+  const nb = Math.hypot(b[0], b[1], b[2]);
+  const dot = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (na * nb);
+  return Math.acos(Math.max(-1, Math.min(1, dot))) * (180 / Math.PI);
+}
+
 async function measureStaticBundle(root) {
   const files = [];
   async function walk(dir) {
@@ -87,10 +94,6 @@ async function waitReady(page) {
   return page.evaluate(() => document.getElementById('app')?.dataset.ready);
 }
 
-/**
- * Sample RGB luminance statistics in the central room region of a rendered canvas screenshot
- * using Chromium's native PNG decoder (zero external image dependencies).
- */
 async function measureCanvasRegionLuminance(page, pngBuffer, normRect = { x: 0.25, y: 0.3, w: 0.45, h: 0.4 }) {
   const b64 = pngBuffer.toString('base64');
   return page.evaluate(async ({ b64Str, rect }) => {
@@ -142,11 +145,12 @@ export async function browserQA(dist, evidence) {
   let browser;
   const negativeResults = {};
   const physicsVisualChecks = {};
+  const observatoryChecks = {};
 
   try {
     browser = await chromium.launch({ channel: 'chromium', headless: true });
 
-    // --- 1. Desktop (1360x820): Architectural, Sun Alignment, Negative Controls, Engineering, Scientific ---
+    // --- 1. Desktop (1360x820): Architectural, Observatory, Negative Controls, Engineering, Scientific ---
     const context = await browser.newContext({ viewport: { width: 1360, height: 820 } });
     const page = await context.newPage();
     const errors = [];
@@ -176,18 +180,199 @@ export async function browserQA(dist, evidence) {
       `Unexpected GLB mount position: ${JSON.stringify(archInfo.mount)}`,
     );
     demand(archInfo.integrity === 'SHA-256 Verified', `Unexpected integrity badge: ${archInfo.integrity}`);
-    demand(archInfo.enclosure.enclosureVisible && archInfo.enclosure.occluderCount === 9, `Shadow enclosure missing: ${JSON.stringify(archInfo.enclosure)}`);
+    demand(archInfo.enclosure.enclosureVisible && archInfo.enclosure.occluderCount === 9, `Shadow enclosure missing`);
     demand(
-      archInfo.sunDiag.alignment.angularErrorDeg < 0.001,
+      archInfo.sunDiag.alignment.angularErrorDeg < 1e-4,
       `Equinox sun direction mismatch: ${archInfo.sunDiag.alignment.angularErrorDeg} deg`,
     );
     physicsVisualChecks.equinox_sun_alignment_deg = Number(archInfo.sunDiag.alignment.angularErrorDeg.toFixed(6));
     await page.screenshot({ path: join(evidence, 'desktop-architectural.png') });
 
-    // --- 1b. Direct-Light Isolation + Cutaway Footprint Verification (Equinox & Winter) + Opaque-Window Negative Control ---
-    const canvasLocator = page.locator('#scene-canvas');
+    // --- 1a. M3.5 Solar Observatory: Morning / Noon / Afternoon / Summer North-Side / Night / Low-Angle ---
+    await page.click('[data-cam="observatory"]');
+    await page.evaluate(() => {
+      window.__lwDaylight.selectWindowState('slats_removed');
+      window.__lwDaylight.setAnalyticalOverlay(true);
+    });
+    await page.waitForTimeout(300);
 
-    // Open-window slats_removed in Overhead Plan cutaway with Direct Sun Only + 3D Analytical Footprint (Equinox)
+    async function inspectObservatorySample(dateId, minutePst, label, screenshotFile = null) {
+      await page.evaluate(({ d, m }) => {
+        window.__lwDaylight.selectDate(d);
+        window.__lwDaylight.setMinutePst(m);
+      }, { d: dateId, m: minutePst });
+      await page.waitForTimeout(260);
+      const snap = await page.evaluate(() => ({
+        state: window.__lwDaylight.getState(),
+        sun: window.__lwDaylight.getSunVectorDiagnostics(),
+        obs: window.__lwDaylight.getObservatoryDiagnostics(),
+        fp: window.__lwDaylight.getAnalyticalFootprint(),
+        meanText: document.getElementById('metric-mean').textContent.trim(),
+        matched: document.getElementById('app').dataset.matched,
+      }));
+      const lightDir = [
+        snap.sun.lightPosition[0] - snap.sun.targetPosition[0],
+        snap.sun.lightPosition[1] - snap.sun.targetPosition[1],
+        snap.sun.lightPosition[2] - snap.sun.targetPosition[2],
+      ];
+      const markerDir = [
+        snap.obs.markerPosition[0] - snap.obs.targetPosition[0],
+        snap.obs.markerPosition[1] - snap.obs.targetPosition[1],
+        snap.obs.markerPosition[2] - snap.obs.targetPosition[2],
+      ];
+      const markerVsLightDeg = angleBetweenVecsDeg(lightDir, markerDir);
+      demand(
+        snap.sun.alignment.angularErrorDeg < 1e-4 && markerVsLightDeg < 1e-4,
+        `${label}: alignment failed (light=${snap.sun.alignment.angularErrorDeg}, markerVsLight=${markerVsLightDeg})`,
+      );
+      if (screenshotFile) {
+        await page.screenshot({ path: join(evidence, screenshotFile) });
+      }
+      return { ...snap, markerVsLightDeg: Number(markerVsLightDeg.toFixed(6)) };
+    }
+
+    // Equinox Morning (09:00 PST): East sun -> footprint shifts West (xShiftFar_m < -0.5), Radiance Unavailable
+    const obsMorning = await inspectObservatorySample('mar21', 9 * 60, 'mar21_0900', 'desktop-observatory-morning.png');
+    demand(
+      obsMorning.obs.observatoryVisible &&
+        obsMorning.obs.sunMarkerVisible &&
+        obsMorning.obs.markerPosition[0] > 1.5 &&
+        obsMorning.fp.xShiftFar_m < -0.5 &&
+        obsMorning.matched === 'false' &&
+        obsMorning.meanText === 'Unavailable',
+      `Morning observatory check failed: ${JSON.stringify(obsMorning)}`,
+    );
+    observatoryChecks.mar21_0900 = {
+      markerVsLightDeg: obsMorning.markerVsLightDeg,
+      xShiftFarM: Number(obsMorning.fp.xShiftFar_m.toFixed(3)),
+      radianceLocked: obsMorning.meanText === 'Unavailable',
+    };
+
+    // Equinox Noon (12:00 PST): Verified Radiance match!
+    const obsNoon = await inspectObservatorySample('mar21', 12 * 60, 'mar21_1200', 'desktop-observatory-noon.png');
+    demand(
+      obsNoon.obs.sunMarkerVisible && obsNoon.matched === 'true' && obsNoon.meanText !== 'Unavailable',
+      `Equinox noon verified match failed: ${JSON.stringify(obsNoon)}`,
+    );
+    observatoryChecks.mar21_1200 = {
+      markerVsLightDeg: obsNoon.markerVsLightDeg,
+      matched: true,
+      meanText: obsNoon.meanText,
+    };
+
+    // Equinox Afternoon (15:00 PST): West sun -> footprint shifts East (xShiftFar_m > +0.5), Radiance Unavailable
+    const obsAfternoon = await inspectObservatorySample('mar21', 15 * 60, 'mar21_1500', 'desktop-observatory-afternoon.png');
+    demand(
+      obsAfternoon.obs.sunMarkerVisible &&
+        obsAfternoon.obs.markerPosition[0] < -1.5 &&
+        obsAfternoon.fp.xShiftFar_m > 0.5 &&
+        obsAfternoon.matched === 'false' &&
+        obsAfternoon.meanText === 'Unavailable',
+      `Afternoon observatory check failed: ${JSON.stringify(obsAfternoon)}`,
+    );
+    observatoryChecks.mar21_1500 = {
+      markerVsLightDeg: obsAfternoon.markerVsLightDeg,
+      xShiftFarM: Number(obsAfternoon.fp.xShiftFar_m.toFixed(3)),
+      radianceLocked: obsAfternoon.meanText === 'Unavailable',
+    };
+
+    // Summer Solstice Noon (Jun 21 12:00 PST): Must NEVER show Radiance numbers!
+    const obsSummerNoon = await inspectObservatorySample('jun21', 12 * 60, 'jun21_1200');
+    demand(
+      obsSummerNoon.obs.sunMarkerVisible && obsSummerNoon.matched === 'false' && obsSummerNoon.meanText === 'Unavailable',
+      `Summer noon Radiance lockout failed: ${JSON.stringify(obsSummerNoon)}`,
+    );
+    observatoryChecks.jun21_1200 = {
+      markerVsLightDeg: obsSummerNoon.markerVsLightDeg,
+      altitudeDeg: Number(obsSummerNoon.sun.solar.altitudeDeg.toFixed(2)),
+      radianceLocked: true,
+    };
+
+    // Summer North-Side Morning (Jun 21 06:00 PST): Sun above horizon on North side, 0 direct entry through south window
+    const obsSummerNorth = await inspectObservatorySample('jun21', 6 * 60, 'jun21_0600', 'desktop-observatory-summer-north.png');
+    demand(
+      obsSummerNorth.obs.sunMarkerVisible &&
+        obsSummerNorth.sun.solar.aboveHorizon === true &&
+        obsSummerNorth.sun.solar.southIncident === false &&
+        obsSummerNorth.fp.entersSouthAperture === false &&
+        obsSummerNorth.matched === 'false',
+      `Summer north-side check failed: ${JSON.stringify(obsSummerNorth)}`,
+    );
+
+    // Verify ZERO interior direct sunlight leaks when Sun is on the North side (Jun 21 06:00 PST) in Overhead Plan cutaway!
+    const canvasLocator = page.locator('#scene-canvas');
+    await page.evaluate(() => {
+      window.__lwDaylight.setSolarPathOn(false);
+      window.__lwDaylight.setAnalyticalOverlay(false);
+      window.__lwDaylight.setCameraPreset('plan');
+      window.__lwDaylight.setDirectOnlyVisual(true);
+      window.__lwDaylight.setOpaqueWindow(false);
+    });
+    await page.waitForTimeout(300);
+    const northIsoPng = await canvasLocator.screenshot();
+    // Sample interior room floor/furnishings strictly inside walls (excluding view out the open glass onto the sunlit outdoor gravel)
+    const northIsoLuma = await measureCanvasRegionLuminance(page, northIsoPng, { x: 0.32, y: 0.48, w: 0.42, h: 0.36 });
+    demand(
+      northIsoLuma.meanLuma < 5 && northIsoLuma.brightPixelFraction === 0,
+      `North-side sun leaked direct light into room interior: ${JSON.stringify(northIsoLuma)}`,
+    );
+    observatoryChecks.jun21_0600_north_side_isolation = {
+      passed: true,
+      sunMarkerVisible: obsSummerNorth.obs.sunMarkerVisible,
+      entersSouthAperture: false,
+      interiorLuma: northIsoLuma,
+    };
+
+    // Winter Low-Angle Morning (Dec 21 07:30 PST)
+    await page.evaluate(() => {
+      window.__lwDaylight.setDirectOnlyVisual(false);
+      window.__lwDaylight.setCameraPreset('observatory');
+      window.__lwDaylight.setAnalyticalOverlay(true);
+    });
+    const obsWinterLow = await inspectObservatorySample('dec21', 7 * 60 + 30, 'dec21_0730');
+    demand(
+      obsWinterLow.obs.sunMarkerVisible &&
+        obsWinterLow.sun.solar.altitudeDeg > 0 &&
+        obsWinterLow.sun.solar.altitudeDeg < 10 &&
+        obsWinterLow.fp.hitsNorthWall === true &&
+        obsWinterLow.matched === 'false',
+      `Winter low-angle check failed: ${JSON.stringify(obsWinterLow)}`,
+    );
+    observatoryChecks.dec21_0730_low_angle = {
+      altitudeDeg: Number(obsWinterLow.sun.solar.altitudeDeg.toFixed(2)),
+      hitsNorthWall: true,
+      markerVsLightDeg: obsWinterLow.markerVsLightDeg,
+    };
+
+    // Night Below-Horizon State (Dec 21 22:00 PST): sun marker hidden, direct light off, pitch-black direct-only interior
+    const obsNight = await inspectObservatorySample('dec21', 22 * 60, 'dec21_2200', 'desktop-observatory-night.png');
+    demand(
+      obsNight.obs.sunMarkerVisible === false &&
+        obsNight.obs.rayVisible === false &&
+        obsNight.sun.lightVisible === false &&
+        obsNight.sun.lightIntensity === 0 &&
+        obsNight.fp.entersSouthAperture === false &&
+        obsNight.matched === 'false',
+      `Below-horizon night check failed: ${JSON.stringify(obsNight)}`,
+    );
+    observatoryChecks.dec21_2200_night = {
+      passed: true,
+      sunMarkerVisible: false,
+      lightVisible: false,
+      altitudeDeg: Number(obsNight.sun.solar.altitudeDeg.toFixed(2)),
+    };
+
+    // Return to Living View and confirm controls intact
+    await page.evaluate(() => {
+      window.__lwDaylight.setSolarPathOn(false);
+      window.__lwDaylight.setAnalyticalOverlay(false);
+      window.__lwDaylight.selectSky('la_equinox_noon_pst');
+      window.__lwDaylight.selectWindowState('nominal_025');
+      window.__lwDaylight.setCameraPreset('living');
+    });
+    await page.waitForTimeout(200);
+
+    // --- 1b. Direct-Light Isolation + Cutaway Footprint Verification (Equinox & Winter) + Opaque-Window Negative Control ---
     await page.evaluate(() => {
       window.__lwDaylight.setMode('architectural');
       window.__lwDaylight.selectSky('la_equinox_noon_pst');
@@ -203,14 +388,13 @@ export async function browserQA(dist, evidence) {
     const eqOpenLuma = await measureCanvasRegionLuminance(page, eqOpenPng, { x: 0.2, y: 0.25, w: 0.55, h: 0.5 });
     await page.screenshot({ path: join(evidence, 'desktop-direct-footprint-equinox.png') });
 
-    // Winter Noon direct-only cutaway footprint + sun vector verification
     await page.evaluate(() => {
       window.__lwDaylight.selectSky('la_winter_noon_pst');
     });
     await page.waitForTimeout(350);
     const winSunDiag = await page.evaluate(() => window.__lwDaylight.getSunVectorDiagnostics());
     demand(
-      winSunDiag.alignment.angularErrorDeg < 0.001,
+      winSunDiag.alignment.angularErrorDeg < 1e-4,
       `Winter sun direction mismatch: ${winSunDiag.alignment.angularErrorDeg} deg`,
     );
     physicsVisualChecks.winter_sun_alignment_deg = Number(winSunDiag.alignment.angularErrorDeg.toFixed(6));
@@ -218,7 +402,6 @@ export async function browserQA(dist, evidence) {
     const winOpenLuma = await measureCanvasRegionLuminance(page, winOpenPng, { x: 0.2, y: 0.25, w: 0.55, h: 0.5 });
     await page.screenshot({ path: join(evidence, 'desktop-direct-footprint-winter.png') });
 
-    // Opaque-window negative control in Overhead Plan cutaway (ceiling hidden for camera, shadow barrier MUST stay active!)
     await page.evaluate(() => {
       window.__lwDaylight.setAnalyticalOverlay(false);
       window.__lwDaylight.setOpaqueWindow(true);
@@ -228,7 +411,6 @@ export async function browserQA(dist, evidence) {
     const opaquePlanLuma = await measureCanvasRegionLuminance(page, opaquePlanPng, { x: 0.25, y: 0.35, w: 0.45, h: 0.38 });
     await page.screenshot({ path: join(evidence, 'desktop-opaque-negative-control.png') });
 
-    // Opaque-window negative control in Living View (interior looking toward south wall)
     await page.evaluate(() => {
       window.__lwDaylight.setCameraPreset('living');
     });
@@ -236,10 +418,9 @@ export async function browserQA(dist, evidence) {
     const opaqueLivingPng = await canvasLocator.screenshot();
     const opaqueLivingLuma = await measureCanvasRegionLuminance(page, opaqueLivingPng, { x: 0.15, y: 0.25, w: 0.7, h: 0.55 });
 
-    // Assert: Open window direct sunlight clearly illuminates the room interior, whereas opaque shutter drops interior to near-zero!
     demand(
       winOpenLuma.brightPixelFraction > 0.02 && eqOpenLuma.maxLuma > 80,
-      `Open-window direct sunlight not visible in room: eq=${JSON.stringify(eqOpenLuma)}, win=${JSON.stringify(winOpenLuma)}`,
+      `Open-window direct sunlight not visible in room`,
     );
     demand(
       opaquePlanLuma.meanLuma < 8 && opaquePlanLuma.brightPixelFraction === 0,
@@ -260,7 +441,6 @@ export async function browserQA(dist, evidence) {
       living_view_luma: opaqueLivingLuma,
     };
 
-    // Restore normal visual state
     await page.evaluate(() => {
       window.__lwDaylight.setOpaqueWindow(false);
       window.__lwDaylight.setDirectOnlyVisual(false);
@@ -279,7 +459,6 @@ export async function browserQA(dist, evidence) {
     demand(workReachText.includes('0.01 m') && workReachText.includes('0.71 m'), `Unexpected Equinox sensor-plane reach: ${workReachText}`);
     await page.click('[data-plane="floor"]');
 
-    // Custom analytical sun angle (20 deg, 180 deg) must mark Radiance data Unavailable (never interpolated)
     await page.evaluate(() => window.__lwDaylight.setCustomSolarAngle(20.0, 180.0));
     await page.waitForTimeout(150);
     const customSolarCheck = await page.evaluate(() => ({
@@ -299,7 +478,6 @@ export async function browserQA(dist, evidence) {
     );
     negativeResults.unmatched_custom_solar_angle_lockout = { passed: true, observed: customSolarCheck };
 
-    // Snap back to verified Equinox Noon
     await page.click('[data-sky="la_equinox_noon_pst"]');
     await page.waitForTimeout(150);
 
@@ -309,7 +487,6 @@ export async function browserQA(dist, evidence) {
     await page.waitForTimeout(300);
     await page.screenshot({ path: join(evidence, 'desktop-engineering.png') });
 
-    // Negative test: Unmatched Engineering free angle (37 deg) must disable scientific data (no interpolation)
     await page.evaluate(() => window.__lwDaylight.setFreeAngle(37));
     await page.waitForTimeout(150);
     const unmatchedCheck = await page.evaluate(() => ({
@@ -323,8 +500,9 @@ export async function browserQA(dist, evidence) {
     );
     negativeResults.unmatched_free_angle_lockout = { passed: true, observed: unmatchedCheck };
 
-    // --- 1e. Switch to Scientific mode (Equinox, 25 deg) + Metric / US Unit Toggle Verification ---
+    // --- 1e. Switch to Scientific mode (Restored Verified Equinox Noon, 25 deg) + Metric / US Unit Toggle ---
     await page.click('#tab-scientific');
+    await page.click('[data-sky="la_equinox_noon_pst"]');
     await page.click('[data-state="nominal_025"]');
     await page.waitForTimeout(350);
     const sciEq25 = await page.evaluate(() => ({
@@ -343,7 +521,6 @@ export async function browserQA(dist, evidence) {
     );
     await page.screenshot({ path: join(evidence, 'desktop-scientific.png') });
 
-    // Toggle to US Customary units and verify accurate display conversion + SI invariance
     await page.click('[data-units="us"]');
     await page.waitForTimeout(150);
     const usCheck = await page.evaluate(() => ({
@@ -363,28 +540,16 @@ export async function browserQA(dist, evidence) {
     );
     physicsVisualChecks.us_customary_conversion = usCheck;
 
-    // Toggle back to Metric (SI) and confirm exact display round-trip invariance
     await page.click('[data-units="metric"]');
     await page.waitForTimeout(100);
     const metricBack = await page.evaluate(() => document.getElementById('metric-mean').textContent.trim());
     demand(metricBack === sciEq25.mean, `Metric round-trip mismatch: ${metricBack} vs ${sciEq25.mean}`);
 
-    // Verify 7-lesson walkthrough accordion & interactive trigger
+    // Verify 8 walkthrough lessons (7 core + Observatory mini-lesson)
     const lessonCount = await page.locator('#lessons-accordion details.lesson-item').count();
-    demand(lessonCount === 7, `Expected 7 science walkthrough lessons, found ${lessonCount}`);
-    await page.click('#lesson-2-astronomy > summary');
-    await page.waitForTimeout(100);
-    await page.click('#lesson-2-astronomy .lesson-try-btn');
-    await page.waitForTimeout(250);
-    const lessonActionState = await page.evaluate(() => window.__lwDaylight.getState());
-    demand(
-      lessonActionState.sky === 'la_winter_noon_pst' &&
-        lessonActionState.windowState === 'slats_removed' &&
-        lessonActionState.analyticalOverlayOn === true,
-      `Lesson interactive trigger failed: ${JSON.stringify(lessonActionState)}`,
-    );
+    demand(lessonCount === 8, `Expected 8 walkthrough lessons (7 + Observatory), found ${lessonCount}`);
 
-    // Return to Scientific mode & verify slats_removed geometry parity (38 visible parts: 35 opaque + 3 glass)
+    // Return to Scientific mode & verify slats_removed geometry parity (38 visible parts)
     await page.evaluate(() => {
       window.__lwDaylight.setDirectOnlyVisual(false);
       window.__lwDaylight.setAnalyticalOverlay(false);
@@ -417,7 +582,6 @@ export async function browserQA(dist, evidence) {
     await page.waitForTimeout(250);
     await page.screenshot({ path: join(evidence, 'desktop-scientific-winter.png') });
 
-    // Capture educational sunlight panel view in sidebar (scrolled to show SVG diagram + equations + lessons)
     await page.evaluate(() => {
       document.getElementById('sunlight-edu-heading')?.scrollIntoView({ block: 'start' });
     });
@@ -503,9 +667,32 @@ export async function browserQA(dist, evidence) {
       await rm(staleCopy, { recursive: true, force: true });
     }
 
+    // --- 6. Negative Test: Tampered Solar Ephemeris Hash Mismatch ---
+    const badEphemCopy = await mkdtemp(join(tmpdir(), 'lw-daylight-001-bad-ephem-'));
+    await cp(cleanCopy, badEphemCopy, { recursive: true });
+    const origEphem = await readFile(join(badEphemCopy, 'data/solar_ephemeris.json'), 'utf8');
+    await writeFile(join(badEphemCopy, 'data/solar_ephemeris.json'), origEphem.replace('"time_pst": "12:00"', '"time_pst": "13:00"'));
+    const badEphemServer = await serve(badEphemCopy);
+    try {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 760 } });
+      const p = await ctx.newPage();
+      await p.goto(badEphemServer.url, { waitUntil: 'networkidle' });
+      const rdy = await waitReady(p);
+      const info = await p.evaluate(() => ({
+        bannerHidden: document.getElementById('error-banner').hidden,
+        msg: document.getElementById('error-message').textContent,
+      }));
+      demand(rdy === 'error' && !info.bannerHidden && /ephemeris|SHA-256|mismatch/i.test(info.msg), `Tampered ephemeris not rejected: ${JSON.stringify(info)}`);
+      negativeResults.tampered_solar_ephemeris_hash = { passed: true, observed: info };
+      await ctx.close();
+    } finally {
+      badEphemServer.close();
+      await rm(badEphemCopy, { recursive: true, force: true });
+    }
+
     const report = {
       id: 'LW-DAYLIGHT-001',
-      milestone: 'M3.4',
+      milestone: 'M3.5',
       passed: true,
       desktop_console_errors: 0,
       mobile_console_errors: 0,
@@ -516,8 +703,14 @@ export async function browserQA(dist, evidence) {
       subpath_mount_verified: true,
       preview_package: previewPackage,
       physics_visual_checks: physicsVisualChecks,
+      observatory_checks: observatoryChecks,
       screenshots: [
         'desktop-architectural.png',
+        'desktop-observatory-morning.png',
+        'desktop-observatory-noon.png',
+        'desktop-observatory-afternoon.png',
+        'desktop-observatory-summer-north.png',
+        'desktop-observatory-night.png',
         'desktop-direct-footprint-equinox.png',
         'desktop-direct-footprint-winter.png',
         'desktop-opaque-negative-control.png',

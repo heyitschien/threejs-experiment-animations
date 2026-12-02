@@ -670,7 +670,8 @@ input[type="range"] {
   word-break: break-word;
 }
 
-.preset-chip-row {
+.preset-chip-row,
+.obs-controls-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
@@ -693,6 +694,33 @@ input[type="range"] {
 .chip-btn:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+.chip-btn.play-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+
+.obs-status-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--sci-accent);
+  border-radius: 0 8px 8px 0;
+  padding: 0.42rem 0.58rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--ink);
+}
+
+.obs-status-box[data-kind="astronomy"] {
+  border-left-color: var(--accent);
+}
+
+.obs-status-box[data-kind="night"],
+.obs-status-box[data-kind="north"] {
+  border-left-color: #6b7280;
+  background: var(--surface-muted);
 }
 
 /* --- Accessible <details> Disclosures & 7-Lesson Accordion --- */

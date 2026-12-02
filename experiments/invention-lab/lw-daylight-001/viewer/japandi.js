@@ -442,7 +442,7 @@ export function buildJapandiLivingRoom() {
     if (obj.isMesh) obj.receiveShadow = true;
   });
 
-  return { archShell, furnishings, lampLight, washiMat, archCeiling: ceiling, archBeams: beamsGroup };
+  return { archShell, furnishings, lampLight, washiMat, archCeiling: ceiling, archBeams: beamsGroup, archExtBack: shellOutside };
 }
 
 /**

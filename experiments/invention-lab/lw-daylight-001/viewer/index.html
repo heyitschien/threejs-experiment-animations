@@ -8,10 +8,10 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div id="app" data-mode="architectural" data-sky="la_equinox_noon_pst" data-state="nominal_025" data-layer="standard_total" data-units="metric" data-ready="false">
+    <div id="app" data-mode="architectural" data-sky="la_equinox_noon_pst" data-date="mar21" data-minute-pst="720" data-state="nominal_025" data-layer="standard_total" data-units="metric" data-ready="false">
       <header class="topbar">
         <div class="brand">
-          <span class="eyebrow">Invention Lab · M3.4</span>
+          <span class="eyebrow">Invention Lab · M3.5</span>
           <h1>Living Room Daylight Laboratory</h1>
         </div>
 
@@ -85,6 +85,7 @@
             <button type="button" class="cam-btn" data-cam="window" aria-pressed="false">Window Detail</button>
             <button type="button" class="cam-btn" data-cam="exterior" aria-pressed="false">Exterior Terrace</button>
             <button type="button" class="cam-btn" data-cam="plan" aria-pressed="false">Overhead Plan</button>
+            <button type="button" class="cam-btn" data-cam="observatory" aria-pressed="false">Observatory</button>
           </div>
         </main>
 
@@ -105,6 +106,53 @@
                 <span class="choice-meta">Dec 21 · 32.5° alt</span>
               </button>
             </div>
+          </section>
+
+          <section id="solar-observatory-section" class="panel-section observatory-section" aria-labelledby="observatory-heading">
+            <div class="section-head-row">
+              <h2 id="observatory-heading">Interactive Solar Observatory</h2>
+              <span id="obs-engine-tag" class="mini-tag tag-analytical">Ladybug · PST</span>
+            </div>
+            <div class="toggle-row">
+              <label for="toggle-solar-path">3D Solar Path &amp; Visible Sun</label>
+              <button type="button" id="toggle-solar-path" class="toggle-btn" aria-pressed="false">Off</button>
+            </div>
+            <div class="btn-grid cols-3" role="group" aria-label="Ephemeris date presets">
+              <button type="button" class="choice-btn compact" data-date="mar21" aria-pressed="true">
+                <span class="choice-title">Equinox</span>
+                <span class="choice-meta">Mar 21 ✓</span>
+              </button>
+              <button type="button" class="choice-btn compact" data-date="jun21" aria-pressed="false">
+                <span class="choice-title">Summer</span>
+                <span class="choice-meta">Jun 21 · ast</span>
+              </button>
+              <button type="button" class="choice-btn compact" data-date="dec21" aria-pressed="false">
+                <span class="choice-title">Winter</span>
+                <span class="choice-meta">Dec 21 ✓</span>
+              </button>
+            </div>
+            <div class="slider-block">
+              <div class="slider-head">
+                <label for="solar-time-slider">Time of Day (Fixed UTC-8 PST)</label>
+                <output id="solar-time-output" for="solar-time-slider">12:00 PST</output>
+              </div>
+              <input id="solar-time-slider" type="range" min="0" max="1435" step="5" value="720" />
+              <p id="obs-day-bounds" class="section-hint">Sunrise — · Solar Noon — · Sunset — (PST, no DST)</p>
+            </div>
+            <div class="obs-controls-row" role="group" aria-label="Time stepping and playback">
+              <button type="button" class="chip-btn" id="obs-btn-sunrise">Sunrise</button>
+              <button type="button" class="chip-btn" id="obs-btn-prev">−1h</button>
+              <button type="button" class="chip-btn" id="obs-btn-noon">12:00</button>
+              <button type="button" class="chip-btn" id="obs-btn-next">+1h</button>
+              <button type="button" class="chip-btn" id="obs-btn-sunset">Sunset</button>
+              <button type="button" class="chip-btn play-btn" id="obs-btn-play" aria-pressed="false">▶ Play</button>
+            </div>
+            <div id="obs-status-box" class="obs-status-box" aria-live="polite">
+              Verified Radiance Noon · Mar 21, 12:00 PST
+            </div>
+            <p class="section-hint">
+              Exact 5-min Ladybug samples (illustrative 5.6 m celestial sphere; non-occluding). Radiance lux is shown <strong>only</strong> for Mar 21 &amp; Dec 21 at 12:00 PST.
+            </p>
           </section>
 
           <section class="panel-section">
@@ -368,14 +416,14 @@
             </details>
           </section>
 
-          <!-- Seven-Lesson Plain-English Owner Walkthrough (Native <details> Accordion) -->
+          <!-- Seven-Lesson + Observatory Plain-English Owner Walkthrough (Native <details> Accordion) -->
           <section class="panel-section lessons-section" aria-labelledby="lessons-heading">
             <div class="section-head-row">
-              <h2 id="lessons-heading">7-Lesson Science Walkthrough</h2>
+              <h2 id="lessons-heading">Science Walkthrough (7 + Observatory)</h2>
               <span class="mini-tag tag-guide">Plain English</span>
             </div>
             <p class="section-hint">
-              Step through the room geometry, astronomy, optics, materials, data, engineering tradeoffs, and verification gates. Full linked reference in <code>docs/INVENTION-LAB-LW-DAYLIGHT-001-GUIDE.md</code>.
+              Step through geometry, astronomy, optics, materials, data, tradeoffs, validation, and daily solar motion. Full linked reference in <code>docs/INVENTION-LAB-LW-DAYLIGHT-001-GUIDE.md</code>.
             </p>
             <div id="lessons-accordion" class="lessons-accordion"></div>
           </section>
@@ -385,6 +433,8 @@
             <dl class="kv-list">
               <div><dt>Bundle ID</dt><dd id="prov-bundle">—</dd></div>
               <div><dt>Solver</dt><dd id="prov-solver">—</dd></div>
+              <div><dt>Ephemeris Engine</dt><dd id="prov-ephem-engine">—</dd></div>
+              <div><dt>Ephemeris SHA</dt><dd id="prov-ephem-sha">—</dd></div>
               <div><dt>Sun Vector Error</dt><dd id="prov-sun-err">—</dd></div>
               <div><dt>M1 Parity Gate</dt><dd id="prov-m1">—</dd></div>
               <div><dt>Convergence (&lt;5%)</dt><dd id="prov-conv">—</dd></div>

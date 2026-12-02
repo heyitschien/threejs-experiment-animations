@@ -83,4 +83,26 @@ export const SEVEN_LESSONS = [
     actionLabel: 'Run Opaque-Window Negative Control',
     action: { mode: 'architectural', sky: 'la_equinox_noon_pst', windowState: 'slats_removed', camera: 'plan', opaqueWindow: true, directOnly: true },
   },
+  {
+    id: 'lesson-8-observatory',
+    number: 8,
+    title: 'Observatory — Daily Arc, Time of Day & Moving Shadows',
+    summary:
+      'Earth rotates 15° per hour, swinging the sun from East in the morning (+X, pushing indoor shadows West) through South at noon to West in the afternoon (−X, pushing shadows East). On Jun 21 in Los Angeles, sunrise (04:44 PST, az 61°) and sunset (19:06 PST, az 299°) actually sit North of the building — visible in the sky yet casting zero direct light through our south window.',
+    takeaway:
+      'Scrub fixed-PST time across Mar 21, Jun 21, and Dec 21 to watch Ladybug vectors drive the visible sun, shadows, and idealized footprint together — while Radiance lux remains strictly restricted to the two verified noon datasets.',
+    actionLabel: 'Open Solar Observatory (Morning Sweep)',
+    action: {
+      mode: 'architectural',
+      dateId: 'mar21',
+      minutePst: 9 * 60,
+      windowState: 'slats_removed',
+      camera: 'observatory',
+      solarPathOn: true,
+      analyticalOverlay: true,
+      planeZ: 0.0,
+      opaqueWindow: false,
+      directOnly: false,
+    },
+  },
 ];

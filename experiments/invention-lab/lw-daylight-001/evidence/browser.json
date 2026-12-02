@@ -1,17 +1,17 @@
 {
   "id": "LW-DAYLIGHT-001",
-  "milestone": "M3.4",
+  "milestone": "M3.5",
   "passed": true,
   "desktop_console_errors": 0,
   "mobile_console_errors": 0,
   "mobile_overflow_px": 0,
   "cad_parts_loaded": 51,
   "slats_removed_visible_parts": 38,
-  "lessons_count": 7,
+  "lessons_count": 8,
   "subpath_mount_verified": true,
   "preview_package": {
-    "file_count": 10,
-    "total_bytes": 4567174,
+    "file_count": 12,
+    "total_bytes": 4975215,
     "max_file": "frozen/shade_full.glb",
     "max_file_bytes": 3391372,
     "cloudflare_25mib_limit_ok": true
@@ -25,7 +25,7 @@
       "brightPixelFraction": 0.1096
     },
     "open_winter_plan_luma": {
-      "meanLuma": 18.92,
+      "meanLuma": 18.93,
       "maxLuma": 197.89,
       "brightPixelFraction": 0.1395
     },
@@ -47,8 +47,56 @@
       "siFarYAfter": 1.243784239290154
     }
   },
+  "observatory_checks": {
+    "mar21_0900": {
+      "markerVsLightDeg": 0,
+      "xShiftFarM": -2.248,
+      "radianceLocked": true
+    },
+    "mar21_1200": {
+      "markerVsLightDeg": 0,
+      "matched": true,
+      "meanText": "1,763 lux"
+    },
+    "mar21_1500": {
+      "markerVsLightDeg": 0.000001,
+      "xShiftFarM": 2.246,
+      "radianceLocked": true
+    },
+    "jun21_1200": {
+      "markerVsLightDeg": 0,
+      "altitudeDeg": 79.33,
+      "radianceLocked": true
+    },
+    "jun21_0600_north_side_isolation": {
+      "passed": true,
+      "sunMarkerVisible": true,
+      "entersSouthAperture": false,
+      "interiorLuma": {
+        "meanLuma": 0,
+        "maxLuma": 0,
+        "brightPixelFraction": 0
+      }
+    },
+    "dec21_0730_low_angle": {
+      "altitudeDeg": 5.59,
+      "hitsNorthWall": true,
+      "markerVsLightDeg": 0.000001
+    },
+    "dec21_2200_night": {
+      "passed": true,
+      "sunMarkerVisible": false,
+      "lightVisible": false,
+      "altitudeDeg": -63.46
+    }
+  },
   "screenshots": [
     "desktop-architectural.png",
+    "desktop-observatory-morning.png",
+    "desktop-observatory-noon.png",
+    "desktop-observatory-afternoon.png",
+    "desktop-observatory-summer-north.png",
+    "desktop-observatory-night.png",
     "desktop-direct-footprint-equinox.png",
     "desktop-direct-footprint-winter.png",
     "desktop-opaque-negative-control.png",
@@ -109,6 +157,13 @@
       "observed": {
         "bannerHidden": false,
         "msg": "Stale or tampered data/manifest.json (expected 533b6f0f0a13, got 7190a9bcbe50)"
+      }
+    },
+    "tampered_solar_ephemeris_hash": {
+      "passed": true,
+      "observed": {
+        "bannerHidden": false,
+        "msg": "data/solar_ephemeris.json SHA-256 mismatch (stale or tampered ephemeris)"
       }
     }
   }

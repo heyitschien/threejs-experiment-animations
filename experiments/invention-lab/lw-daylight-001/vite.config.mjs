@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const shadeAssetsDir = resolve(here, '../lw-shade-002/public/assets');
 const daylightManifestPath = resolve(here, 'public/data/manifest.json');
+const ephemerisManifestPath = resolve(here, 'public/data/solar_ephemeris_manifest.json');
 const shadeManifestPath = resolve(shadeAssetsDir, 'manifest.json');
 
 const sha256File = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -47,6 +48,7 @@ export default defineConfig({
   plugins: [reuseFrozenShadeAssets()],
   define: {
     __LW_DAYLIGHT_MANIFEST_SHA256__: JSON.stringify(sha256File(daylightManifestPath)),
+    __LW_SOLAR_EPHEMERIS_MANIFEST_SHA256__: JSON.stringify(sha256File(ephemerisManifestPath)),
     __LW_SHADE_MANIFEST_SHA256__: JSON.stringify(sha256File(shadeManifestPath)),
   },
   build: {
