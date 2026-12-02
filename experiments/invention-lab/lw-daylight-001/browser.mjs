@@ -188,8 +188,220 @@ export async function browserQA(dist, evidence) {
     physicsVisualChecks.equinox_sun_alignment_deg = Number(archInfo.sunDiag.alignment.angularErrorDeg.toFixed(6));
     await page.screenshot({ path: join(evidence, 'desktop-architectural.png') });
 
-    // --- 1a. M3.5 Solar Observatory: Morning / Noon / Afternoon / Summer North-Side / Night / Low-Angle ---
-    await page.click('[data-cam="observatory"]');
+    // --- 1a-0. Real-Browser Mouse Drag + UI Regression Suite (Issue #54 review) ---
+    await page.click('button[data-cam="observatory"]');
+    await page.waitForTimeout(250);
+
+    // Real mouse drag + pointerup on #solar-time-slider to Mar 21 ~13:50 PST (830 min)
+    const timeSlider = page.locator('#solar-time-slider');
+    await timeSlider.scrollIntoViewIfNeeded();
+    const sBox = await timeSlider.boundingBox();
+    demand(Boolean(sBox), 'Missing #solar-time-slider bounding box');
+    await page.mouse.move(sBox.x + sBox.width * (720 / 1435), sBox.y + sBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(sBox.x + sBox.width * (830 / 1435), sBox.y + sBox.height / 2, { steps: 12 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+
+    // Immediately verify pure mouse-drag release did NOT trigger false fatal error!
+    const afterPureDrag = await page.evaluate(() => ({
+      ready: document.getElementById('app').dataset.ready,
+      errorAttr: document.getElementById('app').dataset.error ?? null,
+      errorBannerHidden: document.getElementById('error-banner').hidden,
+      integrity: document.getElementById('integrity-badge').textContent.trim(),
+      appAriaPressed: document.getElementById('app').getAttribute('aria-pressed'),
+      minutePst: window.__lwDaylight.getState().minutePst,
+    }));
+    demand(
+      afterPureDrag.ready === 'true' &&
+        afterPureDrag.errorAttr !== 'true' &&
+        afterPureDrag.errorBannerHidden === true &&
+        afterPureDrag.integrity === 'SHA-256 Verified' &&
+        afterPureDrag.appAriaPressed === null &&
+        afterPureDrag.minutePst >= 800 &&
+        afterPureDrag.minutePst <= 860,
+      `Real mouse drag release on #solar-time-slider regressed: ${JSON.stringify(afterPureDrag)}`,
+    );
+
+    // Fine-tune with real keyboard ArrowLeft/ArrowRight to hit EXACT 13:50 PST (830 min)
+    await timeSlider.focus();
+    let curMin = afterPureDrag.minutePst;
+    while (curMin !== 830) {
+      await page.keyboard.press(curMin < 830 ? 'ArrowRight' : 'ArrowLeft');
+      curMin = await page.evaluate(() => window.__lwDaylight.getState().minutePst);
+    }
+    await page.waitForTimeout(150);
+
+    // Click empty scene canvas AND a non-control heading inside #app to prove zero root bubbling
+    const cBox = await page.locator('#scene-canvas').boundingBox();
+    await page.mouse.click(cBox.x + 40, cBox.y + cBox.height - 90);
+    await page.click('#observatory-heading');
+    await page.waitForTimeout(180);
+
+    const drag1350Check = await page.evaluate(() => ({
+      ready: document.getElementById('app').dataset.ready,
+      errorBannerHidden: document.getElementById('error-banner').hidden,
+      integrity: document.getElementById('integrity-badge').textContent.trim(),
+      appAriaPressed: document.getElementById('app').getAttribute('aria-pressed'),
+      matched: document.getElementById('app').dataset.matched,
+      unmatchedBannerHidden: document.getElementById('unmatched-banner').hidden,
+      unmatchedTitle: document.getElementById('unmatched-title').textContent.trim(),
+      meanText: document.getElementById('metric-mean').textContent.trim(),
+      workplaneVisible: window.__lwDaylight.isWorkplaneVisible(),
+      legendHidden: document.getElementById('lux-legend').hidden,
+      state: window.__lwDaylight.getState(),
+      solar: window.__lwDaylight.getActiveSolarSpec(),
+    }));
+    demand(
+      drag1350Check.ready === 'true' &&
+        drag1350Check.errorBannerHidden === true &&
+        drag1350Check.integrity === 'SHA-256 Verified' &&
+        drag1350Check.appAriaPressed === null &&
+        drag1350Check.state.dateId === 'mar21' &&
+        drag1350Check.state.minutePst === 830 &&
+        drag1350Check.solar.timePst === '13:50' &&
+        drag1350Check.matched === 'false' &&
+        !drag1350Check.unmatchedBannerHidden &&
+        drag1350Check.meanText === 'Unavailable' &&
+        !drag1350Check.workplaneVisible &&
+        drag1350Check.legendHidden,
+      `Mar 21 13:50 PST drag/click check failed: ${JSON.stringify(drag1350Check)}`,
+    );
+    await page.screenshot({ path: join(evidence, 'desktop-observatory-1350-drag.png') });
+
+    // Real DOM clicks: date preset, step buttons, playback, units, window state, Scientific transition, custom angle drag
+    await page.click('button[data-date="jun21"]');
+    await page.click('#obs-btn-next'); // 830 -> 890
+    await page.click('#obs-btn-prev'); // 890 -> 830
+    await page.click('#obs-btn-play');
+    await page.waitForTimeout(280);
+    await page.click('#obs-btn-play'); // pause
+    const afterPlay = await page.evaluate(() => ({
+      dateId: window.__lwDaylight.getState().dateId,
+      minutePst: window.__lwDaylight.getState().minutePst,
+      ready: document.getElementById('app').dataset.ready,
+      errorBannerHidden: document.getElementById('error-banner').hidden,
+    }));
+    demand(
+      afterPlay.dateId === 'jun21' &&
+        afterPlay.minutePst > 830 &&
+        afterPlay.ready === 'true' &&
+        afterPlay.errorBannerHidden === true,
+      `Date/step/playback DOM flow failed: ${JSON.stringify(afterPlay)}`,
+    );
+
+    // Switch units, window state, and Scientific tab while at unmatched Jun 21 time: ZERO stale overlay/data!
+    await page.click('button[data-units="us"]');
+    await page.click('button[data-state="pose_000"]');
+    await page.click('#tab-scientific');
+    await page.waitForTimeout(200);
+    const unmatchedSciTransition = await page.evaluate(() => ({
+      ready: document.getElementById('app').dataset.ready,
+      errorBannerHidden: document.getElementById('error-banner').hidden,
+      integrity: document.getElementById('integrity-badge').textContent.trim(),
+      state: window.__lwDaylight.getState(),
+      workplaneVisible: window.__lwDaylight.isWorkplaneVisible(),
+      legendHidden: document.getElementById('lux-legend').hidden,
+      meanText: document.getElementById('metric-mean').textContent.trim(),
+      tableText: document.getElementById('comparison-table-body').textContent.trim(),
+      sensorText: document.getElementById('sensor-readout').textContent.trim(),
+    }));
+    demand(
+      unmatchedSciTransition.ready === 'true' &&
+        unmatchedSciTransition.errorBannerHidden === true &&
+        unmatchedSciTransition.integrity === 'SHA-256 Verified' &&
+        unmatchedSciTransition.state.dateId === 'jun21' &&
+        unmatchedSciTransition.state.unitSystem === 'us' &&
+        unmatchedSciTransition.state.windowState === 'pose_000' &&
+        !unmatchedSciTransition.workplaneVisible &&
+        unmatchedSciTransition.legendHidden &&
+        unmatchedSciTransition.meanText === 'Unavailable' &&
+        /Unavailable/i.test(unmatchedSciTransition.tableText) &&
+        /unavailable/i.test(unmatchedSciTransition.sensorText),
+      `Scientific transition at unmatched time leaked stale data: ${JSON.stringify(unmatchedSciTransition)}`,
+    );
+
+    // Real mouse drag on custom altitude slider (#analytical-alt-slider)
+    await page.click('#custom-solar-details > summary');
+    const altSlider = page.locator('#analytical-alt-slider');
+    await altSlider.scrollIntoViewIfNeeded();
+    const aBox = await altSlider.boundingBox();
+    await page.mouse.move(aBox.x + aBox.width * 0.5, aBox.y + aBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(aBox.x + aBox.width * 0.25, aBox.y + aBox.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    const customDragCheck = await page.evaluate(() => ({
+      ready: document.getElementById('app').dataset.ready,
+      errorBannerHidden: document.getElementById('error-banner').hidden,
+      integrity: document.getElementById('integrity-badge').textContent.trim(),
+      customSolar: window.__lwDaylight.getState().customSolar,
+      meanText: document.getElementById('metric-mean').textContent.trim(),
+    }));
+    demand(
+      customDragCheck.ready === 'true' &&
+        customDragCheck.errorBannerHidden === true &&
+        customDragCheck.integrity === 'SHA-256 Verified' &&
+        customDragCheck.customSolar !== null &&
+        customDragCheck.meanText === 'Unavailable',
+      `Custom altitude slider drag regressed: ${JSON.stringify(customDragCheck)}`,
+    );
+
+    // Restore BOTH verified noons via real button clicks and verify exact Radiance metrics!
+    await page.click('button[data-units="metric"]');
+    await page.click('button[data-state="nominal_025"]');
+    await page.click('button[data-sky="la_equinox_noon_pst"]');
+    await page.waitForTimeout(250);
+    const restoredEq = await page.evaluate(() => ({
+      ready: document.getElementById('app').dataset.ready,
+      errorBannerHidden: document.getElementById('error-banner').hidden,
+      matched: document.getElementById('app').dataset.matched,
+      mean: document.getElementById('metric-mean').textContent.trim(),
+      median: document.getElementById('metric-median').textContent.trim(),
+      workplaneVisible: window.__lwDaylight.isWorkplaneVisible(),
+    }));
+    demand(
+      restoredEq.ready === 'true' &&
+        restoredEq.errorBannerHidden === true &&
+        restoredEq.matched === 'true' &&
+        restoredEq.mean === '1,022 lux' &&
+        restoredEq.median === '234 lux' &&
+        restoredEq.workplaneVisible === true,
+      `Equinox noon restore failed: ${JSON.stringify(restoredEq)}`,
+    );
+    await page.screenshot({ path: join(evidence, 'desktop-scientific-restored.png') });
+
+    await page.click('button[data-sky="la_winter_noon_pst"]');
+    await page.waitForTimeout(200);
+    const restoredWin = await page.evaluate(() => ({
+      matched: document.getElementById('app').dataset.matched,
+      mean: document.getElementById('metric-mean').textContent.trim(),
+      median: document.getElementById('metric-median').textContent.trim(),
+      workplaneVisible: window.__lwDaylight.isWorkplaneVisible(),
+    }));
+    demand(
+      restoredWin.matched === 'true' &&
+        restoredWin.mean === '2,775 lux' &&
+        restoredWin.median === '296 lux' &&
+        restoredWin.workplaneVisible === true,
+      `Winter noon restore failed: ${JSON.stringify(restoredWin)}`,
+    );
+
+    observatoryChecks.real_mouse_drag_and_dom_regression = {
+      passed: true,
+      mar21_1350_ready: drag1350Check.ready,
+      mar21_1350_error_hidden: drag1350Check.errorBannerHidden,
+      app_aria_pressed: drag1350Check.appAriaPressed,
+      jun21_playback_advanced_to_min: afterPlay.minutePst,
+      unmatched_scientific_stale_free: true,
+      custom_alt_drag_safe: true,
+      restored_equinox_mean: restoredEq.mean,
+      restored_winter_mean: restoredWin.mean,
+    };
+
+    // Return to Architectural + Observatory for systematic Observatory checks
+    await page.click('#tab-architectural');
+    await page.click('button[data-cam="observatory"]');
     await page.evaluate(() => {
       window.__lwDaylight.selectWindowState('slats_removed');
       window.__lwDaylight.setAnalyticalOverlay(true);
@@ -450,14 +662,14 @@ export async function browserQA(dist, evidence) {
     });
 
     // --- 1c. Analytical Educational Panel: Floor vs Workplane + Custom Solar Angle Lockout ---
-    await page.click('[data-plane="floor"]');
+    await page.click('button[data-plane="floor"]');
     const floorReachText = await page.evaluate(() => document.getElementById('edu-reach-range').textContent.trim());
     demand(floorReachText.includes('0.54 m') && floorReachText.includes('1.24 m'), `Unexpected Equinox floor reach: ${floorReachText}`);
 
-    await page.click('[data-plane="workplane"]');
+    await page.click('button[data-plane="workplane"]');
     const workReachText = await page.evaluate(() => document.getElementById('edu-reach-range').textContent.trim());
     demand(workReachText.includes('0.01 m') && workReachText.includes('0.71 m'), `Unexpected Equinox sensor-plane reach: ${workReachText}`);
-    await page.click('[data-plane="floor"]');
+    await page.click('button[data-plane="floor"]');
 
     await page.evaluate(() => window.__lwDaylight.setCustomSolarAngle(20.0, 180.0));
     await page.waitForTimeout(150);
@@ -478,12 +690,12 @@ export async function browserQA(dist, evidence) {
     );
     negativeResults.unmatched_custom_solar_angle_lockout = { passed: true, observed: customSolarCheck };
 
-    await page.click('[data-sky="la_equinox_noon_pst"]');
+    await page.click('button[data-sky="la_equinox_noon_pst"]');
     await page.waitForTimeout(150);
 
     // --- 1d. Switch to Engineering mode + 60 deg pose ---
     await page.click('#tab-engineering');
-    await page.click('[data-state="pose_060"]');
+    await page.click('button[data-state="pose_060"]');
     await page.waitForTimeout(300);
     await page.screenshot({ path: join(evidence, 'desktop-engineering.png') });
 
@@ -502,8 +714,8 @@ export async function browserQA(dist, evidence) {
 
     // --- 1e. Switch to Scientific mode (Restored Verified Equinox Noon, 25 deg) + Metric / US Unit Toggle ---
     await page.click('#tab-scientific');
-    await page.click('[data-sky="la_equinox_noon_pst"]');
-    await page.click('[data-state="nominal_025"]');
+    await page.click('button[data-sky="la_equinox_noon_pst"]');
+    await page.click('button[data-state="nominal_025"]');
     await page.waitForTimeout(350);
     const sciEq25 = await page.evaluate(() => ({
       mean: document.getElementById('metric-mean').textContent.trim(),
@@ -521,7 +733,7 @@ export async function browserQA(dist, evidence) {
     );
     await page.screenshot({ path: join(evidence, 'desktop-scientific.png') });
 
-    await page.click('[data-units="us"]');
+    await page.click('button[data-units="us"]');
     await page.waitForTimeout(150);
     const usCheck = await page.evaluate(() => ({
       unitsAttr: document.getElementById('app').dataset.units,
@@ -540,7 +752,7 @@ export async function browserQA(dist, evidence) {
     );
     physicsVisualChecks.us_customary_conversion = usCheck;
 
-    await page.click('[data-units="metric"]');
+    await page.click('button[data-units="metric"]');
     await page.waitForTimeout(100);
     const metricBack = await page.evaluate(() => document.getElementById('metric-mean').textContent.trim());
     demand(metricBack === sciEq25.mean, `Metric round-trip mismatch: ${metricBack} vs ${sciEq25.mean}`);
@@ -568,9 +780,9 @@ export async function browserQA(dist, evidence) {
     );
 
     // Switch to Winter Noon + 25 deg + Direct-Only layer toggle check
-    await page.click('[data-sky="la_winter_noon_pst"]');
-    await page.click('[data-state="nominal_025"]');
-    await page.click('[data-layer="direct_only"]');
+    await page.click('button[data-sky="la_winter_noon_pst"]');
+    await page.click('button[data-state="nominal_025"]');
+    await page.click('button[data-layer="direct_only"]');
     await page.waitForTimeout(250);
     const winterDirectMean = await page.evaluate(() => document.getElementById('metric-mean').textContent.trim());
     const expWinDir = resultsJson.sky_cases.la_winter_noon_pst.states.nominal_025.direct_only.summary;
@@ -578,7 +790,7 @@ export async function browserQA(dist, evidence) {
       winterDirectMean === `${Math.round(expWinDir.mean_lux).toLocaleString('en-US')} lux`,
       `Winter direct-only mean mismatch: ${winterDirectMean}`,
     );
-    await page.click('[data-layer="standard_total"]');
+    await page.click('button[data-layer="standard_total"]');
     await page.waitForTimeout(250);
     await page.screenshot({ path: join(evidence, 'desktop-scientific-winter.png') });
 
@@ -683,7 +895,29 @@ export async function browserQA(dist, evidence) {
         msg: document.getElementById('error-message').textContent,
       }));
       demand(rdy === 'error' && !info.bannerHidden && /ephemeris|SHA-256|mismatch/i.test(info.msg), `Tampered ephemeris not rejected: ${JSON.stringify(info)}`);
-      negativeResults.tampered_solar_ephemeris_hash = { passed: true, observed: info };
+
+      // Verify fail-closed persistence: subsequent UI clicks after a fatal integrity error MUST NOT clear error or re-enable data
+      await p.click('#tab-scientific');
+      await p.click('button[data-units="us"]');
+      await p.waitForTimeout(120);
+      const afterClickFatal = await p.evaluate(() => ({
+        ready: document.getElementById('app').dataset.ready,
+        bannerHidden: document.getElementById('error-banner').hidden,
+        integrity: document.getElementById('integrity-badge').textContent.trim(),
+        legendHidden: document.getElementById('lux-legend').hidden,
+        meanText: document.getElementById('metric-mean').textContent.trim(),
+        workspaceInert: document.querySelector('.workspace')?.hasAttribute('inert') ?? false,
+      }));
+      demand(
+        afterClickFatal.ready === 'error' &&
+          !afterClickFatal.bannerHidden &&
+          afterClickFatal.integrity === 'Verification Failed' &&
+          afterClickFatal.legendHidden &&
+          afterClickFatal.meanText === 'Unavailable' &&
+          afterClickFatal.workspaceInert,
+        `Fatal integrity state failed to stay fail-closed after subsequent UI interaction: ${JSON.stringify(afterClickFatal)}`,
+      );
+      negativeResults.tampered_solar_ephemeris_hash = { passed: true, observed: info, post_click_fail_closed: afterClickFatal };
       await ctx.close();
     } finally {
       badEphemServer.close();
@@ -706,6 +940,7 @@ export async function browserQA(dist, evidence) {
       observatory_checks: observatoryChecks,
       screenshots: [
         'desktop-architectural.png',
+        'desktop-observatory-1350-drag.png',
         'desktop-observatory-morning.png',
         'desktop-observatory-noon.png',
         'desktop-observatory-afternoon.png',
@@ -716,6 +951,7 @@ export async function browserQA(dist, evidence) {
         'desktop-opaque-negative-control.png',
         'desktop-engineering.png',
         'desktop-scientific.png',
+        'desktop-scientific-restored.png',
         'desktop-scientific-winter.png',
         'desktop-educational-panel.png',
         'mobile-emulation.png',

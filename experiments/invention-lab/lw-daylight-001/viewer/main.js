@@ -39,6 +39,20 @@ const $ = (id) => document.getElementById(id);
 const app = $('app');
 const canvas = $('scene-canvas');
 
+// Scoped control selectors: NEVER match #app diagnostic data-* attributes
+const SEL = Object.freeze({
+  modeTabs: '.mode-tabs button[role="tab"]',
+  camBtns: '.camera-bar button.cam-btn',
+  unitBtns: 'button[data-units]',
+  skyBtns: 'button[data-sky]',
+  dateBtns: 'button[data-date]',
+  stateBtns: 'button[data-state]',
+  layerBtns: 'button[data-layer]',
+  planeBtns: 'button[data-plane]',
+  sunPresetBtns: 'button[data-sun-preset]',
+  gapLabels: '.choice-meta[data-gap-mm]',
+});
+
 const SKY_TO_DATE_MINUTE = {
   la_equinox_noon_pst: { dateId: 'mar21', minutePst: 12 * 60 },
   la_winter_noon_pst: { dateId: 'dec21', minutePst: 12 * 60 },
@@ -169,6 +183,7 @@ let lastInspectedSensorIdx = null;
 let lastFootprint = null;
 let lastSunAlignment = null;
 let playbackTimerId = null;
+let fatalErrorActive = false;
 
 const state = {
   mode: 'architectural',
@@ -305,6 +320,7 @@ function getActiveSolarSpec() {
 }
 
 function showFatalError(title, message) {
+  fatalErrorActive = true;
   stopPlayback();
   $('error-title').textContent = title;
   $('error-message').textContent = message;
@@ -313,7 +329,24 @@ function showFatalError(title, message) {
   $('integrity-badge').className = 'pill pill-error';
   app.dataset.error = 'true';
   app.dataset.ready = 'error';
+  app.dataset.matched = 'false';
   workplaneGroup.visible = false;
+  analyticalGroup.visible = false;
+  $('lux-legend').hidden = true;
+  $('unmatched-banner').hidden = true;
+  lastInspectedSensorIdx = null;
+  $('metric-mean').textContent = 'Unavailable';
+  $('metric-median').textContent = 'Unavailable';
+  $('metric-max').textContent = 'Unavailable';
+  $('metric-gt300').textContent = 'Unavailable';
+  $('cmp-base-mean').textContent = '—';
+  $('cmp-ratio').textContent = 'Verification failed';
+  $('cmp-delta').textContent = '—';
+  $('cmp-direct-share').textContent = '—';
+  $('comparison-table-body').innerHTML = '<tr><td colspan="4">Unavailable — integrity verification failed.</td></tr>';
+  $('sensor-readout').textContent = 'Unavailable — dataset or CAD verification failed.';
+  const workspace = document.querySelector('.workspace');
+  if (workspace) workspace.setAttribute('inert', '');
 }
 
 function stopPlayback() {
@@ -329,6 +362,7 @@ function stopPlayback() {
 }
 
 function togglePlayback() {
+  if (fatalErrorActive) return;
   if (playbackTimerId !== null) {
     stopPlayback();
     return;
@@ -362,6 +396,7 @@ function togglePlayback() {
 }
 
 function setCameraPreset(name) {
+  if (fatalErrorActive) return;
   const preset = CAMERA_PRESETS[name];
   if (!preset) return;
   state.camera = name;
@@ -388,14 +423,14 @@ function setCameraPreset(name) {
     updateVisualSunlight();
   }
 
-  document.querySelectorAll('.cam-btn').forEach((b) => {
+  document.querySelectorAll(SEL.camBtns).forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.cam === name));
   });
   app.dataset.cam = name;
 }
 
 function isMatchedScientificConfig() {
-  if (!bundle) return false;
+  if (fatalErrorActive || !bundle) return false;
   if (state.freeAngleDeg !== null) return false;
   if (state.customSolar !== null) return false;
   if (state.opaqueWindowOn) return false;
@@ -567,11 +602,11 @@ function updateVisualSunlight() {
 }
 
 function updateObservatoryControlsUI() {
-  if (!bundle) return;
+  if (fatalErrorActive || !bundle) return;
   const solar = getActiveSolarSpec();
   const day = getActiveEphemerisDay();
 
-  document.querySelectorAll('[data-date]').forEach((btn) => {
+  document.querySelectorAll(SEL.dateBtns).forEach((btn) => {
     const active = state.customSolar === null && btn.dataset.date === state.dateId;
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -589,19 +624,19 @@ function updateObservatoryControlsUI() {
   const box = $('obs-status-box');
   if (state.customSolar !== null) {
     box.dataset.kind = 'astronomy';
-    box.textContent = `Custom Idealized Angle · α=${solar.altitudeDeg.toFixed(1)}°, ψ=${solar.azimuthDeg.toFixed(1)}° (No Radiance)`;
+    box.textContent = `Custom Idealized Angle · α=${solar.altitudeDeg.toFixed(1)}°, ψ=${solar.azimuthDeg.toFixed(1)}° (Radiance Unavailable)`;
   } else if (!solar.aboveHorizon) {
     box.dataset.kind = 'night';
-    box.textContent = `Night (Below Horizon) · ${day.short_label} ${solar.timePst} PST (α=${solar.altitudeDeg.toFixed(1)}°) — Direct sun off`;
+    box.textContent = `Night (Below Horizon) · ${day.short_label} ${solar.timePst} PST (α=${solar.altitudeDeg.toFixed(1)}°) — Astronomy Verified · Radiance Unavailable`;
   } else if (!solar.southIncident) {
     box.dataset.kind = 'north';
-    box.textContent = `North-Side Sun · ${day.short_label} ${solar.timePst} PST (α=${solar.altitudeDeg.toFixed(1)}°, ψ=${solar.azimuthDeg.toFixed(1)}°) — 0 direct south-window entry`;
+    box.textContent = `North-Side Sun · ${day.short_label} ${solar.timePst} PST (α=${solar.altitudeDeg.toFixed(1)}°, ψ=${solar.azimuthDeg.toFixed(1)}°) — 0 direct south-window entry · Radiance Unavailable`;
   } else if (solar.isVerifiedRadiance) {
     box.dataset.kind = 'verified';
     box.textContent = `Verified Radiance Noon · ${day.short_label} ${solar.timePst} PST (α=${solar.altitudeDeg.toFixed(1)}°, ψ=${solar.azimuthDeg.toFixed(1)}°)`;
   } else {
     box.dataset.kind = 'astronomy';
-    box.textContent = `Ladybug Astronomy · ${day.short_label} ${solar.timePst} PST (α=${solar.altitudeDeg.toFixed(1)}°, ψ=${solar.azimuthDeg.toFixed(1)}°) — Radiance Unavailable`;
+    box.textContent = `Astronomy Verified · Radiance Unavailable · ${day.short_label} ${solar.timePst} PST (α=${solar.altitudeDeg.toFixed(1)}°, ψ=${solar.azimuthDeg.toFixed(1)}°)`;
   }
 }
 
@@ -760,7 +795,7 @@ function updateUnitSensitiveStaticLabels() {
   const ap = getApertureOptical();
   const wpZ = getWorkplaneZM();
 
-  document.querySelectorAll('[data-gap-mm]').forEach((el) => {
+  document.querySelectorAll(SEL.gapLabels).forEach((el) => {
     const mm = Number(el.dataset.gapMm);
     el.textContent = `${formatSmallLength(mm, u)} clear gap`;
   });
@@ -855,8 +890,8 @@ function updateEducationalSunlightPanel() {
   $('sky-source-pill').textContent = solar.isVerifiedRadiance
     ? 'Radiance Verified'
     : solar.source === 'ephemeris'
-      ? `Astronomy Only (${solar.timePst} PST)`
-      : 'Custom Angle (No Radiance)';
+      ? `Astronomy Verified · No Radiance`
+      : 'Custom Angle · No Radiance';
   $('sky-source-pill').className = solar.isVerifiedRadiance ? 'mini-tag tag-science' : 'mini-tag tag-analytical';
 
   $('analytical-alt-slider').value = String(Math.min(80, Math.max(10, Number(solar.altitudeDeg.toFixed(1)))));
@@ -978,6 +1013,7 @@ function updateEducationalSunlightPanel() {
 }
 
 function updateScientificOverlayAndReadouts() {
+  if (fatalErrorActive) return;
   const matched = isMatchedScientificConfig();
   const solar = getActiveSolarSpec();
   const showOverlay = matched && (state.mode === 'scientific' || (state.mode === 'architectural' && state.archOverlayOn));
@@ -988,6 +1024,7 @@ function updateScientificOverlayAndReadouts() {
   app.dataset.matched = String(matched);
 
   if (!matched) {
+    lastInspectedSensorIdx = null;
     $('metric-mean').textContent = 'Unavailable';
     $('metric-median').textContent = 'Unavailable';
     $('metric-max').textContent = 'Unavailable';
@@ -996,6 +1033,7 @@ function updateScientificOverlayAndReadouts() {
     $('cmp-ratio').textContent = state.opaqueWindowOn ? 'Shutter closed' : 'Unmatched config';
     $('cmp-delta').textContent = '—';
     $('cmp-direct-share').textContent = '—';
+    $('sensor-readout').textContent = 'Radiance workplane sensor readings unavailable for current configuration.';
 
     const tbody = $('comparison-table-body');
     tbody.innerHTML = '<tr><td colspan="4">Unavailable — select Mar 21 or Dec 21 at 12:00 PST for verified Radiance states.</td></tr>';
@@ -1014,7 +1052,7 @@ function updateScientificOverlayAndReadouts() {
       $('unmatched-reason').textContent =
         `Free CAD inspection at ${state.freeAngleDeg.toFixed(1)}° has no precomputed Radiance dataset. Select Slats Removed, 0°, 25°, or 60° for calculated ${illuminanceUnitLabel(u)} (never interpolated).`;
     } else {
-      $('unmatched-title').textContent = `Astronomy Sample (${solar.timePst} PST) — Radiance Data Unavailable`;
+      $('unmatched-title').textContent = `Astronomy Verified (${solar.timePst} PST) — Radiance Unavailable`;
       $('unmatched-reason').textContent =
         `${solar.dateLabel} at ${solar.timePst} PST uses verified Ladybug astronomy for visual shadows and analytical footprint only. Precomputed Radiance lux exists strictly for Mar 21 & Dec 21 at 12:00 PST (never interpolated).`;
     }
@@ -1122,6 +1160,7 @@ function syncDiagnosticToggleButtons() {
 }
 
 function syncAllSolarViews() {
+  if (fatalErrorActive) return;
   syncSkyButtons();
   updateObservatoryControlsUI();
   updateVisualSunlight();
@@ -1130,6 +1169,7 @@ function syncAllSolarViews() {
 }
 
 function syncModeSceneVisibility() {
+  if (fatalErrorActive) return;
   const isArch = state.mode === 'architectural';
   const isEng = state.mode === 'engineering';
   const isSci = state.mode === 'scientific';
@@ -1154,7 +1194,7 @@ function syncModeSceneVisibility() {
       '<strong>Engineering CAD View (51 Frozen Solids)</strong>' +
       '<span>Actual LW-SHADE-002 STEP/GLB geometry mounted at Z = 0.60 m. Slats Removed hides only the 13 slat rotors (35 opaque parts remain).</span>';
   } else {
-    badge.textContent = isMatchedScientificConfig() ? 'Calculated Radiance Data' : 'Radiance Unavailable (Off Noon)';
+    badge.textContent = isMatchedScientificConfig() ? 'Calculated Radiance Data' : 'Astronomy Verified · Radiance Unavailable';
     badge.className = isMatchedScientificConfig() ? 'pill pill-science' : 'pill pill-visual';
     const rb = getRoomBoundsOptical();
     const dimStr = formatRoomDimensions(rb.x[1] - rb.x[0], rb.y[1] - rb.y[0], rb.z[1] - rb.z[0], state.unitSystem);
@@ -1163,7 +1203,7 @@ function syncModeSceneVisibility() {
       `<span>Exact bare ${dimStr} Honeybee room (0.80 / 0.50 / 0.20 diffuse; glass T<sub>vis</sub> = 0.70). Furnishings omitted to match Radiance octree.</span>`;
   }
 
-  document.querySelectorAll('.mode-tabs [role="tab"]').forEach((tab) => {
+  document.querySelectorAll(SEL.modeTabs).forEach((tab) => {
     const selected = tab.dataset.mode === state.mode;
     tab.setAttribute('aria-selected', String(selected));
     tab.tabIndex = selected ? 0 : -1;
@@ -1180,6 +1220,7 @@ function syncModeSceneVisibility() {
 }
 
 function setMode(nextMode) {
+  if (fatalErrorActive) return;
   if (!['architectural', 'engineering', 'scientific'].includes(nextMode)) return;
   stopPlayback();
   state.mode = nextMode;
@@ -1194,7 +1235,7 @@ function setMode(nextMode) {
 }
 
 function syncWindowStateButtons() {
-  document.querySelectorAll('[data-state]').forEach((btn) => {
+  document.querySelectorAll(SEL.stateBtns).forEach((btn) => {
     const active = state.freeAngleDeg === null && btn.dataset.state === state.windowState;
     btn.setAttribute('aria-pressed', String(active));
   });
@@ -1207,13 +1248,14 @@ function syncWindowStateButtons() {
 function syncSkyButtons() {
   const solar = getActiveSolarSpec();
   const activeSkyId = solar.verifiedRadianceSkyId;
-  document.querySelectorAll('[data-sky]').forEach((b) => {
+  document.querySelectorAll(SEL.skyBtns).forEach((b) => {
     b.setAttribute('aria-pressed', String(activeSkyId !== null && b.dataset.sky === activeSkyId));
   });
   app.dataset.sky = activeSkyId ?? (state.customSolar ? 'custom_analytical' : `${state.dateId}_${solar.timePst}`);
 }
 
 function selectSky(skyId) {
+  if (fatalErrorActive) return;
   if (!REQUIRED_SKY_CASES.includes(skyId)) {
     showFatalError('Invalid Scenario Selection', `Unknown solar scenario "${skyId}". Supported: ${REQUIRED_SKY_CASES.join(', ')}.`);
     return;
@@ -1228,6 +1270,7 @@ function selectSky(skyId) {
 }
 
 function selectDate(dateId) {
+  if (fatalErrorActive) return;
   if (!REQUIRED_EPHEMERIS_DATES.includes(dateId)) return;
   stopPlayback();
   state.dateId = dateId;
@@ -1238,6 +1281,7 @@ function selectDate(dateId) {
 }
 
 function setMinutePst(minutePst, { fromPlayback = false } = {}) {
+  if (fatalErrorActive) return;
   if (!fromPlayback) stopPlayback();
   state.minutePst = snapMinutePst(minutePst);
   state.customSolar = null;
@@ -1247,12 +1291,14 @@ function setMinutePst(minutePst, { fromPlayback = false } = {}) {
 }
 
 function setSolarPathOn(enabled) {
+  if (fatalErrorActive) return;
   state.solarPathOn = Boolean(enabled);
   syncDiagnosticToggleButtons();
   syncModeSceneVisibility();
 }
 
 function setCustomSolarAngle(altitudeDeg, azimuthDeg) {
+  if (fatalErrorActive) return;
   stopPlayback();
   const alt = Math.max(5, Math.min(85, Number(altitudeDeg)));
   const az = Math.max(95, Math.min(265, Number(azimuthDeg)));
@@ -1261,6 +1307,7 @@ function setCustomSolarAngle(altitudeDeg, azimuthDeg) {
 }
 
 function selectWindowState(stateId) {
+  if (fatalErrorActive) return;
   if (!REQUIRED_WINDOW_STATES.includes(stateId)) {
     showFatalError('Invalid Window State', `Unknown window state "${stateId}". Supported: ${REQUIRED_WINDOW_STATES.join(', ')}.`);
     return;
@@ -1274,18 +1321,20 @@ function selectWindowState(stateId) {
 }
 
 function selectLayer(layerId) {
+  if (fatalErrorActive) return;
   if (!['standard_total', 'direct_only', 'diffuse_reflected'].includes(layerId)) return;
   state.layer = layerId;
   app.dataset.layer = layerId;
-  document.querySelectorAll('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === layerId)));
+  document.querySelectorAll(SEL.layerBtns).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === layerId)));
   updateScientificOverlayAndReadouts();
 }
 
 function setUnitSystem(unitSystem) {
+  if (fatalErrorActive) return;
   if (!UNIT_SYSTEMS.includes(unitSystem)) return;
   state.unitSystem = unitSystem;
   app.dataset.units = unitSystem;
-  document.querySelectorAll('[data-units]').forEach((b) => {
+  document.querySelectorAll(SEL.unitBtns).forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.units === unitSystem));
   });
   updateUnitSensitiveStaticLabels();
@@ -1293,28 +1342,32 @@ function setUnitSystem(unitSystem) {
 }
 
 function setAnalyticalPlane(planeMode) {
+  if (fatalErrorActive) return;
   if (!['floor', 'workplane'].includes(planeMode)) return;
   state.planeMode = planeMode;
   app.dataset.plane = planeMode;
-  document.querySelectorAll('[data-plane]').forEach((b) => {
+  document.querySelectorAll(SEL.planeBtns).forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.plane === planeMode));
   });
   updateEducationalSunlightPanel();
 }
 
 function setDirectOnlyVisual(enabled) {
+  if (fatalErrorActive) return;
   state.directOnlyVisual = Boolean(enabled);
   syncDiagnosticToggleButtons();
   syncModeSceneVisibility();
 }
 
 function setOpaqueWindow(enabled) {
+  if (fatalErrorActive) return;
   state.opaqueWindowOn = Boolean(enabled);
   syncDiagnosticToggleButtons();
   syncAllSolarViews();
 }
 
 function setAnalyticalOverlay(enabled) {
+  if (fatalErrorActive) return;
   state.analyticalOverlayOn = Boolean(enabled);
   syncDiagnosticToggleButtons();
   updateEducationalSunlightPanel();
@@ -1350,6 +1403,7 @@ function buildLessonsAccordion() {
     btn.className = 'lesson-try-btn';
     btn.textContent = lesson.actionLabel;
     btn.addEventListener('click', () => {
+      if (fatalErrorActive) return;
       stopPlayback();
       const a = lesson.action;
       state.customSolar = null;
@@ -1370,8 +1424,8 @@ function buildLessonsAccordion() {
       if (a.planeZ !== undefined) state.planeMode = a.planeZ > 0.01 ? 'workplane' : 'floor';
       if (a.mode) state.mode = a.mode;
       syncWindowStateButtons();
-      document.querySelectorAll('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer)));
-      document.querySelectorAll('[data-plane]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plane === state.planeMode)));
+      document.querySelectorAll(SEL.layerBtns).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer)));
+      document.querySelectorAll(SEL.planeBtns).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plane === state.planeMode)));
       syncModeSceneVisibility();
       if (a.camera) setCameraPreset(a.camera);
     });
@@ -1405,6 +1459,7 @@ function inspectSensorAtEvent(ev) {
 }
 
 function handleCanvasClick(ev) {
+  if (fatalErrorActive) return;
   setPointerFromEvent(ev);
   // First check clickable solar arc nodes when Observatory path is visible
   if (solarObservatory && state.solarPathOn && state.mode !== 'engineering') {
@@ -1423,8 +1478,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopPlayback();
 });
 
-// --- Bind UI Controls ---
-const tabButtons = Array.from(document.querySelectorAll('.mode-tabs [role="tab"]'));
+// --- Bind UI Controls (strictly scoped to actual buttons; never bind to #app root) ---
+const tabButtons = Array.from(document.querySelectorAll(SEL.modeTabs));
 tabButtons.forEach((tab, idx) => {
   tab.addEventListener('click', () => setMode(tab.dataset.mode));
   tab.addEventListener('keydown', (e) => {
@@ -1437,13 +1492,13 @@ tabButtons.forEach((tab, idx) => {
   });
 });
 
-document.querySelectorAll('[data-units]').forEach((b) => b.addEventListener('click', () => setUnitSystem(b.dataset.units)));
-document.querySelectorAll('[data-sky]').forEach((b) => b.addEventListener('click', () => selectSky(b.dataset.sky)));
-document.querySelectorAll('[data-date]').forEach((b) => b.addEventListener('click', () => selectDate(b.dataset.date)));
-document.querySelectorAll('[data-state]').forEach((b) => b.addEventListener('click', () => selectWindowState(b.dataset.state)));
-document.querySelectorAll('[data-layer]').forEach((b) => b.addEventListener('click', () => selectLayer(b.dataset.layer)));
-document.querySelectorAll('[data-plane]').forEach((b) => b.addEventListener('click', () => setAnalyticalPlane(b.dataset.plane)));
-document.querySelectorAll('.cam-btn').forEach((b) => b.addEventListener('click', () => setCameraPreset(b.dataset.cam)));
+document.querySelectorAll(SEL.unitBtns).forEach((b) => b.addEventListener('click', () => setUnitSystem(b.dataset.units)));
+document.querySelectorAll(SEL.skyBtns).forEach((b) => b.addEventListener('click', () => selectSky(b.dataset.sky)));
+document.querySelectorAll(SEL.dateBtns).forEach((b) => b.addEventListener('click', () => selectDate(b.dataset.date)));
+document.querySelectorAll(SEL.stateBtns).forEach((b) => b.addEventListener('click', () => selectWindowState(b.dataset.state)));
+document.querySelectorAll(SEL.layerBtns).forEach((b) => b.addEventListener('click', () => selectLayer(b.dataset.layer)));
+document.querySelectorAll(SEL.planeBtns).forEach((b) => b.addEventListener('click', () => setAnalyticalPlane(b.dataset.plane)));
+document.querySelectorAll(SEL.camBtns).forEach((b) => b.addEventListener('click', () => setCameraPreset(b.dataset.cam)));
 
 $('toggle-solar-path').addEventListener('click', () => setSolarPathOn(!state.solarPathOn));
 
@@ -1465,12 +1520,14 @@ $('obs-btn-sunset').addEventListener('click', () => {
 $('obs-btn-play').addEventListener('click', togglePlayback);
 
 $('toggle-lamp').addEventListener('click', () => {
+  if (fatalErrorActive) return;
   state.lampOn = !state.lampOn;
   syncDiagnosticToggleButtons();
   updateVisualSunlight();
 });
 
 $('toggle-sun-preview').addEventListener('click', () => {
+  if (fatalErrorActive) return;
   state.sunShadowsOn = !state.sunShadowsOn;
   syncDiagnosticToggleButtons();
   updateVisualSunlight();
@@ -1486,24 +1543,28 @@ $('toggle-analytical-3d').addEventListener('click', () => setAnalyticalOverlay(!
 $('toggle-sci-analytical-3d').addEventListener('click', () => setAnalyticalOverlay(!state.analyticalOverlayOn));
 
 $('toggle-arch-overlay').addEventListener('click', () => {
+  if (fatalErrorActive) return;
   state.archOverlayOn = !state.archOverlayOn;
   syncDiagnosticToggleButtons();
   updateScientificOverlayAndReadouts();
 });
 
 $('toggle-exploded').addEventListener('click', () => {
+  if (fatalErrorActive) return;
   state.exploded = !state.exploded;
   syncDiagnosticToggleButtons();
   applyCadWindowState();
 });
 
 $('toggle-axes').addEventListener('click', () => {
+  if (fatalErrorActive) return;
   state.axesOn = !state.axesOn;
   syncDiagnosticToggleButtons();
   engAxes.visible = state.mode === 'engineering' && state.axesOn;
 });
 
 $('free-angle-slider').addEventListener('input', (e) => {
+  if (fatalErrorActive) return;
   const val = Number(e.target.value);
   if (val === 0) selectWindowState('pose_000');
   else if (val === 25) selectWindowState('nominal_025');
@@ -1529,12 +1590,14 @@ $('analytical-az-slider').addEventListener('input', (e) => {
   setCustomSolarAngle(alt, az);
 });
 
-document.querySelectorAll('[data-sun-preset]').forEach((btn) => {
+document.querySelectorAll(SEL.sunPresetBtns).forEach((btn) => {
   btn.addEventListener('click', () => {
+    if (fatalErrorActive) return;
     const p = btn.dataset.sunPreset;
     if (p === 'equinox') selectSky('la_equinox_noon_pst');
     else if (p === 'winter') selectSky('la_winter_noon_pst');
     else if (p === 'summer') {
+      stopPlayback();
       state.dateId = 'jun21';
       state.minutePst = 12 * 60;
       state.customSolar = null;
@@ -1715,12 +1778,14 @@ async function init() {
       setAnalyticalOverlay,
       setCustomSolarAngle,
       setFreeAngle: (deg) => {
+        if (fatalErrorActive) return;
         stopPlayback();
         state.mode = 'engineering';
         state.freeAngleDeg = deg;
         syncModeSceneVisibility();
         syncWindowStateButtons();
       },
+      isWorkplaneVisible: () => workplaneGroup.visible,
       getVisibleCadParts: () => Array.from(cadNodes.entries()).filter(([, m]) => m.visible).map(([id]) => id),
       getWindowMountPosition: () => windowMount.position.toArray(),
       getActiveSolarSpec,

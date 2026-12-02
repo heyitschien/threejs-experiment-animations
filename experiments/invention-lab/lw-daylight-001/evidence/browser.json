@@ -11,7 +11,7 @@
   "subpath_mount_verified": true,
   "preview_package": {
     "file_count": 12,
-    "total_bytes": 4975215,
+    "total_bytes": 4976702,
     "max_file": "frozen/shade_full.glb",
     "max_file_bytes": 3391372,
     "cloudflare_25mib_limit_ok": true
@@ -48,6 +48,17 @@
     }
   },
   "observatory_checks": {
+    "real_mouse_drag_and_dom_regression": {
+      "passed": true,
+      "mar21_1350_ready": "true",
+      "mar21_1350_error_hidden": true,
+      "app_aria_pressed": null,
+      "jun21_playback_advanced_to_min": 850,
+      "unmatched_scientific_stale_free": true,
+      "custom_alt_drag_safe": true,
+      "restored_equinox_mean": "1,022 lux",
+      "restored_winter_mean": "2,775 lux"
+    },
     "mar21_0900": {
       "markerVsLightDeg": 0,
       "xShiftFarM": -2.248,
@@ -92,6 +103,7 @@
   },
   "screenshots": [
     "desktop-architectural.png",
+    "desktop-observatory-1350-drag.png",
     "desktop-observatory-morning.png",
     "desktop-observatory-noon.png",
     "desktop-observatory-afternoon.png",
@@ -102,6 +114,7 @@
     "desktop-opaque-negative-control.png",
     "desktop-engineering.png",
     "desktop-scientific.png",
+    "desktop-scientific-restored.png",
     "desktop-scientific-winter.png",
     "desktop-educational-panel.png",
     "mobile-emulation.png"
@@ -164,6 +177,14 @@
       "observed": {
         "bannerHidden": false,
         "msg": "data/solar_ephemeris.json SHA-256 mismatch (stale or tampered ephemeris)"
+      },
+      "post_click_fail_closed": {
+        "ready": "error",
+        "bannerHidden": false,
+        "integrity": "Verification Failed",
+        "legendHidden": true,
+        "meanText": "Unavailable",
+        "workspaceInert": true
       }
     }
   }
